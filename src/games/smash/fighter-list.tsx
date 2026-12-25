@@ -15,8 +15,13 @@ export function FighterList({
   stylesById: Record<string, Style[]>;
 }) {
   const [query, setQuery] = useRemembered("fighter-search", "");
-  const [style, setStyle] = useRemembered<Style | null>("fighter-style", null);
-  const found = searchFighters(query).filter(({ id }) => !style || stylesById[id].includes(style));
+  const [chosen, setChosen] = useRemembered<Style[]>("fighter-styles", []);
+  // Each extra style narrows the list: Fast and Sword shows fighters who are both.
+  const found = searchFighters(query).filter(({ id }) =>
+    chosen.every((style) => stylesById[id].includes(style)),
+  );
+  const toggle = (style: Style) =>
+    setChosen(chosen.includes(style) ? chosen.filter((other) => other !== style) : [...chosen, style]);
   return (
     <>
       <FighterSearch value={query} onChange={setQuery} />
@@ -25,8 +30,8 @@ export function FighterList({
           <button
             key={option}
             type="button"
-            aria-pressed={style === option}
-            onClick={() => setStyle(style === option ? null : option)}
+            aria-pressed={chosen.includes(option)}
+            onClick={() => toggle(option)}
             className="min-h-11 rounded-full bg-surface px-4 font-semibold aria-pressed:bg-ink aria-pressed:text-ground"
           >
             {option}
