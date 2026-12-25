@@ -1,11 +1,12 @@
 "use client";
 
 import { isEvil, TEAMS, wikiUrl, type Character } from "./characters";
+import { jinxesFor } from "./jinxes";
 import { charactersOf, nightOrder, type NightStep, type Script } from "./script";
-import { characterName, t } from "./t";
+import { characterName, nameOfId, t } from "./t";
 
 const teamColour = (character?: Character) =>
-  !character || character.team === "traveller" || character.team === "other"
+  !character || !["townsfolk", "outsider", "minion", "demon"].includes(character.team)
     ? "text-ink"
     : isEvil(character.team)
       ? "text-ct-evil"
@@ -38,6 +39,7 @@ export function ScriptReference({
 }) {
   const characters = charactersOf(script);
   const { first, other, unplaced } = nightOrder(script);
+  const jinxes = jinxesFor(characters.map((c) => c.id));
   return (
     <div className="flex flex-col gap-8">
       <section className="flex flex-col gap-3">
@@ -57,6 +59,21 @@ export function ScriptReference({
           )}
         </p>
       </section>
+      {jinxes.length > 0 && (
+        <section>
+          <h2 className="text-2xl font-bold">{t("Jinxes")}</h2>
+          <ul className="mt-2 flex flex-col">
+            {jinxes.map(({ a, b, text }) => (
+              <li key={`${a} ${b}`} className="border-t border-line/40 py-2">
+                <h3 className="font-bold">
+                  {t("{a} and {b}", { a: nameOfId(script, a), b: nameOfId(script, b) })}
+                </h3>
+                <p>{t(text)}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {TEAMS.map(({ id: team, label }) => {
         const members = characters.filter((c) => c.team === team);
         if (members.length === 0) return null;

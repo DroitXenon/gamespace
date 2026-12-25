@@ -2,29 +2,35 @@
 
 import { useState, useTransition } from "react";
 import { deleteNotebook } from "./actions";
+import { CharacterSelect } from "./character-select";
 import { TeamCounts } from "./new-form";
+import { NoteField } from "./note-field";
 import {
   LIMITS,
+  MAX_BLUFFS,
   MAX_LOG,
   MAX_SEATS,
   moveSeat,
   newSeat,
   nextSeatId,
   phaseLabel,
+  removeSeat,
   seatName,
   type Notebook,
   type Seat,
 } from "./notebook";
-import { choiceClass, quietButtonClass, textareaClass } from "./parts";
+import { choiceClass, quietButtonClass } from "./parts";
 import { charactersOf } from "./script";
+import { RuleList } from "./rule-list";
 import { ScriptReference } from "./script-reference";
 import { SeatCircle } from "./seat-circle";
 import { SeatSheet } from "./seat-sheet";
 import { characterName, scriptName, t } from "./t";
+import { Votes } from "./votes";
 import { useNotebook, type SaveStatus } from "./use-notebook";
 
 type Update = (change: (book: Notebook) => Notebook) => void;
-const TABS = ["Players", "Notes", "Script"] as const;
+const TABS = ["Players", "Votes", "Notes", "Script"] as const;
 
 function SaveLine(props: { status: SaveStatus; retry: () => void; overwrite: () => void }) {
   const { status, retry, overwrite } = props;
@@ -105,11 +111,7 @@ function Players({ book, update }: { book: Notebook; update: Update }) {
           onMove={(by) => update((b) => ({ ...b, seats: moveSeat(b.seats, open.id, by) }))}
           onRemove={() => {
             setOpenId(null);
-            update((b) => ({
-              ...b,
-              me: b.me === open.id ? null : b.me,
-              seats: b.seats.filter((seat) => seat.id !== open.id),
-            }));
+            update((b) => removeSeat(b, open.id));
           }}
           onClose={() => setOpenId(null)}
         />
@@ -118,29 +120,66 @@ function Players({ book, update }: { book: Notebook; update: Update }) {
   );
 }
 
+/** Closed at first, so a glance at your phone does not show that you are evil. */
+function Bluffs({ book, update }: { book: Notebook; update: Update }) {
+  const good = charactersOf(book.script).filter(
+    (c) => c.team === "townsfolk" || c.team === "outsider",
+  );
+  return (
+    <details className="rounded-2xl bg-surface px-4">
+      <summary className="min-h-14 cursor-pointer content-center text-lg font-bold">
+        {t("Demon's bluffs")}
+      </summary>
+      <div className="flex flex-col gap-2 pb-4">
+        <p className="text-sm text-muted">
+          {t("If you are evil: the good characters that are not in play.")}
+        </p>
+        {Array.from({ length: MAX_BLUFFS }, (_, i) => (
+          <CharacterSelect
+            key={i}
+            label={t("Bluff {n}", { n: i + 1 })}
+            script={book.script}
+            choices={good.filter((c) => c.id === book.bluffs[i] || !book.bluffs.includes(c.id))}
+            value={book.bluffs[i] ?? null}
+            onChange={(id) =>
+              update((b) => {
+                const bluffs = [...b.bluffs];
+                bluffs.splice(i, 1, ...(id ? [id] : []));
+                return { ...b, bluffs };
+              })
+            }
+          />
+        ))}
+      </div>
+    </details>
+  );
+}
+
 function Notes({ book, update }: { book: Notebook; update: Update }) {
   const next = phaseLabel(book.log.length);
+  // Only the box last used shows its insert buttons.
+  const [active, setActive] = useState<number | "notes">(book.log.length - 1);
   return (
     <div className="flex flex-col gap-5">
       {book.log.map((entry, i) => (
-        <label key={i} className="flex flex-col gap-1.5 text-lg font-bold">
-          {phaseLabel(i)}
-          <textarea
-            rows={3}
-            value={entry}
-            maxLength={LIMITS.log}
-            placeholder={
-              i % 2 === 0
-                ? t("Who you chose, what you learned")
-                : t("Claims, nominations, votes, executions")
-            }
-            onChange={(event) => {
-              const text = event.target.value;
-              update((b) => ({ ...b, log: b.log.map((old, n) => (n === i ? text : old)) }));
-            }}
-            className={`${textareaClass} font-normal`}
-          />
-        </label>
+        <NoteField
+          key={i}
+          book={book}
+          label={phaseLabel(i)}
+          rows={3}
+          value={entry}
+          max={LIMITS.log}
+          tools={active === i}
+          onFocus={() => setActive(i)}
+          placeholder={
+            i % 2 === 0
+              ? t("Who you chose, what you learned")
+              : t("Claims, nominations, votes, executions")
+          }
+          onChange={(text) =>
+            update((b) => ({ ...b, log: b.log.map((old, n) => (n === i ? text : old)) }))
+          }
+        />
       ))}
       <div className="flex flex-wrap gap-2">
         {book.log.length < MAX_LOG && (
@@ -160,20 +199,18 @@ function Notes({ book, update }: { book: Notebook; update: Update }) {
           </button>
         )}
       </div>
-      <label className="flex flex-col gap-1.5 text-lg font-bold">
-        {t("Anything else")}
-        <textarea
-          rows={5}
-          value={book.notes}
-          maxLength={LIMITS.notes}
-          placeholder={t("Theories, bluffs, plans")}
-          onChange={(event) => {
-            const notes = event.target.value;
-            update((b) => ({ ...b, notes }));
-          }}
-          className={`${textareaClass} font-normal`}
-        />
-      </label>
+      <Bluffs book={book} update={update} />
+      <NoteField
+        book={book}
+        label={t("Anything else")}
+        rows={5}
+        value={book.notes}
+        max={LIMITS.notes}
+        tools={active === "notes"}
+        onFocus={() => setActive("notes")}
+        placeholder={t("Theories, bluffs, plans")}
+        onChange={(notes) => update((b) => ({ ...b, notes }))}
+      />
     </div>
   );
 }
@@ -218,7 +255,7 @@ export function NotebookView({ id, initial, rev }: { id: string; initial: Notebo
   }
   return (
     <div className="flex flex-col gap-5">
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-4 gap-2">
         {TABS.map((name) => (
           <button
             key={name}
@@ -236,11 +273,14 @@ export function NotebookView({ id, initial, rev }: { id: string; initial: Notebo
       <SaveLine status={status} retry={retry} overwrite={overwrite} />
       <div key={tab} className={`flex flex-col gap-5 ${moved ? "rise" : ""}`}>
         {tab === "Players" && <Players book={book} update={update} />}
+        {tab === "Votes" && <Votes book={book} update={update} />}
         {tab === "Notes" && <Notes book={book} update={update} />}
         {tab === "Script" && (
           <>
             <p className="font-semibold break-words">{scriptName(book.script.name)}</p>
             <ScriptReference script={book.script} suspects={suspects} />
+            <h2 className="text-2xl font-bold">{t("Quick rules")}</h2>
+            <RuleList />
           </>
         )}
       </div>

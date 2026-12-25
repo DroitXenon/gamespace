@@ -106,6 +106,8 @@ export function NewForm({ myName }: { myName: string }) {
           me: "s1",
           notes: "",
           log: [""],
+          votes: [],
+          bluffs: [],
         });
         setError(result?.error);
       } catch {

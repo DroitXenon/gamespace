@@ -1,9 +1,8 @@
 "use client";
 
-import { CHARACTERS } from "./characters";
 import { SEAT, seatLayout } from "./circle";
-import { seatName, tally, type Notebook, type Seat } from "./notebook";
-import { characterName, t } from "./t";
+import { claimOf, MARKS, seatName, tally, type Notebook, type Seat } from "./notebook";
+import { nameOfId, t } from "./t";
 
 const leanColour = { good: "bg-ct-good text-on-art", evil: "bg-ct-evil text-on-art" };
 
@@ -15,6 +14,8 @@ function describe(book: Notebook, seat: Seat, characters: string) {
     seat.dead && (seat.ghostVoteUsed ? t("dead, ghost vote used") : t("dead, ghost vote left")),
     seat.lean && (seat.lean === "good" ? t("probably good") : t("probably evil")),
     characters && t("maybe {names}", { names: characters }),
+    claimOf(seat) && t("says {name}", { name: nameOfId(book.script, claimOf(seat)!) }),
+    ...MARKS.map(({ id, label }) => seat.marks.includes(id) && t(label)),
     seat.note.trim() && t("has a note"),
   ]
     .filter(Boolean)
@@ -24,12 +25,6 @@ function describe(book: Notebook, seat: Seat, characters: string) {
 export function SeatCircle({ book, onPick }: { book: Notebook; onPick: (id: string) => void }) {
   const { height, seats } = seatLayout(book.seats.length);
   const { alive, votesNeeded, ghostVotes } = tally(book.seats);
-  const nameOf = (id: string) =>
-    (CHARACTERS.has(id) ? characterName(CHARACTERS.get(id)!) : undefined) ??
-    book.script.characters.flatMap((c) =>
-      typeof c !== "string" && c.id === id ? c.name : [],
-    )[0] ??
-    id;
   return (
     <div className="relative mx-auto w-full max-w-md" style={{ height }}>
       <div className="absolute inset-0 m-auto flex h-fit w-32 flex-col text-center">
@@ -49,7 +44,8 @@ export function SeatCircle({ book, onPick }: { book: Notebook; onPick: (id: stri
       <ol>
         {book.seats.map((seat, i) => {
           const { x, y } = seats[i];
-          const names = seat.characters.map(nameOf);
+          const names = seat.characters.map((id) => nameOfId(book.script, id));
+          const claim = claimOf(seat);
           return (
             <li
               key={seat.id}
@@ -84,6 +80,13 @@ export function SeatCircle({ book, onPick }: { book: Notebook; onPick: (id: stri
                       <path d="M7 37L37 7" />
                     </svg>
                   )}
+                  {seat.marks.length > 0 && (
+                    <span className="absolute -right-3 -bottom-1 rounded-full bg-ink px-1.5 text-xs leading-5 text-ground">
+                      {MARKS.filter(({ id }) => seat.marks.includes(id))
+                        .map(({ badge }) => t(badge))
+                        .join("")}
+                    </span>
+                  )}
                 </span>
                 <span
                   className={`w-full truncate text-sm leading-5 font-semibold ${seat.dead ? "line-through" : ""}`}
@@ -93,9 +96,11 @@ export function SeatCircle({ book, onPick }: { book: Notebook; onPick: (id: stri
                 <span className="w-full truncate text-xs text-muted">
                   {names[0]
                     ? `${names[0]}${names.length > 1 ? ` +${names.length - 1}` : ""}`
-                    : seat.traveller
-                      ? t("Traveller")
-                      : ""}
+                    : claim
+                      ? t("says {name}", { name: nameOfId(book.script, claim) })
+                      : seat.traveller
+                        ? t("Traveller")
+                        : ""}
                 </span>
               </button>
             </li>

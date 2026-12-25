@@ -54,6 +54,15 @@ export async function ClocktowerHome() {
           ))}
         </ul>
       </section>
+      <section>
+        <h2 className="text-2xl font-bold">{t("Rules")}</h2>
+        <NavLink
+          href="/games/clocktower/rules"
+          className="mt-3 flex min-h-14 items-center rounded-2xl bg-surface px-4 text-lg font-bold"
+        >
+          {t("Quick rules")}
+        </NavLink>
+      </section>
     </div>
   );
 }
