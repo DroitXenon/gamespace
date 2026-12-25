@@ -36,7 +36,7 @@ export function Picker({ initial, save }: { initial: Picks | null; save: SavePic
   const names = secondaries.map((id) => findFighter(id)?.name).join(", ");
   return (
     <>
-      <div className="gutter sticky top-[calc(var(--header)+3.5rem)] z-10 flex flex-col gap-3 bg-ground py-3">
+      <div className="gutter sticky top-[calc(var(--header)+3.75rem)] z-10 flex flex-col gap-3 bg-ground py-3">
         <div className="grid grid-cols-2 gap-1 rounded-full bg-surface p-1">
           {(["main", "secondaries"] as const).map((option) => (
             <button

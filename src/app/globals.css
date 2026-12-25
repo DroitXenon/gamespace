@@ -27,7 +27,7 @@
 }
 html:has(.site-header) {
   /* Leaves room for the back button too. */
-  scroll-padding-top: calc(var(--header) + 3rem);
+  scroll-padding-top: calc(var(--header) + 3.25rem);
 }
 .site-header {
   position: sticky;
