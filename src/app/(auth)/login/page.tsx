@@ -1,23 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { logIn } from "../actions";
-import { AuthForm } from "../auth-form";
+import { listLoginChoices } from "@/lib/members";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = { title: "Log in" };
 
-export default function LoginPage() {
+export default async function LoginPage() {
+  const members = isSupabaseConfigured ? await listLoginChoices() : [];
   return (
     <>
-      <h1 className="display text-4xl">Log in</h1>
-      <AuthForm
-        action={logIn}
-        submit="Log in"
-        pendingLabel="Logging in..."
-        fields={[
-          { name: "email", label: "Email", type: "email", autoComplete: "email" },
-          { name: "password", label: "Password", type: "password", autoComplete: "current-password" },
-        ]}
-      />
+      <LoginForm members={members} />
       <p className="text-muted">
         Have an invite code?{" "}
         <Link href="/signup" className="inline-block py-3 font-semibold text-ink underline underline-offset-4">

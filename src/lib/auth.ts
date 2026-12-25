@@ -1,11 +1,12 @@
 import "server-only";
 import { redirect } from "next/navigation";
 import { cache } from "react";
+import { avatarUrl } from "./avatar";
 import { isHostEmail } from "./host";
 import { isSupabaseConfigured } from "./supabase/env";
 import { createUserClient } from "./supabase/server";
 
-export type Member = { id: string; displayName: string };
+export type Member = { id: string; displayName: string; avatarUrl: string | null };
 
 /** The signed-in member, or null. Accounts without a profile are not members. */
 export const getMember = cache(async (): Promise<Member | null> => {
@@ -17,11 +18,12 @@ export const getMember = cache(async (): Promise<Member | null> => {
 
   const { data, error } = await supabase
     .from("profiles")
-    .select("id, display_name")
+    .select("id, display_name, avatar")
     .eq("id", id)
     .maybeSingle();
   if (error) throw new Error(`Could not load profile: ${error.message}`);
-  return data ? { id: data.id, displayName: data.display_name } : null;
+  if (!data) return null;
+  return { id: data.id, displayName: data.display_name, avatarUrl: avatarUrl(data.avatar) };
 });
 
 /** Call in every protected page and action; layouts alone do not protect pages. */

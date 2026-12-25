@@ -3,7 +3,7 @@ import { inviteMatches, parseSignup } from "./signup";
 
 function form(over: Record<string, string> = {}) {
   const data = new FormData();
-  const base = { displayName: "Sam", email: " Sam@Example.com ", password: "longenough", invite: "x" };
+  const base = { displayName: "Sam", pin: "482915", invite: "x" };
   Object.entries({ ...base, ...over }).forEach(([k, v]) => data.set(k, v));
   return data;
 }
@@ -20,16 +20,15 @@ describe("inviteMatches", () => {
 });
 
 describe("parseSignup", () => {
-  it("normalises the email", () => {
-    const { values, error } = parseSignup(form());
+  it("tidies spaces in the name", () => {
+    const { values, error } = parseSignup(form({ displayName: "  Sam   Lee " }));
     expect(error).toBeNull();
-    expect(values.email).toBe("sam@example.com");
+    expect(values.name).toBe("Sam Lee");
   });
   it.each([
     [{ displayName: " " }, /name/],
     [{ displayName: "a".repeat(31) }, /name/],
-    [{ email: "nope" }, /email/],
-    [{ password: "short" }, /password/],
+    [{ pin: "12345" }, /6 digits/],
   ])("rejects %o", (over, message) => {
     expect(parseSignup(form(over)).error).toMatch(message);
   });

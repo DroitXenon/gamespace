@@ -1,0 +1,50 @@
+import "server-only";
+import { avatarUrl } from "./avatar";
+import { clearGuesses, guessBlocked, pinGuesses } from "./guesses";
+import { pinPassword } from "./pin";
+import { createAdminClient, createUserClient } from "./supabase/server";
+
+export const WRONG_PIN = "That PIN isn't right.";
+
+export type LoginChoice = { id: string; name: string; avatarUrl: string | null };
+
+/** Everyone who can log in. The login page shows this to people who are not signed in. */
+export async function listLoginChoices(): Promise<LoginChoice[]> {
+  const { data, error } = await createAdminClient()
+    .from("profiles")
+    .select("id, display_name, avatar")
+    .order("display_name");
+  if (error) throw new Error(`Could not load members: ${error.message}`);
+  return data.map((p) => ({ id: p.id, name: p.display_name, avatarUrl: avatarUrl(p.avatar) }));
+}
+
+export function memberPassword(memberId: string, pin: string) {
+  const secret = process.env.PIN_SECRET;
+  if (!secret) throw new Error("PIN_SECRET is not set.");
+  return pinPassword(memberId, pin, secret);
+}
+
+/** Signs the visitor in as this member if the PIN is right. Returns what went wrong, or null. */
+export async function signInWithPin(memberId: string, pin: string): Promise<string | null> {
+  if (!/^[0-9]{6}$/.test(pin)) return "Enter your 6-digit PIN.";
+  const { data } = await createAdminClient().auth.admin.getUserById(memberId);
+  const email = data.user?.email;
+  if (!email) return "Could not find that account. Reload the page and try again.";
+
+  const key = pinGuesses.key(memberId);
+  const blocked = await guessBlocked(key, pinGuesses.max);
+  if (blocked) return blocked;
+
+  const supabase = await createUserClient();
+  const { error } = await supabase.auth.signInWithPassword({
+    email,
+    password: memberPassword(memberId, pin),
+  });
+  if (error) {
+    return error.code === "invalid_credentials"
+      ? WRONG_PIN
+      : "Could not check your PIN. Try again in a moment.";
+  }
+  await clearGuesses(key);
+  return null;
+}

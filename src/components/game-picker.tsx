@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { games } from "@/games/registry";
 import { upcoming } from "@/games/upcoming";
+import type { Member } from "@/lib/auth";
+import { Avatar } from "./avatar";
 import { PosterArt } from "./poster-art";
 
 const poster = "relative flex h-full flex-col justify-end overflow-hidden rounded-2xl text-on-art";
@@ -12,7 +14,7 @@ const halfTitle =
   "display relative text-[clamp(1.05rem,5.4vw,1.75rem)] max-sm:[font-stretch:88%]! sm:max-w-68";
 
 /** The first game gets a full row; the rest sit in pairs, on phones too. */
-export function GamePicker() {
+export function GamePicker({ member }: { member: Member }) {
   const [first, ...rest] = games;
   return (
     <main className="gutter mx-auto flex w-full max-w-5xl flex-1 flex-col pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
@@ -58,6 +60,16 @@ export function GamePicker() {
           </li>
         ))}
       </ul>
+      <Link
+        href="/me"
+        className="mt-3 flex items-center gap-3 rounded-2xl bg-surface p-3.5 transition-transform active:scale-[0.98] motion-reduce:transform-none"
+      >
+        <Avatar name={member.displayName} url={member.avatarUrl} className="size-12 text-xl" />
+        <span className="min-w-0">
+          <span className="block truncate text-lg font-bold">{member.displayName}</span>
+          <span className="block text-muted">Change your name, PIN or picture</span>
+        </span>
+      </Link>
     </main>
   );
 }

@@ -1,4 +1,5 @@
 import { createHash, timingSafeEqual } from "node:crypto";
+import { pinProblem } from "./pin";
 
 const digest = (value: string) => createHash("sha256").update(value).digest();
 
@@ -8,26 +9,17 @@ export function inviteMatches(given: string, expected: string | undefined) {
   return timingSafeEqual(digest(given.trim()), digest(expected));
 }
 
-export function parseCredentials(form: FormData) {
-  return {
-    email: String(form.get("email") ?? "").trim().toLowerCase(),
-    password: String(form.get("password") ?? ""),
-  };
+export const NAME_TAKEN = "Someone already uses that name. Choose another.";
+
+export function parseName(form: FormData) {
+  const name = String(form.get("displayName") ?? "").trim().replace(/\s+/g, " ");
+  const error = !name || name.length > 30 ? "Enter a name of 1 to 30 characters." : null;
+  return { name, error };
 }
 
 export function parseSignup(form: FormData) {
-  const values = {
-    ...parseCredentials(form),
-    displayName: String(form.get("displayName") ?? "").trim(),
-    invite: String(form.get("invite") ?? ""),
-  };
-  let error: string | null = null;
-  if (!values.displayName || values.displayName.length > 30) {
-    error = "Enter a name of 1 to 30 characters.";
-  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email)) {
-    error = "Enter a valid email address.";
-  } else if (values.password.length < 8) {
-    error = "Use a password of at least 8 characters.";
-  }
-  return { values, error };
+  const { name, error } = parseName(form);
+  const pin = String(form.get("pin") ?? "");
+  const invite = String(form.get("invite") ?? "");
+  return { values: { name, pin, invite }, error: error ?? pinProblem(pin) };
 }
