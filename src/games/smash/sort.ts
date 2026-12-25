@@ -13,13 +13,13 @@ const STAT_DIGITS = { run: 2, air: 2, fall: 2, weight: 0 } as const;
 type StatKey = keyof typeof STAT_DIGITS;
 
 export const SORTS = [
-  { key: "order", label: "Sort: game order" },
-  { key: "rank", label: "Sort: rank" },
-  { key: "name", label: "Sort: name" },
-  { key: "run", label: "Sort: run speed" },
-  { key: "air", label: "Sort: air speed" },
-  { key: "fall", label: "Sort: fall speed" },
-  { key: "weight", label: "Sort: weight" },
+  { key: "order", label: "Game order" },
+  { key: "rank", label: "Rank" },
+  { key: "name", label: "Name" },
+  { key: "run", label: "Run speed" },
+  { key: "air", label: "Air speed" },
+  { key: "fall", label: "Fall speed" },
+  { key: "weight", label: "Weight" },
 ] as const;
 export type Sort = (typeof SORTS)[number]["key"];
 

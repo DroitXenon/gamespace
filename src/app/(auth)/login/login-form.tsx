@@ -2,6 +2,7 @@
 
 import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { Avatar } from "@/components/avatar";
+import { Choice, Dropdown } from "@/components/dropdown";
 import { PinField, primaryButton } from "@/components/form";
 import type { LoginChoice } from "@/lib/members";
 import { logIn } from "../actions";
@@ -32,35 +33,24 @@ export function LoginForm({ members }: { members: LoginChoice[] }) {
       className="flex flex-col gap-5"
     >
       <h1 className="display text-center text-4xl">Who are you?</h1>
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="member" className="font-medium">
-          Your name
-        </label>
-        <div className="relative">
-          <select
-            id="member"
-            required
-            value={chosenId}
-            onChange={(event) => setChosenId(event.target.value)}
-            className="h-14 w-full cursor-pointer appearance-none truncate rounded-xl border border-line bg-surface pr-12 pl-4 text-lg"
-          >
-            <option value="" disabled>
-              Choose your name
-            </option>
-            {members.map((member) => (
-              <option key={member.id} value={member.id}>
-                {member.name}
-              </option>
-            ))}
-          </select>
-          <svg
-            aria-hidden
-            viewBox="0 0 24 24"
-            className="pointer-events-none absolute top-1/2 right-4 size-5 -translate-y-1/2 fill-none stroke-current stroke-2"
-          >
-            <path d="m6 9 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </div>
+      <div className="relative grid">
+        <Dropdown
+          label="Your name"
+          value={chosen?.name ?? "Choose your name"}
+          columns="grid-cols-1"
+          closeOnChoose
+        >
+          {members.map((member) => (
+            <Choice
+              key={member.id}
+              chosen={member.id === chosenId}
+              onChoose={() => setChosenId(member.id)}
+            >
+              <Avatar name={member.name} url={member.avatarUrl} className="size-9 text-base" />
+              <span className="truncate text-lg">{member.name}</span>
+            </Choice>
+          ))}
+        </Dropdown>
       </div>
       <button disabled={!chosen} className={primaryButton}>
         Log in
