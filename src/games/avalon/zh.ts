@@ -86,6 +86,7 @@ export const zh: Dictionary = {
   "Waiting for {name} to start the game.": "等待 {name} 开始游戏。",
   "Close this game for everyone?": "要为所有人关闭本局吗？",
   "Close this game": "关闭本局",
+  "Cancel": "取消",
   "Leave this game": "退出本局",
   "Needs 1 more player.": "还差 1 名玩家。",
   "Needs {missing} more players.": "还差 {missing} 名玩家。",

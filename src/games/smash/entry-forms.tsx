@@ -1,5 +1,6 @@
 "use client";
 
+import { AskFirst } from "@/components/ask-first";
 import { startTransition, useActionState, useTransition } from "react";
 import { addCombo, addGuide, removeCombo, removeGuide, type ActionState } from "./actions";
 
@@ -41,19 +42,16 @@ export function RemoveEntry(props: { kind: Kind; fighter: string; id: string; ti
   const { kind, fighter, id, title } = props;
   const [removing, startRemoving] = useTransition();
   return (
-    <button
-      type="button"
+    <AskFirst
+      question={`Remove "${title}"?`}
+      cancel="Cancel"
+      label={`Remove ${title}`}
       disabled={removing}
-      aria-label={`Remove ${title}`}
-      onClick={() => {
-        if (window.confirm(`Remove "${title}"?`)) {
-          startRemoving(() => kinds[kind].remove(fighter, id));
-        }
-      }}
+      onYes={() => startRemoving(() => kinds[kind].remove(fighter, id))}
       className="min-h-11 pl-3 text-muted underline underline-offset-4 disabled:opacity-60"
     >
       {removing ? "Removing..." : "Remove"}
-    </button>
+    </AskFirst>
   );
 }
 

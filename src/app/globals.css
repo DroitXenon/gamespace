@@ -22,8 +22,21 @@
 
 :root {
   color-scheme: dark;
+  /* Everything that sticks or scrolls to the top has to stop below the header. */
+  --header: calc(3.5rem + env(safe-area-inset-top));
 }
-
+html:has(.site-header) {
+  /* Leaves room for the back button too. */
+  scroll-padding-top: calc(var(--header) + 3rem);
+}
+.site-header {
+  position: sticky;
+  z-index: 30;
+  top: 0;
+  height: var(--header);
+  padding-top: env(safe-area-inset-top);
+  background: var(--color-ground);
+}
 body {
   background: var(--color-ground);
   color: var(--color-ink);
@@ -281,10 +294,10 @@ details[open] > :not(summary) {
 [data-arrive="carried"] {
   --from: 0px;
 }
-/* Above both pages; see `flight.ts`. */
+/* Above both pages but under the header; see `flight.ts`. */
 .flight-layer {
   position: fixed;
-  z-index: 40;
+  z-index: 20;
   inset: 0;
   overflow: clip;
   pointer-events: none;

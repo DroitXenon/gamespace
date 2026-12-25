@@ -49,7 +49,7 @@ export function startTrip(back: boolean) {
     before: new Set(preloads()),
   };
   if (!bar) return;
-  // The header scrolls away on long pages; the bar then sits at the top of the screen.
+  // Login pages have no header; the bar then sits at the top of the screen.
   const header = document.querySelector(".site-header")?.getBoundingClientRect().bottom ?? 0;
   bar.style.top = `max(${Math.max(header, 0)}px, env(safe-area-inset-top))`;
   bar.style.transition = "none";

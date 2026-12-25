@@ -93,12 +93,12 @@ export async function FighterPage({ fighter, member }: { fighter: Fighter; membe
 
   return (
     <Page className="gutter mx-auto flex w-full max-w-2xl flex-1 flex-col gap-12 pt-2 pb-[max(2rem,env(safe-area-inset-bottom))]">
+      <BackLink href="/games/smash" className="-mb-9" />
       <header>
-        <BackLink href="/games/smash" />
         <div
           data-hero={`fighter-${id}`}
           data-hero-main
-          className="relative mt-3 h-72 overflow-hidden rounded-2xl bg-linear-to-b from-smash-deep to-smash sm:h-96"
+          className="relative h-72 overflow-hidden rounded-2xl bg-linear-to-b from-smash-deep to-smash sm:h-96"
         >
           <Image
             data-hero-art
@@ -176,7 +176,10 @@ export async function FighterPage({ fighter, member }: { fighter: Fighter; membe
             </li>
           ))}
           {combos.map((combo) => (
-            <li key={combo.id} className="flex items-center gap-2 border-b border-rule py-3">
+            <li
+              key={combo.id}
+              className="flex items-center gap-2 border-b border-rule py-3 has-[[role=group]]:flex-wrap has-[[role=group]]:pb-3"
+            >
               <div className="min-w-0 flex-1">
                 <p className="text-lg leading-snug font-semibold break-words">{combo.inputs}</p>
                 {combo.percent && <p className="text-smash">Works at {combo.percent}</p>}
@@ -264,7 +267,10 @@ export async function FighterPage({ fighter, member }: { fighter: Fighter; membe
         {guides.length === 0 && <p className="mb-3 text-muted">Nobody has shared one yet.</p>}
         <ul className="border-t border-rule">
           {guides.map((guide) => (
-            <li key={guide.id} className="flex items-center gap-2 border-b border-rule">
+            <li
+              key={guide.id}
+              className="flex items-center gap-2 border-b border-rule has-[[role=group]]:flex-wrap has-[[role=group]]:pb-3"
+            >
               <LinkRow
                 href={guide.url}
                 title={guide.title}

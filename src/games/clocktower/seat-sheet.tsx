@@ -1,5 +1,6 @@
 "use client";
 
+import { AskFirst } from "@/components/ask-first";
 import { useEffect, useRef } from "react";
 import { CHARACTERS, TEAMS, type Character } from "./characters";
 import { CharacterSelect } from "./character-select";
@@ -140,7 +141,7 @@ export function SeatSheet({
         <div className="flex flex-wrap gap-2">
           <button
             aria-pressed={seat.dead}
-            onClick={() => 
+            onClick={() =>
               onChange({
                 dead: !seat.dead,
                 diedAt: seat.dead ? null : phaseNow(book),
@@ -288,19 +289,16 @@ export function SeatSheet({
               {t("Move anticlockwise")}
             </button>
             {book.seats.length > 1 && (
-              <button
-                onClick={() => {
-                  if (
-                    window.confirm(
-                      t("Remove {name} and your notes on them?", { name: seatName(book, seat) }),
-                    )
-                  )
-                    onRemove();
-                }}
+              <AskFirst
+                question={t("Remove {name} and your notes on them?", {
+                  name: seatName(book, seat),
+                })}
+                cancel={t("Cancel")}
+                onYes={onRemove}
                 className={`${quietButtonClass} text-danger`}
               >
                 {t("Remove")}
-              </button>
+              </AskFirst>
             )}
           </div>
         </section>

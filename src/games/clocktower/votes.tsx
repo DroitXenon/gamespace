@@ -1,5 +1,6 @@
 "use client";
 
+import { AskFirst } from "@/components/ask-first";
 import { useState } from "react";
 import { selectClass } from "./character-select";
 import {
@@ -109,9 +110,12 @@ function Editor({ book, vote, update }: { book: Notebook; vote: Vote; update: Up
               ? t("Exile needs {n} with the players as they are now. No ghost votes are spent.", {
                   n: exileNeeded,
                 })
-              : t("Execution needs {n} with the players as they are now, and the most votes today.", {
-                  n: votesNeeded,
-                })}
+              : t(
+                  "Execution needs {n} with the players as they are now, and the most votes today.",
+                  {
+                    n: votesNeeded,
+                  },
+                )}
           </p>
         )}
       </div>
@@ -141,7 +145,7 @@ function Editor({ book, vote, update }: { book: Notebook; vote: Vote; update: Up
           </button>
         )}
       </div>
-      <div className="flex items-end justify-between gap-3">
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <label className="flex flex-col gap-1.5 text-sm font-semibold">
           {t("Day")}
           <select
@@ -156,20 +160,21 @@ function Editor({ book, vote, update }: { book: Notebook; vote: Vote; update: Up
             ))}
           </select>
         </label>
-        <button
-          onClick={() => {
-            if (!window.confirm(t("Delete this nomination?"))) return;
+        <AskFirst
+          question={t("Delete this nomination?")}
+          cancel={t("Cancel")}
+          onYes={() =>
             update((b) =>
               withVotes(
                 b,
                 b.votes.filter((v) => v.id !== vote.id),
               ),
-            );
-          }}
+            )
+          }
           className={`${quietButtonClass} text-danger`}
         >
           {t("Delete")}
-        </button>
+        </AskFirst>
       </div>
     </div>
   );

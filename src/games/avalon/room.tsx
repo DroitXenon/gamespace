@@ -1,5 +1,6 @@
 "use client";
 
+import { AskFirst } from "@/components/ask-first";
 import { NavLink, Page, useChanged } from "@/components/motion";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
@@ -183,16 +184,15 @@ export function Room({
       {underway && phase !== "reveal" && <RoleCard key={turn} view={view} />}
       <History view={view} />
       {underway && me.id === view.host && (
-        <button
+        <AskFirst
+          question={t("End the game for everyone and show all roles?")}
+          cancel={t("Cancel")}
           disabled={pending}
-          onClick={() => {
-            if (window.confirm(t("End the game for everyone and show all roles?")))
-              send({ type: "end" });
-          }}
+          onYes={() => send({ type: "end" })}
           className={`${quietButtonClass} self-start`}
         >
           {t("End the game early")}
-        </button>
+        </AskFirst>
       )}
     </Page>
   );
