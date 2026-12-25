@@ -10,5 +10,7 @@ export type Game = {
   color: string;
   /** Decorative SVG that fills its box. Keep the bottom-left calm: the title sits there. */
   Art: ComponentType<{ className?: string }>;
+  /** Official 16:9 cover for the game's own page, replacing `Art` there. It must already show the game's name. */
+  cover?: string;
   Home: ComponentType<{ member: Member }>;
 };

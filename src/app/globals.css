@@ -4,10 +4,14 @@
   --color-ground: #050506;
   --color-surface: #17171b;
   --color-line: #74747f;
+  --color-rule: #2a2a31;
   --color-ink: #ffffff;
   --color-muted: #b0b0ba;
   --color-danger: #ff9d8a;
   --color-on-art: #0b0b12;
+  --color-smash: #f7b267;
+  --color-smash-deep: #f26d4f;
+  --color-secondary: #9fd0ff;
 }
 
 @theme inline {
@@ -50,4 +54,10 @@ body {
 :focus-visible {
   outline: 3px solid var(--color-ink);
   outline-offset: 3px;
+}
+
+/* Avalon: its poster blue for good, orange for evil. */
+@theme {
+  --color-avalon: #9fd0ff;
+  --color-evil: #f7b267;
 }
