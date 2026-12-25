@@ -8,8 +8,8 @@ export type Game = {
   summary: string;
   /** Decorative icon that fills a 100x100 viewBox, for a dark grey background. No shadow of its own. */
   Art: ComponentType<React.SVGProps<SVGSVGElement> & { "data-hero-art"?: string }>;
-  /** Official 16:9 cover for the game's own page, replacing `Art` there. It must already show the game's name. */
-  cover?: string;
+  /** Official logo for the game's own banner, replacing `Art` and the title there. Black on clear; shown in white. */
+  logo?: string;
   /** Async, and awaited by the page, so the progress bar waits for its data. */
   Home: (props: { member: Member }) => Promise<ReactNode>;
 };

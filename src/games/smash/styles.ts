@@ -1,7 +1,8 @@
 import { facts, type Stats } from "./facts";
 import { fighters } from "./roster";
+import type { Details } from "./sort";
 
-export const STYLES = ["Fast", "Heavy", "Sword", "Projectiles", "Easy to learn"] as const;
+export const STYLES = ["Fast", "Heavy", "Sword", "Fighting", "Projectiles", "Easy to learn"] as const;
 export type Style = (typeof STYLES)[number];
 
 /** Our own judgement, unlike Fast and Heavy, which come from the stats. */
@@ -10,12 +11,17 @@ const TAGGED: Record<Exclude<Style, "Fast" | "Heavy">, string[]> = {
     "link young_link toon_link marth lucina roy chrom ike cloud corrin robin shulk meta_knight pit dark_pit mii_swordfighter hero byleth sephiroth pyra_mythra sora".split(
       " ",
     ),
+  // Mostly punches, kicks and throws.
+  Fighting:
+    "mario dr_mario luigi donkey_kong captain_falcon ganondorf lucario little_mac ryu ken incineroar terry kazuya mii_brawler".split(
+      " ",
+    ),
   Projectiles:
     "samus dark_samus link young_link toon_link mega_man simon richter snake duck_hunt villager isabelle pac_man rob olimar mii_gunner robin hero zelda banjo_and_kazooie bowser_jr wii_fit_trainer".split(
       " ",
     ),
   "Easy to learn":
-    "mario dr_mario lucina kirby link bowser donkey_kong ike pit dark_pit chrom roy yoshi cloud king_dedede king_k_rool palutena wolf sora".split(
+    "mario dr_mario lucina kirby link bowser donkey_kong ike pit dark_pit chrom roy yoshi king_dedede king_k_rool palutena wolf sora".split(
       " ",
     ),
 };
@@ -31,24 +37,11 @@ export function stylesOf(id: string): Style[] {
   });
 }
 
-export type Suggestion = {
-  id: string;
-  name: string;
-  intro: string;
-  tier: string;
-  styles: Style[];
-};
-
-/** The whole roster in a random order. */
-export function shuffledSuggestions(): Suggestion[] {
-  return fighters
-    .map(({ id, name }) => ({ order: Math.random(), id, name }))
-    .sort((a, b) => a.order - b.order)
-    .map(({ id, name }) => ({
+/** What the fighter list filters and sorts by. Sent as props, so the rest of the facts stay out of the browser. */
+export const listDetails = (): Record<string, Details> =>
+  Object.fromEntries(
+    fighters.map(({ id }) => [
       id,
-      name,
-      intro: facts[id].intro,
-      tier: facts[id].tier,
-      styles: stylesOf(id),
-    }));
-}
+      { tier: facts[id].tier, stats: facts[id].stats, styles: stylesOf(id) },
+    ]),
+  );

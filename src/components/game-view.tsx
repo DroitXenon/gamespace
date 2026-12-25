@@ -19,22 +19,24 @@ function AllGames() {
 }
 
 export async function GameView({ game, member }: { game: Game; member: Member }) {
-  const { cover, Home } = game;
+  const { logo, Home } = game;
   const home = await Home({ member });
   return (
     <Page className="mx-auto w-full max-w-5xl flex-1 pb-[max(2rem,env(safe-area-inset-bottom))]">
-      {cover ? (
-        <div className={`${banner} aspect-video sm:aspect-2/1`}>
-          <Image
-            decoding="sync"
-            src={cover}
-            alt=""
-            fill
-            priority
-            sizes="(min-width: 1024px) 1024px, 100vw"
-            className="object-cover object-bottom"
-          />
+      {logo ? (
+        <div className={`${banner} ${posterGrey} h-60 sm:h-80`}>
           <AllGames />
+          <div className="absolute inset-0 m-auto aspect-[1920/598] w-[64%] max-w-119">
+            <Image
+              decoding="sync"
+              src={logo}
+              alt=""
+              fill
+              priority
+              sizes="(min-width: 744px) 476px, 64vw"
+              className="object-contain invert"
+            />
+          </div>
           <h1 className="sr-only">{game.name}</h1>
         </div>
       ) : (

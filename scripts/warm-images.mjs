@@ -1,6 +1,6 @@
 // Makes the resized Smash pictures ahead of time, so no visitor waits for them.
 // Run after a deploy that changes the pictures or their widths: npm run warm-images
-import { bodyUrl, coverUrl, faceUrl, tierListUrl } from "../src/games/smash/portraits.ts";
+import { bodyUrl, logoUrl, faceUrl, tierListUrl } from "../src/games/smash/portraits.ts";
 import { fighters } from "../src/games/smash/roster.ts";
 
 const site = process.argv[2] ?? "https://gamespace-eta.vercel.app";
@@ -8,7 +8,7 @@ const AT_ONCE = 6;
 
 // Widths from next.config.ts that phones and laptops ask for.
 const wanted = [
-  ...[828, 1200, 1600].map((width) => [coverUrl, width]),
+  ...[828, 1200].map((width) => [logoUrl, width]),
   ...[828, 1200].map((width) => [tierListUrl, width]),
   ...fighters.map(({ id }) => [faceUrl(id), 384]),
   ...fighters.map(({ id }) => [bodyUrl(id), 828]),
