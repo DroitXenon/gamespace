@@ -31,7 +31,7 @@ import { Votes } from "./votes";
 import { useNotebook, type SaveStatus } from "./use-notebook";
 
 type Update = (change: (book: Notebook) => Notebook) => void;
-const TABS = ["Players", "Votes", "Notes", "Script", "Characters", "Rules"] as const;
+const TABS = ["Players", "Characters", "Votes", "Notes", "Script", "Rules"] as const;
 
 function SaveLine(props: { status: SaveStatus; retry: () => void; overwrite: () => void }) {
   const { status, retry, overwrite } = props;
