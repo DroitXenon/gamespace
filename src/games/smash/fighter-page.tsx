@@ -95,8 +95,17 @@ export async function FighterPage({ fighter, member }: { fighter: Fighter; membe
     <Page className="gutter mx-auto flex w-full max-w-2xl flex-1 flex-col gap-12 pt-2 pb-[max(2rem,env(safe-area-inset-bottom))]">
       <header>
         <BackLink href="/games/smash">Smash Ultimate</BackLink>
-        <div className="relative mt-3 h-72 overflow-hidden rounded-2xl bg-linear-to-b from-smash-deep to-smash sm:h-96">
+        <div
+          data-hero={`fighter-${id}`}
+          data-hero-main
+          className="relative mt-3 h-72 overflow-hidden rounded-2xl sm:h-96"
+        >
+          <div
+            data-hero-box
+            className="absolute inset-0 rounded-2xl bg-linear-to-b from-smash-deep to-smash"
+          />
           <Image
+            data-hero-art
             decoding="sync"
             src={bodyUrl(id)}
             alt=""

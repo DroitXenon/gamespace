@@ -1,6 +1,6 @@
 import type { Game } from "./types";
 
-type ArtProps = { className?: string };
+type ArtProps = React.SVGProps<SVGSVGElement>;
 
 const BANNERS = [
   { x: 262, y: 34, color: "#4574e6" },
@@ -9,9 +9,9 @@ const BANNERS = [
 ];
 
 /** The banners of the three kingdoms: Wei, Shu and Wu. */
-function KingdomsArt({ className }: ArtProps) {
+function KingdomsArt(props: ArtProps) {
   return (
-    <svg viewBox="0 0 100 100" aria-hidden className={className}>
+    <svg viewBox="0 0 100 100" aria-hidden {...props}>
       <g transform="translate(50 50) scale(.7) translate(-310 -72)">
         {BANNERS.map(({ x, y, color }) => (
           <g key={x} className="art-sway" style={{ transformOrigin: `${x}px ${y}px` }}>
@@ -27,9 +27,9 @@ function KingdomsArt({ className }: ArtProps) {
 }
 
 /** Pocket aces and a stack of chips. */
-function HoldemArt({ className }: ArtProps) {
+function HoldemArt(props: ArtProps) {
   return (
-    <svg viewBox="0 0 100 100" aria-hidden className={className}>
+    <svg viewBox="0 0 100 100" aria-hidden {...props}>
       <g transform="translate(50 50) scale(.68) translate(-311 -90)">
         <g transform="rotate(-12 290 80)">
           <rect x="256" y="30" width="66" height="94" rx="9" fill="#fff" />

@@ -2,9 +2,9 @@ const BODY =
   "M-44-36C-20-42 20-42 44-36 66-34 76-14 78 10 80 38 74 60 62 60 50 60 46 44 35 34 20 28-20 28-35 34-46 44-50 60-62 60-74 60-80 38-78 10-76-14-66-34-44-36z";
 
 /** A GameCube controller, the classic way to play. */
-export function SmashArt({ className }: { className?: string }) {
+export function SmashArt(props: React.SVGProps<SVGSVGElement>) {
   return (
-    <svg viewBox="0 0 100 100" aria-hidden className={className}>
+    <svg viewBox="0 0 100 100" aria-hidden {...props}>
       <defs>
         <linearGradient id="smash-pad" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#8463e6" />

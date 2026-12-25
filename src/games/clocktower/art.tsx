@@ -1,9 +1,9 @@
 const HOURS = Array.from({ length: 12 }, (_, i) => i * 30);
 
 /** A clock tower at midnight, beside the moon. */
-export function ClocktowerArt({ className }: { className?: string }) {
+export function ClocktowerArt(props: React.SVGProps<SVGSVGElement>) {
   return (
-    <svg viewBox="0 0 100 100" aria-hidden className={className}>
+    <svg viewBox="0 0 100 100" aria-hidden {...props}>
       <defs>
         <linearGradient id="clocktower-stone" x1="0" y1="0" x2="1" y2="0">
           <stop offset="0" stopColor="#a83a5c" />

@@ -15,6 +15,7 @@ export function FighterList() {
         {found.map(({ id, name }) => (
           <li key={id}>
             <NavLink
+              data-hero={`fighter-${id}`}
               href={`/games/smash/fighters/${id}`}
               prefetch={false}
               className="block active:text-smash"

@@ -9,9 +9,9 @@ const SEATS = [0, 1, 2, 3, 4, 5, 6].map((i) => {
 });
 
 /** The round table from above. One of the seven is not loyal. */
-export function AvalonArt({ className }: { className?: string }) {
+export function AvalonArt(props: React.SVGProps<SVGSVGElement>) {
   return (
-    <svg viewBox="0 0 100 100" aria-hidden className={className}>
+    <svg viewBox="0 0 100 100" aria-hidden {...props}>
       <defs>
         <linearGradient id="avalon-table" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#3d63d6" />

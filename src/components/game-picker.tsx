@@ -3,9 +3,9 @@ import { games } from "@/games/registry";
 import { upcoming } from "@/games/upcoming";
 import type { Member } from "@/lib/auth";
 import { Avatar } from "./avatar";
-import { PosterArt, posterGrey } from "./poster-art";
+import { PosterArt, PosterCard } from "./poster-art";
 
-const poster = `relative flex h-full flex-col justify-end overflow-hidden rounded-2xl ${posterGrey}`;
+const poster = "relative flex h-full flex-col justify-end overflow-hidden rounded-2xl";
 /** One size and place for every icon on the page. */
 const icon =
   "top-2 right-2 size-[clamp(4.75rem,24vw,6rem)] sm:top-3 sm:right-3 lg:top-5 lg:right-5 lg:size-36";
@@ -23,7 +23,12 @@ export function GamePicker({ member }: { member: Member }) {
       <h1 className="display text-[clamp(2rem,9.5vw,4rem)]">What are we playing?</h1>
       <ul className="mt-5 grid flex-1 auto-rows-fr grid-cols-2 gap-3 sm:max-h-[46rem]">
         <li className={`col-span-2 ${tile}`}>
-          <NavLink href={`/games/${first.slug}`} className={`${poster} p-4 sm:p-5`}>
+          <NavLink
+            data-hero={first.slug}
+            href={`/games/${first.slug}`}
+            className={`${poster} p-4 sm:p-5`}
+          >
+            <PosterCard />
             <PosterArt game={first} icon={icon} />
             <span className="display relative text-[clamp(1.35rem,6.8vw,2rem)] sm:text-[clamp(2rem,4.4vw,3rem)]">
               {first.name}
@@ -33,7 +38,12 @@ export function GamePicker({ member }: { member: Member }) {
         </li>
         {rest.map((game) => (
           <li key={game.slug} className={tile}>
-            <NavLink href={`/games/${game.slug}`} className={`${poster} p-3.5 sm:p-5`}>
+            <NavLink
+              data-hero={game.slug}
+              href={`/games/${game.slug}`}
+              className={`${poster} p-3.5 sm:p-5`}
+            >
+              <PosterCard />
               <PosterArt game={game} icon={icon} />
               <span className={halfTitle}>{game.name}</span>
               <span className="relative mt-1.5 max-w-60 leading-snug text-muted max-sm:hidden">
@@ -45,6 +55,7 @@ export function GamePicker({ member }: { member: Member }) {
         {upcoming.map((game) => (
           <li key={game.slug} className={tile}>
             <div className={`${poster} p-3.5 sm:p-5`}>
+              <PosterCard />
               <PosterArt game={game} icon={icon} />
               <span className={halfTitle}>{game.name}</span>
               <span className="relative mt-1.5 text-sm text-muted sm:text-base">Coming soon</span>

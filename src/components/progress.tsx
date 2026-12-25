@@ -1,6 +1,7 @@
 "use client";
 
 import { use, useState } from "react";
+import { clearFlight, inFlight, liftOff, setFlightLayer, setFrontLayer } from "./flight";
 
 /*
  * The bar under the header. Tapping a link starts it, the next page loads while the old one stays
@@ -64,6 +65,7 @@ export function endTrip(only = trip) {
   trip = undefined;
   // Only matters if the old page is staying after all.
   leaving?.cancel();
+  clearFlight(false);
   if (!bar) return;
   bar.style.transition = "opacity 200ms";
   bar.style.opacity = "0";
@@ -90,10 +92,13 @@ function pictures(before: Set<Element>) {
 /** The old page dims and starts to move. It never goes black, as the next one takes over from there. */
 function leave({ way }: Trip) {
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  liftOff();
+  // A picture on its way holds the eye, so the page around it only fades.
+  const shift = inFlight() ? 0 : way === "back" ? 12 : -12;
   leaving = document
     .querySelector("[data-page]")
     ?.animate(
-      { opacity: 0.25, transform: `translateX(${way === "back" ? 12 : -12}px)` },
+      { opacity: 0.25, transform: `translateX(${shift}px)` },
       { duration: FILL, easing: "ease-in", fill: "forwards" },
     );
 }
@@ -120,12 +125,16 @@ export function HoldUntilFull() {
 
 export function ProgressBar() {
   return (
-    <div
-      aria-hidden
-      className="progress-bar"
-      ref={(element) => {
-        bar = element;
-      }}
-    />
+    <>
+      <div aria-hidden className="flight-layer -z-1" ref={setFlightLayer} />
+      <div aria-hidden className="flight-layer z-40" ref={setFrontLayer} />
+      <div
+        aria-hidden
+        className="progress-bar"
+        ref={(element) => {
+          bar = element;
+        }}
+      />
+    </>
   );
 }

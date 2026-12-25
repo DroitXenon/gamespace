@@ -9,6 +9,7 @@ import { faceUrl } from "./portraits";
 export function Face({ id, className = "" }: { id: string; className?: string }) {
   return (
     <Image
+      data-hero-art
       decoding="sync"
       src={faceUrl(id)}
       alt=""

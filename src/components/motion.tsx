@@ -2,7 +2,8 @@
 
 import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useLayoutEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { chooseHero, clearFlight, inFlight, land } from "./flight";
 import { currentTrip, endTrip, HoldUntilFull, startTrip } from "./progress";
 
 /**
@@ -22,6 +23,7 @@ let returning = false;
 if (typeof window !== "undefined") {
   window.addEventListener("popstate", () => {
     returning = true;
+    clearFlight();
     endTrip();
   });
 }
@@ -46,15 +48,18 @@ export function NavLink({
   ...rest
 }: React.ComponentProps<typeof Link> & { href: string }) {
   const here = usePathname();
+  const link = useRef<HTMLAnchorElement>(null);
   const back = depth(href) < depth(here);
   return (
     <Link
+      ref={link}
       href={href}
       scroll={!back}
       onNavigate={() => {
         if (href === here) return;
         places.set(here, window.scrollY);
         returning = back;
+        if (link.current) chooseHero(link.current, back);
         startTrip(back);
       }}
       {...rest}
@@ -73,12 +78,14 @@ export function Page({
 }: React.HTMLAttributes<HTMLElement> & { as?: "main" | "div" }) {
   const here = usePathname();
   const [arrived] = useState(() => currentTrip()?.way);
+  const [carried] = useState(inFlight);
   // Before the page is first drawn, so it never shows its top on the way.
   useLayoutEffect(() => {
-    if (arrived === "back") window.scrollTo(0, places.get(here) ?? 0);
+    if (arrived) window.scrollTo(0, arrived === "back" ? (places.get(here) ?? 0) : 0);
+    if (arrived) land();
   }, [arrived, here]);
   return (
-    <Tag data-page data-arrive={arrived} {...rest}>
+    <Tag data-page data-arrive={arrived && carried ? "carried" : arrived} {...rest}>
       {children}
       <HoldUntilFull />
     </Tag>

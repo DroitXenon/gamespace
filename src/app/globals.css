@@ -277,6 +277,17 @@ details[open] > :not(summary) {
 [data-arrive="back"] {
   --from: -20px;
 }
+/* A picture flies between the pages, so the rest stays put and only fades. */
+[data-arrive="carried"] {
+  --from: 0px;
+}
+/* One behind both pages and one in front; see `flight.ts`. */
+.flight-layer {
+  position: fixed;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+}
 
 @media (prefers-reduced-motion: reduce) {
   *,
