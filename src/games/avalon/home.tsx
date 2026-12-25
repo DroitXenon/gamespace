@@ -14,7 +14,7 @@ export async function AvalonHome({ member }: { member: Member }) {
           className="flex min-h-16 items-center justify-between gap-3 rounded-2xl bg-surface px-4 py-3"
         >
           <span className="min-w-0">
-            <span className="block text-lg font-bold break-words">{game.host}&apos;s game</span>
+            <span className="block text-lg font-bold">Game</span>
             <span className="text-muted">
               {game.players} {game.players === 1 ? "player" : "players"}
               {game.started && ", in progress"}

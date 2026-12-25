@@ -108,15 +108,14 @@ export async function openRematch(id: string, member: Member): Promise<string> {
   return next.id;
 }
 
-export type OpenGame = { id: string; host: string; players: number; started: boolean; mine: boolean };
+export type OpenGame = { id: string; players: number; started: boolean; mine: boolean };
 
 export async function getOpenGame(member: Member): Promise<OpenGame | null> {
   const row = await loadOpen();
   if (!row) return null;
-  const { players, host, phase } = row.state;
+  const { players, phase } = row.state;
   return {
     id: row.id,
-    host: players.find((p) => p.id === host)?.name ?? "",
     players: players.length,
     started: phase !== "lobby",
     mine: players.some((p) => p.id === member.id),
