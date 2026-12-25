@@ -3,12 +3,12 @@ import type { Metadata } from "next";
 import { BackLink } from "@/components/back-link";
 import { getPlayers } from "@/games/smash/data";
 import { Picker } from "@/games/smash/picker";
-import { requireMember } from "@/lib/auth";
+import { requireGame } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Pick your main" };
 
 export default async function PickPage() {
-  const member = await requireMember();
+  const member = await requireGame("smash");
   const me = (await getPlayers()).find((player) => player.id === member.id);
   return (
     <Page className="mx-auto flex w-full max-w-5xl flex-1 flex-col">

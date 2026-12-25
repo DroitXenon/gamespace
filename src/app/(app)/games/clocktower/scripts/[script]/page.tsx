@@ -5,7 +5,7 @@ import { SubPage } from "@/games/clocktower/sub-page";
 import { t } from "@/games/clocktower/t";
 import { baseScript } from "@/games/clocktower/script";
 import { ScriptTabs } from "@/games/clocktower/script-tabs";
-import { requireMember } from "@/lib/auth";
+import { requireGame } from "@/lib/auth";
 
 type Props = { params: Promise<{ script: string }> };
 
@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function ScriptPage({ params }: Props) {
-  await requireMember();
+  await requireGame("clocktower");
   const script = await find(params);
   if (!script) notFound();
   return (

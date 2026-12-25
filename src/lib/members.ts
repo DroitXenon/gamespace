@@ -1,5 +1,5 @@
 import "server-only";
-import { avatarUrl } from "./avatar";
+import { AVATAR_BUCKET, avatarUrl } from "./avatar";
 import { clearGuesses, guessBlocked, pinGuesses } from "./guesses";
 import { pinPassword } from "./pin";
 import { createAdminClient, createUserClient } from "./supabase/server";
@@ -47,4 +47,34 @@ export async function signInWithPin(memberId: string, pin: string): Promise<stri
   }
   await clearGuesses(key);
   return null;
+}
+
+/** Points the profile at a new picture, or none, and deletes the old file. */
+export async function setAvatar(memberId: string, path: string | null): Promise<boolean> {
+  const admin = createAdminClient();
+  const { data: old, error: readError } = await admin
+    .from("profiles")
+    .select("avatar")
+    .eq("id", memberId)
+    .single();
+  if (readError) return false;
+  const { error } = await admin.from("profiles").update({ avatar: path }).eq("id", memberId);
+  if (error) return false;
+  if (old.avatar) await admin.storage.from(AVATAR_BUCKET).remove([old.avatar]);
+  return true;
+}
+
+/** Deletes the account. The database removes everything the member added along with it. */
+export async function deleteAccount(memberId: string): Promise<boolean> {
+  const admin = createAdminClient();
+  const { data: profile, error: readError } = await admin
+    .from("profiles")
+    .select("avatar")
+    .eq("id", memberId)
+    .single();
+  if (readError) return false;
+  const { error } = await admin.auth.admin.deleteUser(memberId);
+  if (error) return false;
+  if (profile.avatar) await admin.storage.from(AVATAR_BUCKET).remove([profile.avatar]);
+  return true;
 }

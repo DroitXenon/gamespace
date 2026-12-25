@@ -1,8 +1,9 @@
 import "server-only";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 import { avatarUrl } from "./avatar";
 import { isHostEmail } from "./host";
+import { isGameOpen } from "./settings";
 import { isSupabaseConfigured } from "./supabase/env";
 import { createUserClient } from "./supabase/server";
 
@@ -33,10 +34,24 @@ export async function requireMember(): Promise<Member> {
   return member;
 }
 
-/** Whether the signed-in account may open games. Set by HOST_EMAIL. */
-export async function canOpenGames(): Promise<boolean> {
+/** Whether the signed-in account runs the site. Set by HOST_EMAIL, never by a name, which members can change. */
+export const isAdmin = cache(async (): Promise<boolean> => {
   if (!(await getMember())) return false;
   const supabase = await createUserClient();
   const { data } = await supabase.auth.getClaims();
   return isHostEmail(data?.claims.email, process.env.HOST_EMAIL);
+});
+
+/** Call in every admin page and action. Everyone else sees a page that does not exist. */
+export async function requireAdmin(): Promise<Member> {
+  const member = await requireMember();
+  if (!(await isAdmin())) notFound();
+  return member;
+}
+
+/** Like requireMember(), for one game's pages. While a game is closed only the admin gets in. */
+export async function requireGame(slug: string): Promise<Member> {
+  const member = await requireMember();
+  if (!(await isGameOpen(slug)) && !(await isAdmin())) redirect("/");
+  return member;
 }

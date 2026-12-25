@@ -1,0 +1,89 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { findGame } from "@/games/registry";
+import { requireAdmin } from "@/lib/auth";
+import type { FormState } from "@/lib/form-state";
+import { clearGuesses, inviteGuesses, pinGuesses } from "@/lib/guesses";
+import { deleteAccount, memberPassword, setAvatar } from "@/lib/members";
+import { pinProblem } from "@/lib/pin";
+import { saveGameOpen, saveInviteCode, saveSignups } from "@/lib/settings";
+import { NAME_TAKEN, parseName } from "@/lib/signup";
+import { createAdminClient } from "@/lib/supabase/server";
+
+// Every action here checks requireAdmin() itself: a browser can call any of them directly.
+
+const refresh = () => revalidatePath("/", "layout");
+const USE_OWN_PAGE = { error: "Use your own page for that." };
+
+export async function setGameOpen(slug: string, open: boolean): Promise<FormState> {
+  await requireAdmin();
+  const game = findGame(slug);
+  if (!game) return { error: "That game doesn't exist." };
+  const reply = await saveGameOpen(game.slug, open === true);
+  refresh();
+  return reply;
+}
+
+export async function setSignups(open: boolean): Promise<FormState> {
+  await requireAdmin();
+  const reply = await saveSignups(open === true);
+  refresh();
+  return reply;
+}
+
+export async function setInviteCode(_: FormState, form: FormData): Promise<FormState> {
+  await requireAdmin();
+  const code = String(form.get("inviteCode") ?? "").trim();
+  if (code.length < 6 || code.length > 60) return { error: "Use a code of 6 to 60 characters." };
+  const reply = await saveInviteCode(code);
+  if (reply?.saved) await clearGuesses(inviteGuesses.key);
+  refresh();
+  return reply;
+}
+
+export async function renameMember(id: string, _: FormState, form: FormData): Promise<FormState> {
+  await requireAdmin();
+  const { name, error: invalid } = parseName(form);
+  if (invalid) return { error: invalid };
+  const { data, error } = await createAdminClient()
+    .from("profiles")
+    .update({ display_name: name })
+    .eq("id", id)
+    .select("id");
+  if (error?.code === "23505") return { error: NAME_TAKEN };
+  if (error || data.length === 0) return { error: "Could not save the name. Try again." };
+  refresh();
+  return { saved: "Name saved." };
+}
+
+export async function resetPin(id: string, _: FormState, form: FormData): Promise<FormState> {
+  const admin = await requireAdmin();
+  if (id === admin.id) return USE_OWN_PAGE;
+  const pin = String(form.get("newPin") ?? "");
+  const invalid = pinProblem(pin);
+  if (invalid) return { error: invalid };
+  const { error } = await createAdminClient().auth.admin.updateUserById(id, {
+    password: memberPassword(id, pin),
+  });
+  if (error) return { error: "Could not set the PIN. Try again." };
+  // They may be locked out from guessing the old one.
+  await clearGuesses(pinGuesses.key(id));
+  return { saved: "PIN set. Tell them the new one." };
+}
+
+export async function removeMemberPicture(id: string): Promise<FormState> {
+  await requireAdmin();
+  if (!(await setAvatar(id, null))) return { error: "Could not remove the picture. Try again." };
+  refresh();
+  return { saved: "Picture removed." };
+}
+
+export async function deleteMember(id: string): Promise<FormState> {
+  const admin = await requireAdmin();
+  if (id === admin.id) return USE_OWN_PAGE;
+  if (!(await deleteAccount(id))) return { error: "Could not delete the account. Try again." };
+  refresh();
+  redirect("/admin");
+}
