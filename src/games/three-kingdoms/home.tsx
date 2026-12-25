@@ -51,7 +51,7 @@ export async function KingdomsHome({ member }: { member: Member }) {
           <button className={buttonClass}>Start Game</button>
         </form>
       )}
-      {!game && !canOpen && <p className="text-lg">还没有开局，请让房主开始。</p>}
+      {!game && !canOpen && <p className="text-lg">还没有开放的对局。</p>}
       <nav aria-label="三国杀">
         <ul className={rowsClass}>
           {pages.map(({ path, label, note }) => (
