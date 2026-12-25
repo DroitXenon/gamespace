@@ -32,11 +32,15 @@ const pictureIn = (hero?: Element | null) => hero?.querySelector<Picture>("[data
 const onScreen = ({ top, bottom, width }: DOMRect) =>
   width > 0 && bottom > 0 && top < window.innerHeight;
 
-/** Where something will be once its page has finished sliding in. */
+/**
+ * Where something will be once its page has finished sliding in. The slide is switched off to
+ * measure, never worked out: phones disagree on how far along it is before the first frame.
+ */
 function placeOf(original: Picture) {
+  const page = original.closest<HTMLElement>("[data-page]");
+  if (page) page.style.animation = "none";
   const at = original.getBoundingClientRect();
-  const page = original.closest("[data-page]");
-  if (page) at.x -= new DOMMatrix(getComputedStyle(page).transform).m41;
+  page?.style.removeProperty("animation");
   return at;
 }
 
