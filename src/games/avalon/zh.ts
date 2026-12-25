@@ -61,7 +61,7 @@ export const zh: Dictionary = {
   Return: "返回对局",
   Join: "加入",
   "A game is in progress. You can join the next one.": "有一局正在进行，你可以加入下一局。",
-  "No game is open yet. Ask the host to start one.": "还没有开放的对局，请让房主开一局。",
+  "No game is open yet.": "还没有开放的对局。",
 
   // Lobby
   "Gather the table": "等待玩家",
