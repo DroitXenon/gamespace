@@ -12,9 +12,7 @@ export async function ClocktowerHome() {
         <NavLink href="/games/clocktower/new" className={buttonClass}>
           {t("Start a notebook")}
         </NavLink>
-        <p className="text-muted">
-          {t("Track who claims what while you play. Other members can't open your notebooks.")}
-        </p>
+        <p className="text-muted">{t("Other members can't open your notebooks.")}</p>
       </section>
       {notebooks.length > 0 && (
         <section>

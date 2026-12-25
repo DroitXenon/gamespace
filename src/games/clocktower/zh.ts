@@ -354,8 +354,7 @@ export const zh: Dictionary = {
   // Main page
   "Back to Clocktower": "返回 Blood on the Clocktower",
   "Start a notebook": "新建笔记",
-  "Track who claims what while you play. Other members can't open your notebooks.":
-    "边玩边记录每个人声称的身份。其他成员看不到你的笔记。",
+  "Other members can't open your notebooks.": "其他成员看不到你的笔记。",
   "Your notebooks": "你的笔记",
   Scripts: "剧本",
 
