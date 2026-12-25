@@ -15,7 +15,7 @@ const tile = "min-h-52 sm:min-h-59 lg:min-h-44";
 const halfTitle =
   "display relative text-[clamp(1.05rem,5.4vw,1.75rem)] max-sm:[font-stretch:88%]! sm:max-w-68";
 
-/** A game with a cover has no drawing on its page, so nothing flies there. The first game gets a full row; the rest sit in pairs, on phones too. */
+/** A game with a logo has no drawing on its page, so nothing flies there. The first game gets a full row; the rest sit in pairs, on phones too. */
 export function GamePicker({ member }: { member: Member }) {
   const [first, ...rest] = games;
   return (
@@ -24,7 +24,7 @@ export function GamePicker({ member }: { member: Member }) {
       <ul className="mt-5 grid flex-1 auto-rows-fr grid-cols-2 gap-3 sm:max-h-[46rem]">
         <li className={`col-span-2 ${tile}`}>
           <NavLink
-            data-hero={first.cover ? undefined : first.slug}
+            data-hero={first.logo ? undefined : first.slug}
             href={`/games/${first.slug}`}
             className={`${poster} p-4 sm:p-5`}
           >
@@ -38,7 +38,7 @@ export function GamePicker({ member }: { member: Member }) {
         {rest.map((game) => (
           <li key={game.slug} className={tile}>
             <NavLink
-              data-hero={game.cover ? undefined : game.slug}
+              data-hero={game.logo ? undefined : game.slug}
               href={`/games/${game.slug}`}
               className={`${poster} p-3.5 sm:p-5`}
             >

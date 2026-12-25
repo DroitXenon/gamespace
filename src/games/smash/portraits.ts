@@ -17,7 +17,8 @@ const names: Record<string, { face: string; body: string }> = {
 export const faceUrl = (id: string) => `${BASE}/thumb_a/${names[id]?.face ?? id}.png`;
 export const bodyUrl = (id: string) => `${BASE}/${names[id]?.body ?? id}/main.png`;
 
-export const coverUrl =
-  "https://assets.nintendo.com/image/upload/c_fill,w_1600/q_auto/f_jpg/store/software/switch/70010000012332/ac4d1fc9824876ce756406f0525d50c57ded4b2a666f6dfe40a6ac5c3563fad9";
+/** Black on clear, 1920x598. Nintendo's own site has no plain copy, so this one is Wikimedia Commons'. */
+export const logoUrl =
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/Super_Smash_Bros_2018_logo.svg/1920px-Super_Smash_Bros_2018_logo.svg.png";
 export const tierListUrl =
   "https://cdn.prod.website-files.com/6480b362218da6dfefb3b670/67b38158a5ea0778a59a3f66_OfficialTierList.png";
