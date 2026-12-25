@@ -36,6 +36,20 @@ export function stylesOf(id: string): Style[] {
   });
 }
 
-/** Every fighter's styles, for the filters. Worked out on the server, so the facts stay out of the browser bundle. */
-export const stylesById = (): Record<string, Style[]> =>
-  Object.fromEntries(fighters.map(({ id }) => [id, stylesOf(id)]));
+export const FILTERS = [...STYLES, "High tier", "Not mained by others"] as const;
+export type Filter = (typeof FILTERS)[number];
+
+/**
+ * The filters each fighter passes, given the fighters other members main.
+ * Worked out on the server, so the facts stay out of the browser bundle.
+ */
+export function filtersById(othersMains: string[]): Record<string, Filter[]> {
+  return Object.fromEntries(
+    fighters.map(({ id }) => {
+      const passed: Filter[] = stylesOf(id);
+      if (facts[id].tier.startsWith("S")) passed.push("High tier");
+      if (!othersMains.includes(id)) passed.push("Not mained by others");
+      return [id, passed];
+    }),
+  );
+}

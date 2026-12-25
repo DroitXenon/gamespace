@@ -1,4 +1,4 @@
-import { STYLES, stylesById, stylesOf } from "./styles";
+import { filtersById, STYLES, stylesOf } from "./styles";
 import { combos } from "./combos";
 import { describe, expect, it } from "vitest";
 import { facts, rankOf } from "./facts";
@@ -158,13 +158,24 @@ describe("combos", () => {
 
 describe("styles", () => {
   it("covers the whole roster", () => {
-    expect(Object.keys(stylesById()).toSorted()).toEqual(fighters.map((f) => f.id).toSorted());
+    expect(Object.keys(filtersById([])).toSorted()).toEqual(fighters.map((f) => f.id).toSorted());
   });
   it("has a useful number of fighters in every style", () => {
     for (const style of STYLES) {
       const count = fighters.filter((f) => stylesOf(f.id).includes(style)).length;
       expect(count, style).toBeGreaterThanOrEqual(6);
     }
+  });
+  it("counts every S rank as high tier, and nothing below", () => {
+    const filters = filtersById([]);
+    for (const { id } of fighters) {
+      expect(filters[id].includes("High tier"), id).toBe(["S+", "S", "S-"].includes(facts[id].tier));
+    }
+  });
+  it("leaves out only the fighters other members main", () => {
+    const filters = filtersById(["mario", "sonic", "mario"]);
+    const taken = fighters.filter(({ id }) => !filters[id].includes("Not mained by others"));
+    expect(taken.map(({ id }) => id).toSorted()).toEqual(["mario", "sonic"]);
   });
   it("tags speed and weight from the stats, for every form", () => {
     expect(stylesOf("sonic")).toContain("Fast");
