@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { Morph, NavLink } from "@/components/motion";
 import { useState } from "react";
 import { Face } from "./face";
 import { FighterSearch } from "./fighter-search";
@@ -15,14 +15,16 @@ export function FighterList() {
       <ul className="mt-5 grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-5 lg:grid-cols-7">
         {found.map(({ id, name }) => (
           <li key={id}>
-            <Link
+            <NavLink
               href={`/games/smash/fighters/${id}`}
               prefetch={false}
               className="block active:text-smash"
             >
-              <Face id={id} early />
+              <Morph name={`fighter-${id}`} shape="morph-face">
+                <Face id={id} early />
+              </Morph>
               <span className="mt-1.5 block text-sm leading-tight font-medium">{name}</span>
-            </Link>
+            </NavLink>
           </li>
         ))}
       </ul>

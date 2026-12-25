@@ -5,7 +5,14 @@ import type { Player } from "./engine";
 import { quietButtonClass } from "./parts";
 import { t } from "./t";
 
-type Drag = { players: Player[]; from: number; startY: number; dy: number; tops: number[]; step: number };
+type Drag = {
+  players: Player[];
+  from: number;
+  startY: number;
+  dy: number;
+  tops: number[];
+  step: number;
+};
 
 function moved(players: Player[], from: number, to: number) {
   const order = [...players];
@@ -16,7 +23,10 @@ function moved(players: Player[], from: number, to: number) {
 /** Where the dragged row would land: the slot whose top is closest to its own. */
 function landing({ tops, from, dy }: Drag) {
   const top = tops[from] + dy;
-  return tops.reduce((best, t, i) => (Math.abs(t - top) < Math.abs(tops[best] - top) ? i : best), from);
+  return tops.reduce(
+    (best, t, i) => (Math.abs(t - top) < Math.abs(tops[best] - top) ? i : best),
+    from,
+  );
 }
 
 /** The host's player list. Drag a handle, or focus it and press the arrow keys. */
@@ -33,6 +43,7 @@ export function SeatList({
   onOrder: (order: string[]) => void;
   onRemove: (id: string) => void;
 }) {
+  const [early] = useState(() => players.map((p) => p.id));
   const list = useRef<HTMLOListElement>(null);
   const refocus = useRef<string | null>(null);
   const [drag, setDrag] = useState<Drag | null>(null);
@@ -75,7 +86,9 @@ export function SeatList({
                 ? "relative z-10 outline-2 outline-ink"
                 : drag
                   ? "transition-transform motion-reduce:transition-none"
-                  : ""
+                  : early.includes(player.id)
+                    ? ""
+                    : "rise"
             }`}
           >
             <button
@@ -121,7 +134,14 @@ export function SeatList({
               onPointerCancel={() => setDrag(null)}
               className="grid size-11 shrink-0 cursor-grab touch-none place-items-center rounded-xl text-muted active:cursor-grabbing"
             >
-              <svg viewBox="0 0 20 20" aria-hidden className="size-5" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+              <svg
+                viewBox="0 0 20 20"
+                aria-hidden
+                className="size-5"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+              >
                 <path d="M3 5h14M3 10h14M3 15h14" />
               </svg>
             </button>

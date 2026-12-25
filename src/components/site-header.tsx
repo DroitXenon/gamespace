@@ -1,13 +1,16 @@
-import Link from "next/link";
+import { NavLink } from "@/components/motion";
 import { logOut } from "@/app/(auth)/actions";
 import { LogOutLabel } from "./language";
 
 export function SiteHeader({ name }: { name: string }) {
   return (
-    <header className="gutter mx-auto flex w-full max-w-5xl items-center justify-between gap-2 pt-[env(safe-area-inset-top)]">
-      <Link href="/" className="display flex min-h-14 items-center text-base min-[360px]:text-lg">
+    <header className="site-header gutter mx-auto flex w-full max-w-5xl items-center justify-between gap-2 pt-[env(safe-area-inset-top)]">
+      <NavLink
+        href="/"
+        className="display flex min-h-14 items-center text-base min-[360px]:text-lg"
+      >
         Gamespace
-      </Link>
+      </NavLink>
       <div className="flex min-w-0 items-center gap-2 min-[360px]:gap-3">
         <span className="truncate font-semibold">{name}</span>
         <form action={logOut}>

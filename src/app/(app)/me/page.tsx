@@ -1,3 +1,4 @@
+import { Page } from "@/components/motion";
 import type { Metadata } from "next";
 import { BackLink } from "@/components/back-link";
 import { ActionForm, Field, PinField } from "@/components/form";
@@ -11,7 +12,7 @@ export const metadata: Metadata = { title: "Your page" };
 export default async function MePage() {
   const member = await requireMember();
   return (
-    <main className="gutter mx-auto flex w-full max-w-md flex-1 flex-col gap-10 pt-3 pb-[max(2rem,env(safe-area-inset-bottom))]">
+    <Page className="gutter mx-auto flex w-full max-w-md flex-1 flex-col gap-10 pt-3 pb-[max(2rem,env(safe-area-inset-bottom))]">
       <div className="flex flex-col items-start gap-6">
         <BackLink href="/">games</BackLink>
         <h1 className="display text-4xl">Your page</h1>
@@ -41,6 +42,6 @@ export default async function MePage() {
         <h2 className="text-2xl font-bold">Delete profile</h2>
         <DeleteProfile />
       </section>
-    </main>
+    </Page>
   );
 }

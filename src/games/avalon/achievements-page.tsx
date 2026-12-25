@@ -31,7 +31,7 @@ function Seal({ goal, done, earned }: Progress) {
               pathLength={goal}
               strokeDasharray={`${done} ${goal}`}
               transform="rotate(-90 22 22)"
-              className="stroke-avalon"
+              className="ring-fill stroke-avalon"
             />
           )}
         </>
@@ -52,7 +52,7 @@ export async function AchievementsPage({ member }: { member: Member }) {
           {t("of {total} earned. Games ended early don't count.", { total: all.length })}
         </p>
       </div>
-      <ul className={rowsClass}>
+      <ul className={`stagger ${rowsClass}`}>
         {sorted.map((item) => (
           <li key={item.id} className="flex items-center gap-4 py-4">
             <Seal {...item} />

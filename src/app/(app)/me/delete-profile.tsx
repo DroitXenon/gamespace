@@ -18,14 +18,19 @@ export function DeleteProfile() {
     );
   }
   return (
-    <>
+    <div className="rise flex flex-col gap-5">
       <p>
         This deletes your account and picture, your Smash main and matchup votes, the guides and
         combos you added, and your Clocktower notebooks. Finished Avalon games keep your name. You
         can&apos;t undo this.
       </p>
       <ActionForm action={deleteProfile} submit="Delete forever" pendingLabel="Deleting..." danger>
-        <PinField name="deletePin" label="Enter your PIN to confirm" autoComplete="current-password" autoFocus />
+        <PinField
+          name="deletePin"
+          label="Enter your PIN to confirm"
+          autoComplete="current-password"
+          autoFocus
+        />
       </ActionForm>
       <button
         type="button"
@@ -34,6 +39,6 @@ export function DeleteProfile() {
       >
         Keep my profile
       </button>
-    </>
+    </div>
   );
 }

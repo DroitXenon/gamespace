@@ -67,9 +67,7 @@ export function Picker({ initial }: { initial: Picks | null }) {
               >
                 <Face
                   id={id}
-                  className={
-                    isMain ? "ring-4 ring-smash" : isSecondary ? "ring-4 ring-secondary" : ""
-                  }
+                  className={`transition-shadow ${isMain ? "ring-4 ring-smash" : isSecondary ? "ring-4 ring-secondary" : ""}`}
                 />
                 <span className="mt-2 block text-sm leading-tight font-medium">{name}</span>
                 {isMain && <span className="text-sm font-bold text-smash">Main</span>}

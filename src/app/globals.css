@@ -69,3 +69,279 @@ body {
   --color-avalon: #9fd0ff;
   --color-evil: #f7b267;
 }
+
+/*
+ * Motion. See `src/components/motion.tsx` for the rule about swiping back. Entrances use
+ * `backwards`, so once finished they leave nothing behind.
+ */
+:root {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Pressing anything answers at once. Utilities can still override this. */
+@layer base {
+  button,
+  summary,
+  select,
+  input,
+  textarea,
+  a {
+    transition:
+      color 150ms,
+      background-color 150ms,
+      border-color 150ms,
+      opacity 150ms,
+      scale 200ms var(--ease-out);
+  }
+  button:active:not(:disabled),
+  a:is(.rounded-full, .rounded-2xl):active {
+    scale: 0.97;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes slide {
+  from {
+    translate: var(--from);
+  }
+}
+@keyframes stamp {
+  from {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(0.92);
+  }
+}
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes sheet {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+/* For things that appear because someone tapped, or because there is news. */
+.rise,
+[role="alert"]:not(:empty),
+[role="status"]:not(:empty) {
+  animation: rise 320ms var(--ease-out) backwards;
+}
+.stamp {
+  animation: stamp 480ms var(--ease-out) backwards;
+}
+details[open] > :not(summary) {
+  animation: rise 280ms var(--ease-out) backwards;
+}
+.sheet[open] {
+  animation: sheet 360ms var(--ease-out) backwards;
+}
+.sheet[open]::backdrop {
+  animation: fade 250ms backwards;
+}
+
+/* Lists come in one after another, and bars fill, only on a page reached by a link or with news. */
+:is([data-arrive], .rise) .stagger > *,
+[data-arrive] > .stagger-page > * > * {
+  animation: rise 380ms var(--ease-out) backwards;
+  animation-delay: calc(min(sibling-index(), 10) * 45ms + 60ms);
+}
+[data-arrive] .bar {
+  transform-origin: left;
+  animation: grow 700ms var(--ease-out) 250ms backwards;
+}
+@keyframes ring {
+  from {
+    stroke-dasharray: 0 1000;
+  }
+}
+[data-arrive] .ring-fill {
+  animation: ring 800ms var(--ease-out) 250ms backwards;
+}
+
+/* Someone else's turn: a dot that breathes. The quest being played does the same. */
+@keyframes breathe {
+  50% {
+    opacity: 0.25;
+  }
+}
+.breathe {
+  animation: breathe 2s ease-in-out infinite;
+}
+@keyframes beacon {
+  to {
+    opacity: 0;
+    transform: scale(1.45);
+  }
+}
+.beacon::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border: 2px solid var(--color-ink);
+  border-radius: inherit;
+  animation: beacon 2.2s ease-out infinite;
+}
+
+/* Each drawing moves once when its page opens. All of them start and end at rest. */
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes rumble {
+  15%,
+  55% {
+    transform: rotate(-5deg);
+  }
+  35%,
+  75% {
+    transform: rotate(5deg);
+  }
+}
+@keyframes sway {
+  25% {
+    transform: rotate(5deg);
+  }
+  60% {
+    transform: rotate(-3deg);
+  }
+}
+@keyframes hop {
+  40% {
+    transform: translateY(-9px);
+  }
+}
+.art-turn {
+  animation: turn 1.6s cubic-bezier(0.6, 0, 0.2, 1) 500ms;
+}
+.art-rumble {
+  animation: rumble 480ms ease-in-out 500ms;
+}
+.art-sway {
+  animation: sway 1.4s ease-in-out 700ms;
+}
+.art-hop {
+  animation: hop 420ms ease-in-out 700ms;
+}
+
+.loading-bar {
+  position: fixed;
+  z-index: 50;
+  inset: 0 0 auto;
+  height: 3px;
+  background: var(--color-ink);
+  transform-origin: left;
+  /* Quick pages never show it. */
+  animation: load 6s cubic-bezier(0.1, 0.7, 0.2, 1) 150ms both;
+}
+@keyframes load {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(0.92);
+  }
+}
+
+/*
+ * Between pages. The header stays still while the page under it slides. Old and new overlap, as a
+ * gap between them would look like a black flash.
+ */
+::view-transition {
+  pointer-events: none;
+}
+.site-header {
+  view-transition-name: site-header;
+}
+::view-transition-group(site-header) {
+  animation: none;
+  z-index: 10;
+}
+::view-transition-old(site-header) {
+  display: none;
+}
+::view-transition-new(site-header) {
+  animation: none;
+}
+::view-transition-old(.page-fade) {
+  animation: fade 200ms ease-in reverse both;
+}
+::view-transition-new(.page-fade) {
+  animation: fade 200ms ease-out both;
+}
+::view-transition-old(.nav-forward),
+::view-transition-new(.nav-back) {
+  --from: -28px;
+}
+::view-transition-new(.nav-forward),
+::view-transition-old(.nav-back) {
+  --from: 28px;
+}
+::view-transition-old(.nav-forward),
+::view-transition-old(.nav-back) {
+  animation:
+    fade 200ms ease-in reverse both,
+    slide 200ms ease-in reverse both;
+}
+::view-transition-new(.nav-forward),
+::view-transition-new(.nav-back) {
+  animation:
+    fade 200ms ease-out both,
+    slide 380ms var(--ease-out) both;
+}
+::view-transition-group(.morph),
+::view-transition-group(.morph-face),
+::view-transition-group(.morph-art) {
+  animation-duration: 380ms;
+  animation-timing-function: var(--ease-out);
+}
+::view-transition-group(.morph-art) {
+  z-index: 5;
+}
+::view-transition-image-pair(.morph),
+::view-transition-image-pair(.morph-face) {
+  overflow: clip;
+  border-radius: 1rem;
+}
+::view-transition-old(.morph),
+::view-transition-new(.morph),
+::view-transition-old(.morph-face),
+::view-transition-new(.morph-face) {
+  height: 100%;
+  object-fit: cover;
+}
+::view-transition-new(.morph-face),
+::view-transition-old(.morph-face) {
+  object-position: top;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after,
+  ::backdrop {
+    animation: none !important;
+    transition: none !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

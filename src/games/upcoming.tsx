@@ -14,7 +14,7 @@ function KingdomsArt({ className }: ArtProps) {
     <svg viewBox="0 0 100 100" aria-hidden className={className}>
       <g transform="translate(50 50) scale(.7) translate(-310 -72)">
         {BANNERS.map(({ x, y, color }) => (
-          <g key={x}>
+          <g key={x} className="art-sway" style={{ transformOrigin: `${x}px ${y}px` }}>
             <rect x={x - 2} y={y - 6} width="4" height="108" rx="2" fill="#c79a2b" />
             <rect x={x - 21} y={y} width="42" height="5" rx="2.5" fill="#c79a2b" />
             <path d={`M${x - 18} ${y + 5}h36v78l-18-14-18 14z`} fill={color} />
@@ -56,8 +56,10 @@ function HoldemArt({ className }: ArtProps) {
         </g>
         {[0, 1, 2].map((i) => (
           <g key={i} transform={`translate(262 ${146 - i * 10})`}>
-            <ellipse rx="25" ry="9" cy="5" fill="#1b1430" />
-            <ellipse rx="25" ry="9" fill={i === 1 ? "#fff4e4" : "#f2c94f"} />
+            <g className="art-hop" style={{ animationDelay: `${700 + i * 90}ms` }}>
+              <ellipse rx="25" ry="9" cy="5" fill="#1b1430" />
+              <ellipse rx="25" ry="9" fill={i === 1 ? "#fff4e4" : "#f2c94f"} />
+            </g>
           </g>
         ))}
       </g>

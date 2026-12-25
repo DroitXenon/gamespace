@@ -209,6 +209,7 @@ function DeleteNotebook({ id }: { id: string }) {
 export function NotebookView({ id, initial, rev }: { id: string; initial: Notebook; rev: string }) {
   const { book, status, update, retry, overwrite } = useNotebook(id, initial, rev);
   const [tab, setTab] = useState<(typeof TABS)[number]>("Players");
+  const [moved, setMoved] = useState(false);
   const suspects: Record<string, string[]> = {};
   for (const seat of book.seats) {
     for (const character of seat.characters) {
@@ -222,7 +223,10 @@ export function NotebookView({ id, initial, rev }: { id: string; initial: Notebo
           <button
             key={name}
             aria-pressed={tab === name}
-            onClick={() => setTab(name)}
+            onClick={() => {
+              setTab(name);
+              setMoved(true);
+            }}
             className={choiceClass(tab === name)}
           >
             {t(name)}
@@ -230,14 +234,16 @@ export function NotebookView({ id, initial, rev }: { id: string; initial: Notebo
         ))}
       </div>
       <SaveLine status={status} retry={retry} overwrite={overwrite} />
-      {tab === "Players" && <Players book={book} update={update} />}
-      {tab === "Notes" && <Notes book={book} update={update} />}
-      {tab === "Script" && (
-        <>
-          <p className="font-semibold break-words">{scriptName(book.script.name)}</p>
-          <ScriptReference script={book.script} suspects={suspects} />
-        </>
-      )}
+      <div key={tab} className={`flex flex-col gap-5 ${moved ? "rise" : ""}`}>
+        {tab === "Players" && <Players book={book} update={update} />}
+        {tab === "Notes" && <Notes book={book} update={update} />}
+        {tab === "Script" && (
+          <>
+            <p className="font-semibold break-words">{scriptName(book.script.name)}</p>
+            <ScriptReference script={book.script} suspects={suspects} />
+          </>
+        )}
+      </div>
       <DeleteNotebook id={id} />
     </div>
   );

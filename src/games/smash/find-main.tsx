@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { NavLink } from "@/components/motion";
 import { useState, useTransition } from "react";
 import { savePicks } from "./actions";
 import { Face } from "./face";
@@ -14,6 +14,7 @@ export function FindMain({ all, styles }: { all: Suggestion[]; styles: readonly 
   const [order] = useState(all);
   const [style, setStyle] = useState<Style | null>(null);
   const [start, setStart] = useState(0);
+  const [moved, setMoved] = useState(false);
   const [choice, setChoice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saving, startSaving] = useTransition();
@@ -46,6 +47,7 @@ export function FindMain({ all, styles }: { all: Suggestion[]; styles: readonly 
             onClick={() => {
               setStyle(style === option ? null : option);
               setStart(0);
+              setMoved(true);
             }}
             className="min-h-11 rounded-full bg-surface px-4 font-semibold aria-pressed:bg-ink aria-pressed:text-ground"
           >
@@ -54,9 +56,13 @@ export function FindMain({ all, styles }: { all: Suggestion[]; styles: readonly 
         ))}
       </div>
       <ul aria-live="polite" className="mt-4 border-t border-rule">
-        {shown.map(({ id, name, intro, tier }) => (
-          <li key={id} className="border-b border-rule py-4">
-            <Link
+        {shown.map(({ id, name, intro, tier }, i) => (
+          <li
+            key={`${style}-${start}-${id}`}
+            style={{ animationDelay: `${i * 60}ms` }}
+            className={`border-b border-rule py-4 ${moved ? "rise" : ""}`}
+          >
+            <NavLink
               href={`/games/smash/fighters/${id}`}
               prefetch={false}
               className="grid grid-cols-[6rem_minmax(0,1fr)] items-start gap-x-4 sm:grid-cols-[8rem_minmax(0,1fr)]"
@@ -67,7 +73,7 @@ export function FindMain({ all, styles }: { all: Suggestion[]; styles: readonly 
                 <span className="block text-sm text-muted">{tier} tier</span>
                 <span className="mt-1 block leading-snug">{intro}</span>
               </span>
-            </Link>
+            </NavLink>
             <button
               type="button"
               disabled={saving}
@@ -86,17 +92,20 @@ export function FindMain({ all, styles }: { all: Suggestion[]; styles: readonly 
       <div className="mt-4 flex flex-col gap-3 sm:flex-row">
         <button
           type="button"
-          onClick={() => setStart((start + SHOWN) % matching.length)}
+          onClick={() => {
+            setStart((start + SHOWN) % matching.length);
+            setMoved(true);
+          }}
           className="min-h-14 rounded-full bg-surface px-6 text-lg font-bold"
         >
           Show me three more
         </button>
-        <Link
+        <NavLink
           href="/games/smash/pick"
           className="flex min-h-14 items-center justify-center rounded-full bg-ink px-6 text-lg font-bold text-ground"
         >
           Pick your main
-        </Link>
+        </NavLink>
       </div>
     </section>
   );

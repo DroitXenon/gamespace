@@ -1,5 +1,5 @@
+import { Morph, NavLink, Page } from "@/components/motion";
 import Image from "next/image";
-import Link from "next/link";
 import { BackLink } from "@/components/back-link";
 import type { Member } from "@/lib/auth";
 import { getCombos, getGuides, getMatchupVotes, getPlayers, type Player } from "./data";
@@ -60,7 +60,7 @@ function Foldout({ label, children }: { label: string; children: React.ReactNode
         <svg
           viewBox="0 0 24 24"
           aria-hidden
-          className="size-5 fill-none stroke-current stroke-2 group-open:rotate-45"
+          className="size-5 fill-none stroke-current stroke-2 transition-transform duration-200 group-open:rotate-45"
         >
           <path d="M12 4v16M4 12h16" />
         </svg>
@@ -92,20 +92,22 @@ export async function FighterPage({ fighter, member }: { fighter: Fighter; membe
   })}`;
 
   return (
-    <main className="gutter mx-auto flex w-full max-w-2xl flex-1 flex-col gap-12 pt-2 pb-[max(2rem,env(safe-area-inset-bottom))]">
+    <Page className="gutter mx-auto flex w-full max-w-2xl flex-1 flex-col gap-12 pt-2 pb-[max(2rem,env(safe-area-inset-bottom))]">
       <header>
         <BackLink href="/games/smash">Smash Ultimate</BackLink>
-        <div className="relative mt-3 h-72 overflow-hidden rounded-2xl bg-linear-to-b from-smash-deep to-smash sm:h-96">
-          <Image
-            decoding="sync"
-            src={bodyUrl(id)}
-            alt=""
-            fill
-            priority
-            sizes="(min-width: 640px) 360px, 264px"
-            className="object-contain p-3"
-          />
-        </div>
+        <Morph name={`fighter-${id}`} shape="morph-face">
+          <div className="relative mt-3 h-72 overflow-hidden rounded-2xl bg-linear-to-b from-smash-deep to-smash sm:h-96">
+            <Image
+              decoding="sync"
+              src={bodyUrl(id)}
+              alt=""
+              fill
+              priority
+              sizes="(min-width: 640px) 360px, 264px"
+              className="object-contain p-3"
+            />
+          </div>
+        </Morph>
         <h1 className="display mt-5 text-[clamp(1.5rem,8.4vw,3.5rem)] break-words text-smash">
           {name}
         </h1>
@@ -231,7 +233,7 @@ export async function FighterPage({ fighter, member }: { fighter: Fighter; membe
               <ul className="grid grid-cols-4 gap-2 sm:grid-cols-6">
                 {opponents.map(({ opponent, votes: count }) => (
                   <li key={opponent}>
-                    <Link
+                    <NavLink
                       href={`/games/smash/fighters/${opponent}`}
                       prefetch={false}
                       className="block"
@@ -243,7 +245,7 @@ export async function FighterPage({ fighter, member }: { fighter: Fighter; membe
                       <span className="block text-sm text-muted">
                         {count} {count === 1 ? "vote" : "votes"}
                       </span>
-                    </Link>
+                    </NavLink>
                   </li>
                 ))}
               </ul>
@@ -292,6 +294,6 @@ export async function FighterPage({ fighter, member }: { fighter: Fighter; membe
           </li>
         </ul>
       </Section>
-    </main>
+    </Page>
   );
 }

@@ -1,11 +1,11 @@
 "use client";
 
-import Link from "next/link";
+import { NavLink, Page } from "@/components/motion";
 import { t } from "./t";
 
 export function BackToAvalon() {
   return (
-    <Link
+    <NavLink
       href="/games/avalon"
       className="flex min-h-11 items-center gap-2 self-start pr-4 font-semibold text-muted"
     >
@@ -22,19 +22,19 @@ export function BackToAvalon() {
         <path d="M12 4l-6 6 6 6" />
       </svg>
       {t("Back to Avalon")}
-    </Link>
+    </NavLink>
   );
 }
 
 /** `title` arrives already translated. */
 export function SubPage({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <main className="gutter mx-auto flex w-full max-w-xl flex-1 flex-col gap-10 pt-2 pb-[max(2rem,env(safe-area-inset-bottom))]">
+    <Page className="gutter mx-auto flex w-full max-w-xl flex-1 flex-col gap-10 pt-2 pb-[max(2rem,env(safe-area-inset-bottom))]">
       <div className="flex flex-col gap-5">
         <BackToAvalon />
         <h1 className="display text-[clamp(1.75rem,8.5vw,2.75rem)] text-avalon">{title}</h1>
       </div>
       {children}
-    </main>
+    </Page>
   );
 }

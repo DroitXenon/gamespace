@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { NavLink } from "@/components/motion";
 import type { Member } from "@/lib/auth";
 import { getPlayers, type Player } from "./data";
 import { Face } from "./face";
@@ -39,12 +39,12 @@ function PlayerRow({ player, isMe }: { player: Player; isMe: boolean }) {
         <p className="truncate text-sm text-muted">{isMe ? "You" : name}</p>
         {picks ? (
           <>
-            <Link
+            <NavLink
               href={`/games/smash/fighters/${picks.main}`}
               className="-my-2 inline-block py-2 text-xl leading-7 font-bold text-smash"
             >
               {nameOf(picks.main)}
-            </Link>
+            </NavLink>
             {picks.secondaries.length > 0 && (
               <p className="text-sm text-muted">{picks.secondaries.map(nameOf).join(", ")}</p>
             )}
@@ -74,12 +74,12 @@ export async function SmashHome({ member }: { member: Member }) {
           <div className="flex min-h-11 items-center justify-between gap-4">
             <h2 className="text-2xl font-bold">Our mains</h2>
             {hasPicked && (
-              <Link
+              <NavLink
                 href="/games/smash/pick"
                 className="flex min-h-11 items-center font-semibold underline underline-offset-4"
               >
                 Change yours
-              </Link>
+              </NavLink>
             )}
           </div>
           <ul className="mt-3 border-t border-rule">

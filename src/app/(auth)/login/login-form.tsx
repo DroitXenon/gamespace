@@ -77,7 +77,10 @@ function PinStep({ member, onBack }: { member: LoginChoice; onBack: () => void }
   useEffect(() => {
     if (!state?.error) return;
     form.current?.reset();
-    form.current?.querySelector<HTMLInputElement>("#pin")?.focus();
+    const pin = form.current?.querySelector<HTMLInputElement>("#pin");
+    pin?.focus();
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+      pin?.animate({ translate: ["0", "-8px", "8px", "-5px", "5px", "0"] }, 360);
   }, [state]);
 
   return (
@@ -90,7 +93,7 @@ function PinStep({ member, onBack }: { member: LoginChoice; onBack: () => void }
         const data = new FormData(event.currentTarget);
         startTransition(() => action(data));
       }}
-      className="flex flex-col gap-5"
+      className="rise flex flex-col gap-5"
     >
       <h1 className="sr-only">Enter your PIN</h1>
       <div className="flex items-center gap-3">

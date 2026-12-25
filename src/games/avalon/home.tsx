@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { NavLink } from "@/components/motion";
 import { canOpenGames, type Member } from "@/lib/auth";
 import { newGame } from "./actions";
 import { buttonClass, rowsClass } from "./parts";
@@ -28,7 +28,7 @@ export async function AvalonHome({ member }: { member: Member }) {
   return (
     <div className="flex max-w-xl flex-col gap-8">
       {game && (game.mine || !game.started) && (
-        <Link
+        <NavLink
           href={`/games/avalon/${game.id}`}
           className="flex min-h-16 items-center justify-between gap-3 rounded-2xl border border-avalon px-5 py-4"
         >
@@ -42,7 +42,7 @@ export async function AvalonHome({ member }: { member: Member }) {
           <span className="shrink-0 font-bold text-avalon">
             {game.mine ? t("Return") : t("Join")}
           </span>
-        </Link>
+        </NavLink>
       )}
       {game?.started && !game.mine && (
         <p className="text-lg">{t("A game is in progress. You can join the next one.")}</p>
@@ -66,7 +66,7 @@ export async function AvalonHome({ member }: { member: Member }) {
         <ul className={rowsClass}>
           {pages.map(({ path, label, note }) => (
             <li key={path}>
-              <Link
+              <NavLink
                 href={`/games/avalon/${path}`}
                 className="flex min-h-16 items-center gap-3 text-lg font-semibold active:bg-surface"
               >
@@ -84,7 +84,7 @@ export async function AvalonHome({ member }: { member: Member }) {
                 >
                   <path d="M8 4l6 6-6 6" />
                 </svg>
-              </Link>
+              </NavLink>
             </li>
           ))}
         </ul>

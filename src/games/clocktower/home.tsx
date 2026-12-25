@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { NavLink } from "@/components/motion";
 import { BASE_SCRIPTS } from "./characters";
 import { getNotebooks } from "./data";
 import { buttonClass } from "./parts";
@@ -10,9 +10,9 @@ export async function ClocktowerHome() {
   return (
     <div className="flex max-w-xl flex-col gap-10">
       <section className="flex flex-col gap-4">
-        <Link href="/games/clocktower/new" className={buttonClass}>
+        <NavLink href="/games/clocktower/new" className={buttonClass}>
           {t("Start a notebook")}
-        </Link>
+        </NavLink>
         <p className="text-muted">
           {t("Track who claims what while you play. Other members can't open your notebooks.")}
         </p>
@@ -23,7 +23,7 @@ export async function ClocktowerHome() {
           <ul className="mt-3 flex flex-col gap-3">
             {notebooks.map(({ id, title, script, createdAt }) => (
               <li key={id}>
-                <Link
+                <NavLink
                   href={`/games/clocktower/${id}`}
                   className="flex min-h-16 flex-col justify-center rounded-2xl bg-surface px-4 py-3"
                 >
@@ -32,7 +32,7 @@ export async function ClocktowerHome() {
                     {title === script ? "" : `${scriptName(script)}${t(", ")}`}
                     {t.date(createdAt)}
                   </span>
-                </Link>
+                </NavLink>
               </li>
             ))}
           </ul>
@@ -44,12 +44,12 @@ export async function ClocktowerHome() {
         <ul className="mt-3 flex flex-col gap-3">
           {BASE_SCRIPTS.map(({ id, name }) => (
             <li key={id}>
-              <Link
+              <NavLink
                 href={`/games/clocktower/scripts/${id}`}
                 className="flex min-h-14 items-center rounded-2xl bg-clocktower px-4 text-lg font-bold text-on-art"
               >
                 {t(name)}
-              </Link>
+              </NavLink>
             </li>
           ))}
         </ul>

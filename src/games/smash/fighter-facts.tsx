@@ -22,7 +22,7 @@ function StatTable({ stats }: { stats: Stats }) {
               <dt>{label}</dt>
               <dd aria-hidden className="h-2 rounded-full bg-surface">
                 <div
-                  className="h-full rounded-full bg-smash"
+                  className="bar h-full rounded-full bg-smash"
                   style={{ width: `${share * 100}%` }}
                 />
               </dd>

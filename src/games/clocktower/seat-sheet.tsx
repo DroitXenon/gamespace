@@ -36,6 +36,18 @@ export function SeatSheet({
   useEffect(() => {
     dialog.current?.showModal();
   }, []);
+
+  /** Slides away first; closing at once would make it vanish. */
+  function close() {
+    const sheet = dialog.current;
+    if (!sheet) return;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const timing = { duration: still ? 0 : 200, easing: "ease-in", fill: "forwards" } as const;
+    sheet.animate({ opacity: 0 }, { ...timing, pseudoElement: "::backdrop" });
+    const leaving = sheet.animate({ transform: "translateY(100%)" }, timing);
+    leaving.onfinish = () => sheet.close();
+  }
+
   const isMe = book.me === seat.id;
   const choices = choicesFor(book, seat);
 
@@ -56,17 +68,14 @@ export function SeatSheet({
       aria-label={seatName(book, seat)}
       onClose={onClose}
       onClick={(event) => {
-        if (event.target === event.currentTarget) event.currentTarget.close();
+        if (event.target === event.currentTarget) close();
       }}
-      className="mx-auto mt-auto mb-0 max-h-[88dvh] w-full max-w-xl overscroll-contain rounded-t-3xl bg-ground text-ink outline outline-line backdrop:bg-black/70 sm:mb-auto sm:rounded-3xl"
+      className="sheet mx-auto mt-auto mb-0 max-h-[88dvh] w-full max-w-xl overscroll-contain rounded-t-3xl bg-ground text-ink outline outline-line backdrop:bg-black/70 sm:mb-auto sm:rounded-3xl"
     >
       <div className="gutter flex flex-col gap-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
         <div className="sticky top-0 z-10 flex items-center justify-between gap-3 bg-ground py-3">
           <h2 className="min-w-0 truncate text-2xl font-bold">{seatName(book, seat)}</h2>
-          <button
-            onClick={() => dialog.current?.close()}
-            className={`${quietButtonClass} shrink-0`}
-          >
+          <button onClick={close} className={`${quietButtonClass} shrink-0`}>
             {t("Done")}
           </button>
         </div>

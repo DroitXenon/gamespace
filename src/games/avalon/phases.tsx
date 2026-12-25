@@ -41,7 +41,7 @@ export function RoleCard({ view, onShow }: { view: View; onShow?: () => void }) 
         {open ? t("Hide my role") : t("Show my role")}
       </button>
       {open && (
-        <div className="pt-4">
+        <div className="rise pt-4">
           <p className="display text-3xl">{t(ROLES[role].name)}</p>
           <p className="mt-2 font-bold">
             {ROLES[role].evil ? t("You are evil.") : t("You are good.")}
@@ -63,6 +63,8 @@ export function RoleCard({ view, onShow }: { view: View; onShow?: () => void }) 
 export function Lobby({ view, pending, send }: PhaseProps) {
   const { me, players, host, options } = view;
   const isHost = me.id === host;
+  // Whoever sits down after this was opened comes in with a movement.
+  const [early] = useState(() => players.map((p) => p.id));
   const problem = startProblem(players.length, options);
   return (
     <>
@@ -88,7 +90,7 @@ export function Lobby({ view, pending, send }: PhaseProps) {
             {players.map((player) => (
               <li
                 key={player.id}
-                className="flex min-h-14 items-center py-1.5 text-lg font-semibold"
+                className={`flex min-h-14 items-center py-1.5 text-lg font-semibold ${early.includes(player.id) ? "" : "rise"}`}
               >
                 <span className="min-w-0 break-words">
                   {player.name}
@@ -246,7 +248,7 @@ export function PickTeam({ view, pending, send }: PhaseProps) {
                 {name}
                 {id === view.me.id && t(" (you)")}
               </span>
-              {picked && <span className="shrink-0 text-base">{t("Going")}</span>}
+              {picked && <span className="rise shrink-0 text-base">{t("Going")}</span>}
             </button>
           );
         })}
@@ -420,7 +422,7 @@ export function Result({ view }: { view: View }) {
   return (
     <>
       <p className="text-lg">{why}</p>
-      <ul className={rowsClass}>
+      <ul className={`stagger ${rowsClass}`}>
         {players.map(({ id, name }) => {
           const { name: role, evil } = ROLES[roles[id]];
           return (

@@ -30,7 +30,10 @@ export function ClocktowerArt({ className }: { className?: string }) {
               transform={`rotate(${angle})`}
             />
           ))}
-          <path d="M0 0v-13M0 0l-5-9" stroke="#1d0817" strokeWidth="3" strokeLinecap="round" />
+          <g stroke="#1d0817" strokeWidth="3" strokeLinecap="round">
+            <path d="M0 0l-5-9" />
+            <path d="M0 0v-13" className="art-turn" />
+          </g>
           <circle r="2.5" fill="#d8344a" />
         </g>
       </g>

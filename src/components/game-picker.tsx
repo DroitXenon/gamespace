@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Morph, NavLink, Page } from "@/components/motion";
 import { games } from "@/games/registry";
 import { upcoming } from "@/games/upcoming";
 import type { Member } from "@/lib/auth";
@@ -19,35 +19,31 @@ const halfTitle =
 export function GamePicker({ member }: { member: Member }) {
   const [first, ...rest] = games;
   return (
-    <main className="gutter mx-auto flex w-full max-w-5xl flex-1 flex-col pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
+    <Page className="gutter mx-auto flex w-full max-w-5xl flex-1 flex-col pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
       <h1 className="display text-[clamp(2rem,9.5vw,4rem)]">What are we playing?</h1>
       <ul className="mt-5 grid flex-1 auto-rows-fr grid-cols-2 gap-3 sm:max-h-[46rem]">
         <li className={`col-span-2 ${tile}`}>
-          <Link
-            href={`/games/${first.slug}`}
-            className={`${poster} p-4 sm:p-5 transition-transform active:scale-[0.98] motion-reduce:transform-none`}
-          >
-            <PosterArt game={first} icon={icon} />
-            <span className="display relative text-[clamp(1.35rem,6.8vw,2rem)] sm:text-[clamp(2rem,4.4vw,3rem)]">
-              {first.name}
-            </span>
-            <span className="relative mt-1.5 text-muted max-sm:hidden">
-              {first.summary}
-            </span>
-          </Link>
+          <Morph name={`poster-${first.slug}`}>
+            <NavLink href={`/games/${first.slug}`} className={`${poster} p-4 sm:p-5`}>
+              <PosterArt game={first} icon={icon} />
+              <span className="display relative text-[clamp(1.35rem,6.8vw,2rem)] sm:text-[clamp(2rem,4.4vw,3rem)]">
+                {first.name}
+              </span>
+              <span className="relative mt-1.5 text-muted max-sm:hidden">{first.summary}</span>
+            </NavLink>
+          </Morph>
         </li>
         {rest.map((game) => (
           <li key={game.slug} className={tile}>
-            <Link
-              href={`/games/${game.slug}`}
-              className={`${poster} p-3.5 transition-transform active:scale-[0.98] motion-reduce:transform-none sm:p-5`}
-            >
-              <PosterArt game={game} icon={icon} />
-              <span className={halfTitle}>{game.name}</span>
-              <span className="relative mt-1.5 max-w-60 leading-snug text-muted max-sm:hidden">
-                {game.summary}
-              </span>
-            </Link>
+            <Morph name={`poster-${game.slug}`}>
+              <NavLink href={`/games/${game.slug}`} className={`${poster} p-3.5 sm:p-5`}>
+                <PosterArt game={game} icon={icon} />
+                <span className={halfTitle}>{game.name}</span>
+                <span className="relative mt-1.5 max-w-60 leading-snug text-muted max-sm:hidden">
+                  {game.summary}
+                </span>
+              </NavLink>
+            </Morph>
           </li>
         ))}
         {upcoming.map((game) => (
@@ -55,23 +51,18 @@ export function GamePicker({ member }: { member: Member }) {
             <div className={`${poster} p-3.5 sm:p-5`}>
               <PosterArt game={game} icon={icon} />
               <span className={halfTitle}>{game.name}</span>
-              <span className="relative mt-1.5 text-sm text-muted sm:text-base">
-                Coming soon
-              </span>
+              <span className="relative mt-1.5 text-sm text-muted sm:text-base">Coming soon</span>
             </div>
           </li>
         ))}
       </ul>
-      <Link
-        href="/me"
-        className="mt-3 flex items-center gap-3 rounded-2xl bg-surface p-3.5 transition-transform active:scale-[0.98] motion-reduce:transform-none"
-      >
+      <NavLink href="/me" className="mt-3 flex items-center gap-3 rounded-2xl bg-surface p-3.5">
         <Avatar name={member.displayName} url={member.avatarUrl} className="size-12 text-xl" />
         <span className="min-w-0">
           <span className="block truncate text-lg font-bold">{member.displayName}</span>
           <span className="block text-muted">Change your name, PIN or picture</span>
         </span>
-      </Link>
-    </main>
+      </NavLink>
+    </Page>
   );
 }

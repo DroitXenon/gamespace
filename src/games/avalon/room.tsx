@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { NavLink, Page, useChanged } from "@/components/motion";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { play, rematch } from "./actions";
@@ -103,6 +103,8 @@ export function Room({
   const { view } = snapshot;
   const { phase, turn, me } = view;
   const Phase = PHASES[phase];
+  const step = `${phase}-${turn}`;
+  const moved = useChanged(step);
   const underway = phase !== "lobby" && phase !== "done";
 
   function run<T extends object>(
@@ -132,13 +134,15 @@ export function Room({
     );
 
   return (
-    <main className="gutter mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 pt-2 pb-[max(2rem,env(safe-area-inset-bottom))]">
+    <Page className="gutter mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 pt-2 pb-[max(2rem,env(safe-area-inset-bottom))]">
       <BackToAvalon />
       <h1
         aria-live="polite"
         className={`display text-[clamp(1.75rem,8.5vw,2.75rem)] ${view.outcome?.winner === "evil" ? "text-evil" : "text-avalon"}`}
       >
-        {title(view)}
+        <span key={title(view)} className={`block ${moved ? "rise" : ""}`}>
+          {title(view)}
+        </span>
       </h1>
       {offline && (
         <p role="status" className="font-semibold text-evil">
@@ -149,19 +153,21 @@ export function Room({
       {underway && !me.seated && <p className="text-muted">{t("You are watching this game.")}</p>}
 
       {/* The key clears half-made choices whenever the game moves on. */}
-      <Phase key={`${phase}-${turn}`} view={view} pending={pending} send={send} />
+      <div key={step} className={`flex flex-col gap-6 ${moved ? "rise" : ""}`}>
+        <Phase view={view} pending={pending} send={send} />
+      </div>
 
       <p role="alert" className="text-danger empty:hidden">
         {error}
       </p>
 
       {phase === "done" && view.next && (
-        <Link
+        <NavLink
           href={`/games/avalon/${view.next}`}
           className={`${buttonClass} flex items-center justify-center`}
         >
           {t("Go to the next game")}
-        </Link>
+        </NavLink>
       )}
       {phase === "done" && !view.next && me.seated && !canOpen && (
         <p className="text-muted">
@@ -188,6 +194,6 @@ export function Room({
           {t("End the game early")}
         </button>
       )}
-    </main>
+    </Page>
   );
 }

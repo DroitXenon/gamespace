@@ -1,3 +1,6 @@
+"use client";
+
+import { useChanged } from "@/components/motion";
 import { failsNeeded, MAX_REJECTIONS, teamSizes, type Move, type Player } from "./engine";
 import { t } from "./t";
 import type { View } from "./view";
@@ -5,7 +8,7 @@ import type { View } from "./view";
 export type PhaseProps = { view: View; pending: boolean; send: (move: Move) => void };
 
 export const buttonClass =
-  "min-h-14 w-full rounded-full bg-ink px-6 text-lg font-bold text-ground transition-transform active:scale-[0.98] disabled:opacity-50 motion-reduce:transform-none";
+  "min-h-14 w-full rounded-full bg-ink px-6 text-lg font-bold text-ground disabled:opacity-50";
 export const quietButtonClass =
   "min-h-11 rounded-full border border-line px-4 font-semibold active:bg-surface disabled:opacity-50";
 
@@ -31,9 +34,27 @@ export function Waiting({ view, on }: { view: View; on: string[] }) {
   return (
     left.length > 0 && (
       <p className="text-muted break-words">
+        <span
+          aria-hidden
+          className="breathe mr-2 inline-block size-2 rounded-full bg-avalon align-middle"
+        />
         {t("Waiting for {names}.", { names: names(view, left) })}
       </p>
     )
+  );
+}
+
+/** Lands with a thump when its quest is decided, not when an old result is shown again. */
+function Stone(props: { settled: boolean; className: string; children: React.ReactNode }) {
+  const landed = useChanged(props.settled);
+  return (
+    <span
+      className={`relative grid size-12 place-items-center rounded-full border-2 text-xl font-bold transition-colors duration-300 ${
+        landed ? "stamp" : ""
+      } ${props.className}`}
+    >
+      {props.children}
+    </span>
   );
 }
 
@@ -61,11 +82,12 @@ export function QuestTrack({ view }: { view: View }) {
               className="relative flex flex-col items-center gap-1.5"
             >
               <span className="sr-only">{t("Quest {n}", { n: i + 1 })}: </span>
-              <span
-                className={`grid size-12 place-items-center rounded-full border-2 text-xl font-bold ${colour}`}
+              <Stone
+                settled={result !== undefined}
+                className={`${colour} ${current ? "beacon" : ""}`}
               >
                 {size}
-              </span>
+              </Stone>
               <span className={`text-xs ${result || current ? "font-semibold" : "text-muted"}`}>
                 {result ? (result.success ? t("Success") : t("Failed")) : t("players")}
               </span>

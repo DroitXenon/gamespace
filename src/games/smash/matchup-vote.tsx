@@ -40,7 +40,11 @@ export function MatchupVote({ fighter, mine }: { fighter: Fighter; mine: Record<
         </select>
       </div>
       {opponent && (
-        <div role="group" aria-label={`Rating for ${fighter.name}`} className="flex flex-col gap-2">
+        <div
+          role="group"
+          aria-label={`Rating for ${fighter.name}`}
+          className="rise flex flex-col gap-2"
+        >
           {SCORES.map(({ score, label }) => (
             <button
               key={score}

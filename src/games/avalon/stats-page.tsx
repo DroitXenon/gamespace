@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { NavLink } from "@/components/motion";
 import type { Member } from "@/lib/auth";
 import { ROLES, type Role } from "./engine";
 import { headingClass, rowsClass } from "./parts";
@@ -11,7 +11,7 @@ function Bar({ tally, evil }: { tally: Tally; evil: boolean }) {
   return (
     <div aria-hidden className="mt-2.5 h-1 overflow-hidden rounded-full bg-white/10">
       <div
-        className={`h-full rounded-full ${evil ? "bg-evil" : "bg-avalon"}`}
+        className={`bar h-full rounded-full ${evil ? "bg-evil" : "bg-avalon"}`}
         style={{ width: `${tally.played ? (tally.won / tally.played) * 100 : 0}%` }}
       />
     </div>
@@ -91,7 +91,7 @@ export async function StatsPage({ member }: { member: Member }) {
         <ul className={`mt-4 ${rowsClass}`}>
           {games.map((game) => (
             <li key={game.id}>
-              <Link
+              <NavLink
                 href={`/games/avalon/${game.id}`}
                 className="flex min-h-16 items-center justify-between gap-3 py-2.5 active:bg-surface"
               >
@@ -104,7 +104,7 @@ export async function StatsPage({ member }: { member: Member }) {
                 <span className={`shrink-0 font-semibold ${game.won ? "" : "text-muted"}`}>
                   {game.won === null ? t("Ended early") : game.won ? t("Won") : t("Lost")}
                 </span>
-              </Link>
+              </NavLink>
             </li>
           ))}
         </ul>

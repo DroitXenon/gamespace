@@ -53,7 +53,7 @@ export function SeatCircle({ book, onPick }: { book: Notebook; onPick: (id: stri
           return (
             <li
               key={seat.id}
-              className="absolute -translate-1/2"
+              className="absolute -translate-1/2 transition-[left,top] duration-300"
               style={{
                 width: SEAT.width,
                 height: SEAT.height,
@@ -67,7 +67,7 @@ export function SeatCircle({ book, onPick }: { book: Notebook; onPick: (id: stri
                 className="flex size-full flex-col items-center"
               >
                 <span
-                  className={`relative grid size-11 shrink-0 place-items-center rounded-full border-2 text-lg font-extrabold ${
+                  className={`relative grid size-11 shrink-0 place-items-center rounded-full border-2 text-lg font-extrabold transition duration-300 ${
                     seat.id === book.me ? "border-ink" : "border-line"
                   } ${seat.lean ? leanColour[seat.lean] : "bg-surface"} ${seat.dead ? "opacity-60" : ""}`}
                 >

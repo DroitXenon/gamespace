@@ -1,5 +1,5 @@
 export const buttonClass =
-  "flex min-h-14 w-full items-center justify-center rounded-full bg-ink px-6 text-lg font-bold text-ground transition-transform active:scale-[0.98] disabled:opacity-50 motion-reduce:transform-none";
+  "flex min-h-14 w-full items-center justify-center rounded-full bg-ink px-6 text-lg font-bold text-ground disabled:opacity-50";
 export const quietButtonClass =
   "min-h-11 rounded-full border border-line px-4 font-semibold active:bg-surface disabled:opacity-50";
 export const inputClass =
