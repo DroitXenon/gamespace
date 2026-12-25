@@ -4,6 +4,7 @@ import { getPlayers, type Player } from "./data";
 import { Face } from "./face";
 import { FighterList } from "./fighter-list";
 import { findFighter } from "./roster";
+import { TierList } from "./tier-list";
 
 const nameOf = (id: string) => findFighter(id)?.name ?? id;
 
@@ -78,6 +79,8 @@ export async function SmashHome({ member }: { member: Member }) {
         <p className="mt-1 mb-4 text-muted">Tutorials, frame data and guides for each one.</p>
         <FighterList />
       </section>
+
+      <TierList />
 
       <p className="text-sm text-muted">
         Fighter art belongs to Nintendo and the characters&apos; owners, shown from smashbros.com.
