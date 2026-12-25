@@ -3,6 +3,7 @@ import { randomInt } from "node:crypto";
 import type { Member } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/server";
 import { applyMove, createGame, MoveError, type Move, type Player, type State } from "./engine";
+import { statsFor, type Stats } from "./stats";
 import { viewFor, type Snapshot } from "./view";
 
 // Members cannot read this table (see migration 0003), so everything here uses
@@ -120,4 +121,19 @@ export async function getOpenGame(member: Member): Promise<OpenGame | null> {
     started: phase !== "lobby",
     mine: players.some((p) => p.id === member.id),
   };
+}
+
+/** This member's own record, newest game first. Finished games only, so no live secrets. */
+export async function getStats(member: Member): Promise<Stats> {
+  const { data, error } = await createAdminClient()
+    .from("avalon_games")
+    .select("id, state, created_at")
+    .eq("state->>phase", "done")
+    .contains("state", { players: [{ id: member.id }] })
+    .order("created_at", { ascending: false });
+  if (error) throw new Error(`Could not load stats: ${error.message}`);
+  return statsFor(
+    member.id,
+    data.map(({ id, state, created_at }) => ({ id, state, playedAt: created_at })),
+  );
 }

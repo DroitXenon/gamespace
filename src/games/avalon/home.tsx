@@ -40,6 +40,20 @@ export async function AvalonHome({ member }: { member: Member }) {
           everyone else opens this page and joins.
         </p>
       </section>
+      <nav aria-label="Avalon" className="grid grid-cols-2 gap-3">
+        {[
+          ["rules", "How to play"],
+          ["stats", "My stats"],
+        ].map(([path, label]) => (
+          <Link
+            key={path}
+            href={`/games/avalon/${path}`}
+            className="flex min-h-16 items-center justify-center rounded-2xl bg-avalon px-3 text-center text-lg font-bold text-on-art"
+          >
+            {label}
+          </Link>
+        ))}
+      </nav>
     </div>
   );
 }

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { play, rematch } from "./actions";
 import type { Move } from "./engine";
-import { buttonClass, History, QuestTrack, quietButtonClass } from "./parts";
+import { BackToAvalon, buttonClass, History, QuestTrack, quietButtonClass } from "./parts";
 import { Assassin, Lobby, PickTeam, Quest, Result, Reveal, RoleCard, Vote } from "./phases";
 import type { Snapshot, View } from "./view";
 
@@ -105,12 +105,7 @@ export function Room({ id, initial, canOpen }: { id: string; initial: Snapshot; 
 
   return (
     <main className="gutter mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 pt-2 pb-[max(2rem,env(safe-area-inset-bottom))]">
-      <Link
-        href="/games/avalon"
-        className="flex min-h-11 items-center self-start rounded-full bg-surface px-4 font-semibold"
-      >
-        Back to Avalon
-      </Link>
+      <BackToAvalon />
       <h1 aria-live="polite" className="display text-[clamp(1.75rem,8.5vw,2.75rem)] text-avalon">
         {title(view)}
       </h1>

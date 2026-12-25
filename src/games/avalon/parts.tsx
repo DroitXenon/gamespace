@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { failsNeeded, MAX_REJECTIONS, teamSizes, type Move, type Player } from "./engine";
 import type { View } from "./view";
 
@@ -19,6 +20,29 @@ export const nameOf = (players: Player[], id: string) =>
 
 export const names = (view: View, ids: string[]) =>
   ids.map((id) => (id === view.me.id ? "you" : nameOf(view.players, id))).join(", ");
+
+export function BackToAvalon() {
+  return (
+    <Link
+      href="/games/avalon"
+      className="flex min-h-11 items-center self-start rounded-full bg-surface px-4 font-semibold"
+    >
+      Back to Avalon
+    </Link>
+  );
+}
+
+export function SubPage({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <main className="gutter mx-auto flex w-full max-w-xl flex-1 flex-col gap-8 pt-2 pb-[max(2rem,env(safe-area-inset-bottom))]">
+      <div className="flex flex-col gap-5">
+        <BackToAvalon />
+        <h1 className="display text-[clamp(1.75rem,8.5vw,2.75rem)] text-avalon">{title}</h1>
+      </div>
+      {children}
+    </main>
+  );
+}
 
 export function Waiting({ view, on }: { view: View; on: string[] }) {
   const left = on.filter((id) => !view.acted.includes(id));
