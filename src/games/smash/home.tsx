@@ -72,7 +72,7 @@ export async function SmashHome({ member }: { member: Member }) {
       {listed.length > 0 && (
         <section>
           <div className="flex min-h-11 items-center justify-between gap-4">
-            <h2 className="text-2xl font-bold">Our mains</h2>
+            <h2 className="text-2xl font-bold">Mains</h2>
             {hasPicked && (
               <NavLink
                 href="/games/smash/pick"
@@ -91,16 +91,11 @@ export async function SmashHome({ member }: { member: Member }) {
       )}
 
       <section>
-        <h2 className="text-2xl font-bold">Fighters</h2>
-        <p className="mt-1 mb-4 text-muted">Tutorials, frame data and guides for each one.</p>
+        <h2 className="mb-4 text-2xl font-bold">Fighters</h2>
         <FighterList />
       </section>
 
       <TierList />
-
-      <p className="text-sm text-muted">
-        The logo and fighter art belong to Nintendo and the characters&apos; owners.
-      </p>
     </div>
   );
 }

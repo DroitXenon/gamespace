@@ -157,12 +157,12 @@ export async function FighterPage({ fighter, member }: { fighter: Fighter; membe
       </Section>
 
       <Section id="tutorials" title="Tutorials">
-        {tutorials.length > 0 ? (
-          <VideoList videos={tutorials} />
-        ) : (
-          <p className="text-muted">IzAwSmash has no Ultimate tutorial for {name}.</p>
+        {tutorials.length > 0 && (
+          <div className="mb-4">
+            <VideoList videos={tutorials} />
+          </div>
         )}
-        <div className="mt-4 flex border-y border-rule">
+        <div className="flex border-y border-rule">
           <LinkRow href={youtube} title="Find more videos" detail="Search YouTube" />
         </div>
       </Section>
