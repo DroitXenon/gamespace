@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { savePicks } from "./actions";
+import { Face } from "./face";
 import { FighterSearch } from "./fighter-search";
 import { MAX_SECONDARIES, type Picks } from "./input";
 import { findFighter, searchFighters } from "./roster";
@@ -50,7 +51,7 @@ export function Picker({ initial }: { initial: Picks | null }) {
         <FighterSearch value={query} onChange={setQuery} />
       </div>
 
-      <ul className="gutter grid flex-1 content-start grid-cols-2 gap-2 pb-6 sm:grid-cols-4">
+      <ul className="gutter grid flex-1 content-start grid-cols-3 gap-x-3 gap-y-5 pt-1 pb-6 sm:grid-cols-5 lg:grid-cols-7">
         {found.map(({ id, name }) => {
           const isMain = main === id;
           const isSecondary = secondaries.includes(id);
@@ -62,18 +63,17 @@ export function Picker({ initial }: { initial: Picks | null }) {
                 aria-pressed={selected}
                 disabled={slot === "secondaries" && (isMain || (full && !isSecondary))}
                 onClick={() => choose(id)}
-                className={`flex size-full min-h-14 flex-col justify-center rounded-xl px-4 py-2 text-left leading-tight font-semibold disabled:opacity-60 ${
-                  isMain
-                    ? "bg-smash text-on-art"
-                    : isSecondary
-                      ? "bg-secondary text-on-art"
-                      : "bg-surface"
-                }`}
+                className="block w-full text-left disabled:opacity-60"
               >
-                {name}
-                {(isMain || isSecondary) && (
-                  <span className="text-sm font-medium">{isMain ? "Main" : "Secondary"}</span>
-                )}
+                <Face
+                  id={id}
+                  className={
+                    isMain ? "ring-4 ring-smash" : isSecondary ? "ring-4 ring-secondary" : ""
+                  }
+                />
+                <span className="mt-2 block text-sm leading-tight font-medium">{name}</span>
+                {isMain && <span className="text-sm font-bold text-smash">Main</span>}
+                {isSecondary && <span className="text-sm font-bold text-secondary">Secondary</span>}
               </button>
             </li>
           );

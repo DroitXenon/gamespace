@@ -1,7 +1,9 @@
+import Image from "next/image";
 import { BackLink } from "@/components/back-link";
 import type { Member } from "@/lib/auth";
 import { getGuides, getPlayers, type Player } from "./data";
 import { AddGuide, RemoveGuide } from "./guides";
+import { bodyUrl } from "./portraits";
 import { frameDataLinks, type Fighter } from "./roster";
 import { VideoList } from "./video-list";
 import { videos } from "./videos";
@@ -37,7 +39,17 @@ export async function FighterPage({ fighter, member }: { fighter: Fighter; membe
     <main className="gutter mx-auto flex w-full max-w-2xl flex-1 flex-col gap-12 pt-2 pb-[max(2rem,env(safe-area-inset-bottom))]">
       <header>
         <BackLink href="/games/smash">Smash Ultimate</BackLink>
-        <h1 className="display mt-6 text-[clamp(1.5rem,8.4vw,3.5rem)] break-words text-smash">
+        <div className="relative mt-3 h-72 overflow-hidden rounded-2xl bg-linear-to-b from-smash-deep to-smash sm:h-96">
+          <Image
+            src={bodyUrl(fighter.id)}
+            alt=""
+            fill
+            priority
+            sizes="(min-width: 640px) 640px, 100vw"
+            className="object-contain p-3"
+          />
+        </div>
+        <h1 className="display mt-5 text-[clamp(1.5rem,8.4vw,3.5rem)] break-words text-smash">
           {fighter.name}
         </h1>
         <p className="mt-3 text-muted">

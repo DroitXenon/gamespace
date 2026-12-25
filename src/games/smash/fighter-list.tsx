@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { Face } from "./face";
 import { FighterSearch } from "./fighter-search";
 import { searchFighters } from "./roster";
 
@@ -11,15 +12,16 @@ export function FighterList() {
   return (
     <>
       <FighterSearch value={query} onChange={setQuery} />
-      <ul className="mt-3 grid grid-cols-2 gap-x-5 sm:grid-cols-3 lg:grid-cols-4">
-        {found.map((fighter) => (
-          <li key={fighter.id} className="border-b border-rule">
+      <ul className="mt-5 grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-5 lg:grid-cols-7">
+        {found.map(({ id, name }) => (
+          <li key={id}>
             <Link
-              href={`/games/smash/fighters/${fighter.id}`}
+              href={`/games/smash/fighters/${id}`}
               prefetch={false}
-              className="flex h-full min-h-13 items-center py-2 leading-tight font-medium active:text-smash"
+              className="block active:text-smash"
             >
-              {fighter.name}
+              <Face id={id} />
+              <span className="mt-1.5 block text-sm leading-tight font-medium">{name}</span>
             </Link>
           </li>
         ))}

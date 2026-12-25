@@ -1,18 +1,24 @@
 import Link from "next/link";
 import type { Member } from "@/lib/auth";
 import { getPlayers, type Player } from "./data";
+import { Face } from "./face";
 import { FighterList } from "./fighter-list";
 import { findFighter } from "./roster";
 
 const nameOf = (id: string) => findFighter(id)?.name ?? id;
 
-/** Every row shares these columns, so names and mains line up down the page. */
+/** Every row shares these columns, so faces and names line up down the page. */
 function PlayerRow({ player, isMe }: { player: Player; isMe: boolean }) {
   const { name, picks } = player;
   return (
-    <li className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-x-4 border-b border-rule py-3 sm:grid-cols-[10rem_minmax(0,1fr)]">
-      <p className="truncate leading-7 text-muted">{isMe ? "You" : name}</p>
+    <li className="grid grid-cols-[6rem_minmax(0,1fr)] items-center gap-x-4 border-b border-rule py-3 sm:grid-cols-[8rem_minmax(0,1fr)]">
+      {picks ? (
+        <Face id={picks.main} />
+      ) : (
+        <div className="aspect-[135/82] rounded-lg border border-dashed border-line" />
+      )}
       <div>
+        <p className="truncate text-sm text-muted">{isMe ? "You" : name}</p>
         {picks ? (
           <>
             <Link
@@ -22,11 +28,11 @@ function PlayerRow({ player, isMe }: { player: Player; isMe: boolean }) {
               {nameOf(picks.main)}
             </Link>
             {picks.secondaries.length > 0 && (
-              <p className="mt-0.5 text-muted">{picks.secondaries.map(nameOf).join(", ")}</p>
+              <p className="text-sm text-muted">{picks.secondaries.map(nameOf).join(", ")}</p>
             )}
           </>
         ) : (
-          <p className="leading-7 text-muted">No main yet</p>
+          <p className="leading-7">No main yet</p>
         )}
       </div>
     </li>
@@ -72,6 +78,10 @@ export async function SmashHome({ member }: { member: Member }) {
         <p className="mt-1 mb-4 text-muted">Tutorials, frame data and guides for each one.</p>
         <FighterList />
       </section>
+
+      <p className="text-sm text-muted">
+        Fighter art belongs to Nintendo and the characters&apos; owners, shown from smashbros.com.
+      </p>
     </div>
   );
 }
