@@ -4,26 +4,15 @@ const BODY =
 /** A GameCube controller, the classic way to play. */
 export function SmashArt({ className }: { className?: string }) {
   return (
-    <svg
-      viewBox="0 0 400 300"
-      preserveAspectRatio="xMaxYMin slice"
-      aria-hidden
-      className={className}
-    >
+    <svg viewBox="0 0 100 100" aria-hidden className={className}>
       <defs>
-        <linearGradient id="smash-sky" x1="1" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#ee5a3a" />
-          <stop offset="1" stopColor="#f7b267" />
-        </linearGradient>
         <linearGradient id="smash-pad" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#4a2a8c" />
           <stop offset="1" stopColor="#23114d" />
         </linearGradient>
       </defs>
-      <rect width="400" height="300" fill="url(#smash-sky)" />
-      <g transform="translate(302 78) rotate(-8)">
-        <path d="M0-36C0-56 16-60 14-96" fill="none" stroke="#1b0d36" strokeWidth="5" />
-        <path d={BODY} transform="translate(8 9)" fill="#1b0d36" opacity=".25" />
+      <g transform="translate(50 50) rotate(-8) scale(.65)">
+        <path d="M0-36C0-60 16-70 14-170" fill="none" stroke="#1b0d36" strokeWidth="5" />
         <rect x="-62" y="-45" width="36" height="20" rx="9" fill="#f2c94f" />
         <rect x="26" y="-45" width="36" height="20" rx="9" fill="#f2c94f" />
         <path d={BODY} fill="url(#smash-pad)" />

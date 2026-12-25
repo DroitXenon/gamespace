@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Game } from "@/games/types";
 import type { Member } from "@/lib/auth";
+import { PosterArt } from "./poster-art";
 
 const banner = "relative flex flex-col justify-between overflow-hidden p-4 sm:rounded-2xl sm:p-6";
 
@@ -17,7 +18,7 @@ function AllGames() {
 }
 
 export function GameView({ game, member }: { game: Game; member: Member }) {
-  const { name, color, cover, Art, Home } = game;
+  const { name, color, cover, Home } = game;
   return (
     <main className="mx-auto w-full max-w-5xl flex-1 pb-[max(2rem,env(safe-area-inset-bottom))]">
       {cover ? (
@@ -35,8 +36,10 @@ export function GameView({ game, member }: { game: Game; member: Member }) {
         </div>
       ) : (
         <div style={{ backgroundColor: color }} className={`${banner} h-60 text-on-art sm:h-80`}>
-          {/* On wide screens the art keeps to the right and fades out, clear of the title. */}
-          <Art className="absolute inset-0 size-full sm:left-auto sm:w-[27rem] sm:[mask-image:linear-gradient(to_right,transparent,black_35%)]" />
+          <PosterArt
+            game={game}
+            icon="top-5 right-5 size-24 min-[380px]:size-32 sm:top-8 sm:right-8 sm:size-52"
+          />
           <AllGames />
           <h1 className="display relative text-[clamp(2rem,9vw,4rem)]">{name}</h1>
         </div>

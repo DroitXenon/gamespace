@@ -8,7 +8,9 @@ export type Game = {
   summary: string;
   /** Poster background; must contrast with the dark `on-art` text colour. */
   color: string;
-  /** Decorative SVG that fills its box. Keep the bottom-left calm: the title sits there. */
+  /** The colour the poster fades to, towards the top right. */
+  shade: string;
+  /** Decorative icon that fills a 100x100 viewBox, with no background or shadow of its own. */
   Art: ComponentType<{ className?: string }>;
   /** Official 16:9 cover for the game's own page, replacing `Art` there. It must already show the game's name. */
   cover?: string;

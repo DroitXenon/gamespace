@@ -1,8 +1,12 @@
 import Link from "next/link";
 import { games } from "@/games/registry";
 import { upcoming } from "@/games/upcoming";
+import { PosterArt } from "./poster-art";
 
 const poster = "relative flex h-full flex-col justify-end overflow-hidden rounded-2xl text-on-art";
+/** One size and place for every icon on the page. */
+const icon =
+  "top-2 right-2 size-[clamp(4.75rem,24vw,6rem)] sm:top-3 sm:right-3 lg:top-5 lg:right-5 lg:size-36";
 /** Half-width titles drop the wide lettering on phones so "Clocktower" fits on one line. */
 const halfTitle =
   "display relative text-[clamp(1.05rem,5.4vw,1.75rem)] max-sm:[font-stretch:88%]! sm:max-w-68";
@@ -20,34 +24,33 @@ export function GamePicker() {
             style={{ backgroundColor: first.color }}
             className={`${poster} p-4 sm:p-5 transition-transform active:scale-[0.98] motion-reduce:transform-none`}
           >
-            {/* On wide screens the art keeps to the right and fades out, clear of the title. */}
-            <first.Art className="absolute inset-0 size-full sm:left-auto sm:w-[27rem] sm:[mask-image:linear-gradient(to_right,transparent,black_60%)]" />
+            <PosterArt game={first} icon={icon} />
             <span className="display relative text-[clamp(1.35rem,6.8vw,2rem)] sm:text-[clamp(2rem,4.4vw,3rem)]">
               {first.name}
             </span>
             <span className="relative mt-1.5 text-base font-semibold">{first.summary}</span>
           </Link>
         </li>
-        {rest.map(({ slug, name, summary, color, Art }) => (
-          <li key={slug} className="min-h-44">
+        {rest.map((game) => (
+          <li key={game.slug} className="min-h-44">
             <Link
-              href={`/games/${slug}`}
-              style={{ backgroundColor: color }}
+              href={`/games/${game.slug}`}
+              style={{ backgroundColor: game.color }}
               className={`${poster} p-3.5 transition-transform active:scale-[0.98] motion-reduce:transform-none sm:p-5`}
             >
-              <Art className="absolute inset-0 size-full" />
-              <span className={halfTitle}>{name}</span>
+              <PosterArt game={game} icon={icon} />
+              <span className={halfTitle}>{game.name}</span>
               <span className="relative mt-1.5 max-w-60 leading-snug font-semibold max-sm:hidden">
-                {summary}
+                {game.summary}
               </span>
             </Link>
           </li>
         ))}
-        {upcoming.map(({ slug, name, color, Art }) => (
-          <li key={slug} className="min-h-44">
-            <div style={{ backgroundColor: color }} className={`${poster} p-3.5 sm:p-5`}>
-              <Art className="absolute inset-0 size-full" />
-              <span className={halfTitle}>{name}</span>
+        {upcoming.map((game) => (
+          <li key={game.slug} className="min-h-44">
+            <div style={{ backgroundColor: game.color }} className={`${poster} p-3.5 sm:p-5`}>
+              <PosterArt game={game} icon={icon} />
+              <span className={halfTitle}>{game.name}</span>
               <span className="relative mt-1.5 text-sm font-semibold sm:text-base">
                 Coming soon
               </span>
