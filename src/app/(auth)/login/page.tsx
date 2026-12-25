@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Log in" };
 export default function LoginPage() {
   return (
     <>
-      <h1 className="text-4xl font-bold">Log in</h1>
+      <h1 className="display text-4xl">Log in</h1>
       <AuthForm
         action={logIn}
         submit="Log in"
@@ -20,7 +20,7 @@ export default function LoginPage() {
       />
       <p className="text-muted">
         Have an invite code?{" "}
-        <Link href="/signup" className="text-ink underline underline-offset-4">
+        <Link href="/signup" className="inline-block py-3 font-semibold text-ink underline underline-offset-4">
           Create an account
         </Link>
       </p>

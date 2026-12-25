@@ -1,8 +1,8 @@
-import type { Metadata } from "next";
-import { Bricolage_Grotesque } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Archivo } from "next/font/google";
 import "./globals.css";
 
-const bricolage = Bricolage_Grotesque({ variable: "--font-bricolage", subsets: ["latin"] });
+const archivo = Archivo({ variable: "--font-archivo", subsets: ["latin"], axes: ["wdth"] });
 
 export const metadata: Metadata = {
   title: { default: "Gamespace", template: "%s | Gamespace" },
@@ -10,10 +10,12 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
+export const viewport: Viewport = { themeColor: "#050506", viewportFit: "cover" };
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${bricolage.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col">{children}</body>
+    <html lang="en" className={`${archivo.variable} antialiased`}>
+      <body className="flex min-h-dvh flex-col">{children}</body>
     </html>
   );
 }

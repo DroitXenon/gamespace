@@ -8,6 +8,7 @@ type Field = {
   label: string;
   type?: string;
   autoComplete?: string;
+  autoCapitalize?: string;
   hint?: string;
   minLength?: number;
   maxLength?: number;
@@ -47,7 +48,7 @@ export function AuthForm({
             type={type}
             required
             aria-describedby={hint ? `${name}-hint` : undefined}
-            className="h-12 rounded-md border border-line bg-surface px-3 text-base"
+            className="h-14 w-full rounded-xl border border-line bg-surface px-4 text-lg"
             {...rest}
           />
           {hint && (
@@ -62,7 +63,7 @@ export function AuthForm({
       </p>
       <button
         disabled={pending}
-        className="h-12 rounded-md bg-ink px-5 font-semibold text-ground hover:opacity-90 disabled:opacity-60"
+        className="h-14 rounded-full bg-ink px-6 text-lg font-bold text-ground transition-transform active:scale-[0.98] disabled:opacity-60 motion-reduce:transform-none"
       >
         {pending ? pendingLabel : submit}
       </button>

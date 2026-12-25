@@ -6,7 +6,9 @@ export type Game = {
   slug: string;
   name: string;
   summary: string;
-  /** Tile background; must contrast with the dark `ground` text colour. */
+  /** Poster background; must contrast with the dark `on-art` text colour. */
   color: string;
+  /** Decorative SVG that fills its box. Keep the bottom-left calm: the title sits there. */
+  Art: ComponentType<{ className?: string }>;
   Home: ComponentType<{ member: Member }>;
 };
