@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireMember } from "@/lib/auth";
-import { createUserClient } from "@/lib/supabase/server";
+import { createAdminClient, createUserClient } from "@/lib/supabase/server";
 import { isNotebookId } from "./data";
 import { LIMITS, parseNotebook } from "./notebook";
 import { clip } from "./script";
@@ -54,6 +54,25 @@ export async function saveNotebook(
   // Without this, going back to the notebook could show an older copy.
   revalidatePath("/games/clocktower", "layout");
   return { rev: next };
+}
+
+/**
+ * Members may not write titles themselves, so this goes round row level security:
+ * the owner check here is what keeps other people's notebooks safe.
+ */
+export async function renameNotebook(id: string, title: unknown): Promise<{ error?: string }> {
+  const member = await requireMember();
+  const name = clip(title, LIMITS.title).trim();
+  if (!name || !isNotebookId(id)) return failed("Type a name first.");
+  const { data, error } = await createAdminClient()
+    .from("clocktower_notebooks")
+    .update({ title: name })
+    .eq("id", id)
+    .eq("owner", member.id)
+    .select("id");
+  if (error || data.length === 0) return failed("Could not rename it. Try again in a moment.");
+  revalidatePath("/games/clocktower", "layout");
+  return {};
 }
 
 export async function deleteNotebook(id: string): Promise<{ error: string }> {

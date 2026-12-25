@@ -3,8 +3,10 @@
  * no official art is used: The Pandemonium Institute owns both. Each character
  * links to the official wiki for the exact rules.
  */
-export type Team = "townsfolk" | "outsider" | "minion" | "demon" | "traveller" | "other";
-export type BaseScript = "tb" | "bmr" | "snv";
+import { experimental, fabled, hdcs, syyl } from "./more-characters";
+
+export type Team = "townsfolk" | "outsider" | "minion" | "demon" | "traveller" | "fabled" | "other";
+export type BaseScript = "tb" | "bmr" | "snv" | "hdcs";
 export type Character = {
   id: string;
   name: string;
@@ -22,6 +24,7 @@ export const TEAMS: { id: Team; label: string }[] = [
   { id: "minion", label: "Minions" },
   { id: "demon", label: "Demons" },
   { id: "traveller", label: "Travellers" },
+  { id: "fabled", label: "Fabled and Loric" },
   { id: "other", label: "Other" },
 ];
 
@@ -29,9 +32,10 @@ export const BASE_SCRIPTS: { id: BaseScript; name: string }[] = [
   { id: "tb", name: "Trouble Brewing" },
   { id: "bmr", name: "Bad Moon Rising" },
   { id: "snv", name: "Sects & Violets" },
+  { id: "hdcs", name: "Hua Deng Chu Shang" },
 ];
 
-type Row = [name: string, summary: string, setup?: string];
+export type Row = [name: string, summary: string, setup?: string];
 
 const base: Record<BaseScript, Partial<Record<Team, Row[]>>> = {
   tb: {
@@ -155,19 +159,7 @@ const base: Record<BaseScript, Partial<Record<Team, Row[]>>> = {
       ["Deviant", "Cannot die by exile on a day they were funny."],
     ],
   },
-};
-
-/** Published outside the three base scripts. Known by name and team only. */
-const extra: Partial<Record<Team, string>> = {
-  townsfolk:
-    "Alchemist|Alsaahir|Amnesiac|Atheist|Balloonist|Banshee|Bounty Hunter|Cannibal|Choirboy|Cult Leader|Engineer|Farmer|Fisherman|General|High Priestess|Huntsman|King|Knight|Lycanthrope|Magician|Nightwatchman|Noble|Pixie|Poppy Grower|Preacher|Princess|Shugenja|Steward|Village Idiot",
-  outsider:
-    "Acrobat|Damsel|Golem|Hatter|Heretic|Hermit|Ogre|Plague Doctor|Politician|Puzzlemaster|Snitch|Zealot",
-  minion:
-    "Boffin|Boomdandy|Fearmonger|Goblin|Harpy|Marionette|Mezepheles|Organ Grinder|Psychopath|Summoner|Vizier|Widow|Wizard|Wraith|Xaan",
-  demon:
-    "Al-Hadikhia|Kazali|Legion|Leviathan|Lil' Monsta|Lleech|Lord of Typhon|Ojo|Riot|Yaggababble",
-  traveller: "Cacklejack|Gangster|Gnome",
+  hdcs,
 };
 
 /** Script files write ids as "fortuneteller", "fortune_teller" or "Fortune Teller". */
@@ -176,23 +168,37 @@ export const toId = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, "
 const scripts = {} as Record<BaseScript, string[]>;
 const all = new Map<string, Character>();
 
+const add = (name: string, team: Team, summary: string, setup?: string) => {
+  const id = toId(name);
+  all.set(id, { id, name, team, summary, setup });
+  return id;
+};
+
 for (const { id: script } of BASE_SCRIPTS) {
-  scripts[script] = [];
-  for (const { id: team } of TEAMS) {
-    for (const [name, summary, setup] of base[script][team] ?? []) {
-      const id = toId(name);
-      all.set(id, { id, name, team, summary, setup });
-      scripts[script].push(id);
-    }
-  }
+  scripts[script] = TEAMS.flatMap(({ id: team }) =>
+    (base[script][team] ?? []).map(([name, summary, setup]) => add(name, team, summary, setup)),
+  );
 }
-for (const { id: team } of TEAMS) {
-  for (const name of extra[team]?.split("|") ?? []) all.set(toId(name), { id: toId(name), name, team });
+for (const rows of [experimental, syyl, fabled]) {
+  for (const { id: team } of TEAMS) {
+    for (const [name, summary, setup] of rows[team] ?? []) add(name, team, summary, setup);
+  }
 }
 
 export const CHARACTERS: ReadonlyMap<string, Character> = all;
 /** Character ids on each base script, its Travellers included. */
 export const SCRIPT_CHARACTERS: Readonly<Record<BaseScript, readonly string[]>> = scripts;
+
+const idsIn = (rows: Partial<Record<Team, Row[]>>) =>
+  new Set(Object.values(rows).flatMap((list) => list.map(([name]) => toId(name))));
+
+/** Where each character comes from, for browsing them all. */
+export const CHARACTER_SETS: { id: string; label: string; characters: ReadonlySet<string> }[] = [
+  ...BASE_SCRIPTS.map(({ id, name }) => ({ id, label: name, characters: idsIn(base[id]) })),
+  { id: "syyl", label: "Shan Yu Yu Lai", characters: idsIn(syyl) },
+  { id: "experimental", label: "Experimental", characters: idsIn(experimental) },
+  { id: "fabled", label: "Fabled and Loric", characters: idsIn(fabled) },
+];
 
 /** The Chinese edition's wiki, by Chinese name. */
 export const wikiUrl = (name: string) =>
@@ -206,16 +212,32 @@ export const DEMON_INFO = "*demon";
 
 const order = (text: string) => text.trim().split(/\s+/);
 
+/** Both follow the Chinese edition's wiki, as of December 2026. */
 export const FIRST_NIGHT = order(`
-  bureaucrat thief apprentice barista philosopher ${MINION_INFO} lunatic ${DEMON_INFO} sailor
-  poisoner courtier snakecharmer godfather devilsadvocate eviltwin witch cerenovus pukka
-  washerwoman librarian investigator chef empath fortuneteller butler grandmother clockmaker
-  dreamer seamstress spy chambermaid mathematician`);
+  bureaucrat thief apprentice barista angel buddhist toymaker stormcatcher lordoftyphon kazali
+  wraith boffin amnesiac philosopher alchemist poppygrower xizinew magician tor ${MINION_INFO}
+  snitch damsel summoner lunatic taowu ${DEMON_INFO} king marionette shusheng xizi qianke sailor
+  engineer jinweijun2 preacher lilmonsta lleech huapi xaan poisoner widow gudiao courtier wizard
+  snakecharmer shutong godfather organgrinder devilsadvocate eviltwin witch cerenovus fearmonger
+  harpy mezepheles humeiniang pukka yaggababble dianyuzhang niangjiushi daoke fengshuishi
+  xionghaizi pixie huntsman washerwoman librarian investigator chef empath fortuneteller butler
+  nichen grandmother yanluo clockmaker dreamer seamstress steward knight noble balloonist
+  yinyangshi langzhong dianxiaoer villageidiot fangshi shugenja qintianjian bountyhunter
+  nightwatchman cultleader spy ogre highpriestess general chambermaid yinluren mathematician
+  leviathan vizier`);
 
 export const OTHER_NIGHTS = order(`
-  bureaucrat thief barista harlot bonecollector philosopher sailor poisoner courtier innkeeper
-  gambler snakecharmer monk devilsadvocate witch cerenovus pithag scarletwoman lunatic exorcist
-  imp zombuul pukka shabaloth po fanggu nodashii vortox vigormortis assassin godfather gossip
-  barber sweetheart sage professor tinker moonchild grandmother ravenkeeper empath fortuneteller
-  undertaker dreamer flowergirl towncrier oracle seamstress juggler butler spy chambermaid
-  mathematician`);
+  bureaucrat thief apprentice barista harlot bonecollector duchess toymaker wraith cacklejack
+  amnesiac philosopher hatter poppygrower qianke sailor engineer preacher pithag xaan poisoner
+  mengpo gudiao innkeeper courtier wizard dagengren jinyiwei limao xuncha gambler acrobat
+  snakecharmer monk niangjiushi xionghaizi organgrinder devilsadvocate witch cerenovus
+  fearmonger harpy mezepheles humeiniang nichen rulianshi scarletwoman summoner lunatic exorcist
+  daoshi lycanthrope princess legion imp zombuul pukka shabaloth po fanggu nodashii vortox
+  vigormortis ojo lordoftyphon alhadikhia lleech lilmonsta yaggababble kazali hundun qiongqi
+  taotie taowu yanluo baojun guhuoniao jianning dianyuzhang shusheng huapi shutong assassin
+  godfather yangguren geling zhen gossip tinker moonchild shaxing grandmother tor barber
+  sweetheart ravenkeeper sage bingbi plaguedoctor choirboy farmer banshee professor huntsman
+  empath fengshuishi fortuneteller butler undertaker tixingguan dreamer flowergirl towncrier
+  shiguan oracle seamstress juggler balloonist langzhong villageidiot fangshi yishi zhifu king
+  bountyhunter nightwatchman cultleader spy highpriestess general chambermaid yinluren
+  mathematician riot leviathan`);

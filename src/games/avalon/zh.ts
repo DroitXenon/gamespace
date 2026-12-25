@@ -49,7 +49,6 @@ export const zh: Dictionary = {
   "Merlin or Morgana": "梅林或莫甘娜",
 
   // Main page
-  "Back to Avalon": "返回 Avalon",
   "My stats": "战绩",
   "{rate} won": "胜率 {rate}",
   Achievements: "成就",

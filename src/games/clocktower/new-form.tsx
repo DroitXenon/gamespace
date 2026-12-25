@@ -106,6 +106,8 @@ export function NewForm({ myName }: { myName: string }) {
           me: "s1",
           notes: "",
           log: [""],
+          votes: [],
+          bluffs: [],
         });
         setError(result?.error);
       } catch {
@@ -205,10 +207,10 @@ export function NewForm({ myName }: { myName: string }) {
       </section>
 
       <section className="flex flex-col gap-3">
-        <h2 className="text-2xl font-bold">{t("Seats")}</h2>
-        <p className="text-muted">
-          {t("Start with yourself and go clockwise. You can fill these in later.")}
-        </p>
+        <h2 className="text-2xl font-bold">
+          {t("Seats")}{" "}
+          <span className="text-base font-normal text-muted">{t("(can be filled in later)")}</span>
+        </h2>
         <ol className="flex flex-col gap-2">
           {Array.from({ length: players + travellers }, (_, i) => (
             <li key={i} className="flex items-center gap-3">

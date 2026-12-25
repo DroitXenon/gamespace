@@ -1,6 +1,9 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { BASE_SCRIPTS, CHARACTERS, TEAMS } from "./characters";
+import { BASE_SCRIPTS, CHARACTER_SETS, CHARACTERS, TEAMS } from "./characters";
+import { JINXES } from "./jinxes";
+import { MARKS } from "./notebook";
+import { RULES } from "./rules";
 import { baseScript, nightOrder } from "./script";
 import { characterName, t, scriptName } from "./t";
 import { zh } from "./zh";
@@ -11,7 +14,11 @@ const pages = readFileSync("src/app/(app)/games/clocktower/new/page.tsx", "utf8"
 const tables = [
   ...[...CHARACTERS.values()].flatMap((c) => [c.name, c.summary, c.setup]),
   ...TEAMS.map((team) => team.label),
+  ...CHARACTER_SETS.map((set) => set.label),
   ...BASE_SCRIPTS.map((script) => script.name),
+  ...JINXES.map((jinx) => jinx.text),
+  ...RULES.flatMap((rule) => [rule.title, rule.text]),
+  ...MARKS.flatMap((mark) => [mark.label, mark.badge]),
   ...nightOrder(baseScript("tb")).first.map((step) => step.label),
 ].filter((text) => text !== undefined);
 /** Everything passed to t() or failed(), plus texts kept in tables. */

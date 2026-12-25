@@ -12,9 +12,16 @@ export default async function NotebookPage({ params }: { params: Promise<{ id: s
   await requireMember();
   const notebook = await getNotebook((await params).id);
   if (!notebook) notFound();
+  const title = scriptName(notebook.title);
   return (
-    <SubPage title={scriptName(notebook.title)}>
-      <NotebookView key={notebook.id} id={notebook.id} initial={notebook.book} rev={notebook.rev} />
+    <SubPage title={title}>
+      <NotebookView
+        key={notebook.id}
+        id={notebook.id}
+        title={title}
+        initial={notebook.book}
+        rev={notebook.rev}
+      />
     </SubPage>
   );
 }

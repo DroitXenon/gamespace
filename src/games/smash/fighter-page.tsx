@@ -94,7 +94,7 @@ export async function FighterPage({ fighter, member }: { fighter: Fighter; membe
   return (
     <Page className="gutter mx-auto flex w-full max-w-2xl flex-1 flex-col gap-12 pt-2 pb-[max(2rem,env(safe-area-inset-bottom))]">
       <header>
-        <BackLink href="/games/smash">Smash Ultimate</BackLink>
+        <BackLink href="/games/smash" />
         <div
           data-hero={`fighter-${id}`}
           data-hero-main

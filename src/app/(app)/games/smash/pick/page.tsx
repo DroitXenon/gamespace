@@ -13,7 +13,7 @@ export default async function PickPage() {
   return (
     <Page className="mx-auto flex w-full max-w-5xl flex-1 flex-col">
       <div className="gutter pt-2 pb-1">
-        <BackLink href="/games/smash">Smash Ultimate</BackLink>
+        <BackLink href="/games/smash" />
         <h1 className="display mt-4 text-3xl">Pick your main</h1>
       </div>
       <Picker initial={me?.picks ?? null} />
