@@ -44,3 +44,9 @@ body {
   outline: 3px solid var(--color-ink);
   outline-offset: 3px;
 }
+
+/* Avalon: its poster blue for good, orange for evil. */
+@theme {
+  --color-avalon: #9fd0ff;
+  --color-evil: #f7b267;
+}

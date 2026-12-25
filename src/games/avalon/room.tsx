@@ -1,0 +1,158 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useRef, useState, useTransition } from "react";
+import { play, rematch } from "./actions";
+import type { Move } from "./engine";
+import { buttonClass, History, QuestTrack, quietButtonClass } from "./parts";
+import { Assassin, Lobby, PickTeam, Quest, Result, Reveal, RoleCard, Vote } from "./phases";
+import type { Snapshot, View } from "./view";
+
+const POLL_MS = 2000;
+
+/** Keeps this phone in step with the table by asking the server every two seconds. */
+function useSnapshot(id: string, initial: Snapshot) {
+  const [snapshot, setSnapshot] = useState(initial);
+  const [offline, setOffline] = useState(false);
+  const version = useRef(initial.version);
+  const router = useRouter();
+
+  // Replies can arrive out of order; never go back to an older one.
+  const accept = useCallback((next: Snapshot) => {
+    if (next.version < version.current) return;
+    version.current = next.version;
+    setSnapshot(next);
+  }, []);
+
+  useEffect(() => {
+    let busy = false;
+    const poll = async () => {
+      if (busy || document.hidden) return;
+      busy = true;
+      try {
+        const response = await fetch(`/games/avalon/${id}/state?version=${version.current}`, {
+          signal: AbortSignal.timeout(10_000),
+        });
+        if (response.status === 401) return router.replace("/login");
+        if (response.status === 200) accept(await response.json());
+        setOffline(!response.ok);
+      } catch {
+        setOffline(true);
+      } finally {
+        busy = false;
+      }
+    };
+    const timer = setInterval(poll, POLL_MS);
+    // Catch up at once when the phone is unlocked.
+    document.addEventListener("visibilitychange", poll);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", poll);
+    };
+  }, [id, accept, router]);
+
+  return { snapshot, accept, offline };
+}
+
+function title(view: View) {
+  switch (view.phase) {
+    case "lobby":
+      return "Gather the table";
+    case "reveal":
+      return "Your role";
+    case "team":
+      return `Quest ${view.quests.length + 1}: the team`;
+    case "vote":
+      return "Vote on the team";
+    case "quest":
+      return `Quest ${view.quests.length + 1}`;
+    case "assassin":
+      return "Find Merlin";
+    case "done":
+      return view.outcome?.winner ? `${view.outcome.winner} wins` : "Game over";
+  }
+}
+
+const PHASES = { lobby: Lobby, reveal: Reveal, team: PickTeam, vote: Vote, quest: Quest, assassin: Assassin, done: Result };
+
+export function Room({ id, initial }: { id: string; initial: Snapshot }) {
+  const { snapshot, accept, offline } = useSnapshot(id, initial);
+  const [error, setError] = useState<string | null>(null);
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  const { view } = snapshot;
+  const { phase, turn, me } = view;
+  const Phase = PHASES[phase];
+  const underway = phase !== "lobby" && phase !== "done";
+
+  function run<T extends object>(task: () => Promise<T | { error: string }>, done: (reply: T) => void) {
+    startTransition(async () => {
+      setError(null);
+      try {
+        const reply = await task();
+        if ("error" in reply) setError(String(reply.error));
+        else done(reply);
+      } catch {
+        setError("Could not reach the server. Try again.");
+      }
+    });
+  }
+  const send = (move: Move) =>
+    run<{ snapshot: Snapshot }>(() => play(id, turn, move), (reply) => accept(reply.snapshot));
+  const playAgain = () =>
+    run<{ next: string }>(() => rematch(id), (reply) => router.push(`/games/avalon/${reply.next}`));
+
+  return (
+    <main className="gutter mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 pt-2 pb-[max(2rem,env(safe-area-inset-bottom))]">
+      <Link
+        href="/games/avalon"
+        className="flex min-h-11 items-center self-start rounded-full bg-surface px-4 font-semibold"
+      >
+        Back to Avalon
+      </Link>
+      <h1 aria-live="polite" className="display text-[clamp(1.75rem,8.5vw,2.75rem)] text-avalon">
+        {title(view)}
+      </h1>
+      {offline && (
+        <p role="status" className="font-semibold text-evil">
+          Connection lost. Trying again.
+        </p>
+      )}
+      {phase !== "lobby" && phase !== "reveal" && <QuestTrack view={view} />}
+      {underway && !me.seated && <p className="text-muted">You are watching this game.</p>}
+
+      {/* The key clears half-made choices whenever the game moves on. */}
+      <Phase key={`${phase}-${turn}`} view={view} pending={pending} send={send} />
+
+      <p role="alert" className="text-danger empty:hidden">
+        {error}
+      </p>
+
+      {phase === "done" && view.next && (
+        <Link href={`/games/avalon/${view.next}`} className={`${buttonClass} flex items-center justify-center`}>
+          Go to the next game
+        </Link>
+      )}
+      {phase === "done" && !view.next && me.seated && (
+        <button disabled={pending} onClick={playAgain} className={buttonClass}>
+          Play again
+        </button>
+      )}
+
+      {underway && phase !== "reveal" && <RoleCard key={turn} view={view} />}
+      <History view={view} />
+      {underway && me.id === view.host && (
+        <button
+          disabled={pending}
+          onClick={() => {
+            if (window.confirm("End the game for everyone and show all roles?")) send({ type: "end" });
+          }}
+          className={`${quietButtonClass} self-start`}
+        >
+          End the game early
+        </button>
+      )}
+    </main>
+  );
+}
