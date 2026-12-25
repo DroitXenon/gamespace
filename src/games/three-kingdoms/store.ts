@@ -1,6 +1,6 @@
 import "server-only";
 import { randomInt } from "node:crypto";
-import type { Member } from "@/lib/auth";
+import { isAdmin, type Member } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/server";
 import { applyMove, createGame, MoveError, type Move, type Player, type State, type Winner } from "./engine";
 import { playedBy, type FinishedGame, type Played } from "./stats";
@@ -71,7 +71,7 @@ const pause = () => new Promise((resolve) => setTimeout(resolve, randomInt(10, 8
 
 export async function getSnapshot(id: string, member: Member): Promise<Snapshot | null> {
   const row = await load(id);
-  return row && { version: row.version, view: viewFor(row.state, member.id) };
+  return row && { version: row.version, view: viewFor(row.state, member.id, await isAdmin()) };
 }
 
 export const openGame = async (member: Member) =>
@@ -83,14 +83,15 @@ export async function makeMove(
   turn: number,
   move: Move,
 ): Promise<Snapshot> {
+  const admin = await isAdmin();
   for (let i = 0; i < ATTEMPTS; i++) {
     const row = await load(id);
     if (!row) throw new MoveError("这局游戏已经不存在了。");
     if (row.state.turn !== turn) throw new MoveError("游戏已经进入下一步。");
-    const state = applyMove(row.state, asPlayer(member), move);
-    if (state === row.state) return { version: row.version, view: viewFor(state, member.id) };
+    const state = applyMove(row.state, asPlayer(member), move, admin);
+    if (state === row.state) return { version: row.version, view: viewFor(state, member.id, admin) };
     if (await save(row, state)) {
-      return { version: row.version + 1, view: viewFor(state, member.id) };
+      return { version: row.version + 1, view: viewFor(state, member.id, admin) };
     }
     await pause();
   }

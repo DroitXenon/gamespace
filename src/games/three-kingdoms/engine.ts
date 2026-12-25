@@ -49,10 +49,12 @@ export type State = {
 };
 
 export type Move =
-  | { type: "join" | "leave" | "start" | "lord" | "end" }
+  | { type: "join" | "leave" | "start" | "end" }
   | { type: "remove"; player: string }
   | { type: "seats"; order: string[] }
-  | { type: "hero"; hero: string }
+  /** Without `player`, these are about whoever sent them. Only the admin may name someone else. */
+  | { type: "lord"; player?: string }
+  | { type: "hero"; hero: string; player?: string }
   | { type: "gear"; player: string; gear: Gear }
   | { type: "dead"; player: string; dead: boolean }
   | { type: "finish"; winner: Winner; identities: Record<string, Identity> };
@@ -89,15 +91,16 @@ export const gearOf = ({ gear }: Pick<State, "gear">, id: string) => gear[id] ??
 const enter = (state: State, phase: Phase): State => ({ ...state, phase, turn: state.turn + 1 });
 
 /** The heroes are shown to everyone once the last one, and the 主公, are in. */
-const whenReady = (state: State) =>
-  state.lord && state.players.every(({ id }) => state.heroes[id]) ? enter(state, "table") : state;
+const settle = (state: State) =>
+  state.phase === "heroes" && state.lord && state.players.every(({ id }) => state.heroes[id]) ? enter(state, "table") : state;
 
-export function applyMove(state: State, actor: Player, move: Move): State {
+/** `admin` is the site's admin, who may change anything about anyone, seated or not. */
+export function applyMove(state: State, actor: Player, move: Move, admin = false): State {
   const { phase, players } = state;
   const seated = (id: string) => players.some((p) => p.id === id);
-  const isHost = state.host === actor.id;
+  const manages = admin || state.host === actor.id;
   const inPhase = (...wanted: Phase[]) => check(wanted.includes(phase), "游戏已经进入下一步。");
-  const hostOnly = () => check(isHost, "只有房主可以这样做。");
+  const hostOnly = () => check(manages, "只有房主可以这样做。");
 
   if (move.type === "join") {
     if (seated(actor.id)) return state;
@@ -105,7 +108,13 @@ export function applyMove(state: State, actor: Player, move: Move): State {
     check(players.length < MAX_PLAYERS, "人数已满。");
     return { ...state, players: [...players, { id: actor.id, name: actor.name }] };
   }
-  check(seated(actor.id), "你不在这局游戏里。");
+  check(admin || seated(actor.id), "你不在这局游戏里。");
+  /** Who a pick is about. */
+  const about = (player = actor.id) => {
+    check(admin || player === actor.id, "只能修改自己的状态。");
+    check(seated(player), "这名玩家不在这局游戏里。");
+    return player;
+  };
 
   switch (move.type) {
     case "leave":
@@ -129,23 +138,23 @@ export function applyMove(state: State, actor: Player, move: Move): State {
       check(players.length >= MIN_PLAYERS, `至少需要${MIN_PLAYERS}名玩家。`);
       return enter(state, "heroes");
     case "lord":
-      inPhase("heroes");
-      return whenReady({ ...state, lord: actor.id });
+      inPhase("heroes", ...(admin ? (["table"] as const) : []));
+      return settle({ ...state, lord: about(move.player) });
     case "hero": {
       // Still allowed at the table, to put a wrong tap right.
       inPhase("heroes", "table");
+      const player = about(move.player);
       check(findHero(move.hero), "没有这名武将。");
-      const taken = players.some((p) => p.id !== actor.id && state.heroes[p.id] === move.hero);
+      const taken = players.some((p) => p.id !== player && state.heroes[p.id] === move.hero);
       check(!taken, "已经有人选了这名武将。");
-      const picked = { ...state, heroes: { ...state.heroes, [actor.id]: move.hero } };
-      return phase === "heroes" ? whenReady(picked) : picked;
+      return settle({ ...state, heroes: { ...state.heroes, [player]: move.hero } });
     }
     case "gear":
     case "dead": {
       inPhase("table");
       const { player } = move;
       check(seated(player), "这名玩家不在这局游戏里。");
-      check(player === actor.id || isHost, "只能修改自己的状态。");
+      check(player === actor.id || manages, "只能修改自己的状态。");
       if (move.type === "gear") return { ...state, gear: { ...state.gear, [player]: move.gear } };
       const dead = state.dead.filter((id) => id !== player);
       return { ...state, dead: move.dead ? [...dead, player] : dead };
@@ -199,9 +208,10 @@ export function parseMove(input: unknown): Move | null {
     case "join":
     case "leave":
     case "start":
-    case "lord":
     case "end":
       return { type };
+    case "lord":
+      return typeof player === "string" ? { type, player } : { type };
     case "remove":
       return typeof player === "string" ? { type, player } : null;
     case "seats": {
@@ -211,7 +221,8 @@ export function parseMove(input: unknown): Move | null {
         : null;
     }
     case "hero":
-      return typeof move.hero === "string" ? { type, hero: move.hero } : null;
+      if (typeof move.hero !== "string") return null;
+      return { type, hero: move.hero, ...(typeof player === "string" && { player }) };
     case "gear": {
       if (typeof player !== "string" || typeof move.gear !== "object" || !move.gear) return null;
       const { range, plus, minus, fields } = move.gear as Record<string, unknown>;

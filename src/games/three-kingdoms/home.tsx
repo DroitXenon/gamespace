@@ -1,5 +1,5 @@
 import { NavLink } from "@/components/motion";
-import type { Member } from "@/lib/auth";
+import { isAdmin, type Member } from "@/lib/auth";
 import { achievementsFor } from "./achievements";
 import { newGame } from "./actions";
 import { HEROES } from "./heroes";
@@ -9,9 +9,10 @@ import { statsFor, winRate } from "./stats";
 import { getOpenGame, getPlayed } from "./store";
 
 export async function KingdomsHome({ member }: { member: Member }) {
-  const [game, canOpen, played] = await Promise.all([
+  const [game, canOpen, admin, played] = await Promise.all([
     getOpenGame(member),
     canOpenGames(),
+    isAdmin(),
     getPlayed(member),
   ]);
   const rate = winRate(statsFor(played).total);
@@ -28,7 +29,7 @@ export async function KingdomsHome({ member }: { member: Member }) {
   ];
   return (
     <div className="flex max-w-xl flex-col gap-8 pt-3">
-      {game && (game.mine || !game.started) && (
+      {game && (game.mine || !game.started || admin) && (
         <NavLink
           href={`/games/three-kingdoms/${game.id}`}
           className="flex min-h-16 items-center justify-between gap-3 rounded-2xl border border-tk-god px-5 py-4"
@@ -39,10 +40,10 @@ export async function KingdomsHome({ member }: { member: Member }) {
               {game.players} 名玩家{game.started && "，进行中"}
             </span>
           </span>
-          <span className="shrink-0 font-bold text-tk-god">{game.mine ? "返回" : "加入"}</span>
+          <span className="shrink-0 font-bold text-tk-god">{game.mine ? "返回" : game.started ? "管理" : "加入"}</span>
         </NavLink>
       )}
-      {game?.started && !game.mine && (
+      {game?.started && !game.mine && !admin && (
         <p className="text-lg">有一局正在进行，你可以加入下一局。</p>
       )}
       {!game && canOpen && (

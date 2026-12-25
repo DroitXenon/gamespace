@@ -37,6 +37,7 @@ function Waiting({ children }: { children: React.ReactNode }) {
 export function Lobby({ view, pending, send }: PhaseProps) {
   const { me, players, host } = view;
   const isHost = me.id === host;
+  const manages = isHost || me.admin;
   // Whoever sits down after this was opened comes in with a movement.
   const [early] = useState(() => players.map(({ id }) => id));
   const full = players.length >= MAX_PLAYERS;
@@ -48,12 +49,13 @@ export function Lobby({ view, pending, send }: PhaseProps) {
           {players.length} / {MAX_PLAYERS} 名玩家
         </h2>
         <p className="mt-1 text-muted">
-          {isHost ? "按实际座位拖动排序，距离按这个顺序计算。" : "座位由房主排序，距离按这个顺序计算。"}
+          {manages ? "按实际座位拖动排序，距离按这个顺序计算。" : "座位由房主排序，距离按这个顺序计算。"}
         </p>
-        {isHost ? (
+        {manages ? (
           <SeatList
             players={players}
-            me={me.id}
+            // Whoever this names is marked as the host, and cannot be removed.
+            me={host}
             pending={pending}
             onOrder={(order) => send({ type: "seats", order })}
             onRemove={(player) => send({ type: "remove", player })}
@@ -95,7 +97,7 @@ export function Lobby({ view, pending, send }: PhaseProps) {
           </button>
         </div>
       )}
-      {isHost && (
+      {manages && (
         <div className="flex flex-col gap-3">
           {few && <Waiting>等待其他玩家加入。</Waiting>}
           <button
@@ -123,8 +125,19 @@ export function Lobby({ view, pending, send }: PhaseProps) {
 export function PickHero({ view, pending, send }: PhaseProps) {
   const { me, players, lord, picked } = view;
   const [again, setAgain] = useState(false);
+  const [picksFor, setPicksFor] = useState<string | null>(null);
   const mine = findHero(view.heroes[me.id]);
   const left = players.filter(({ id }) => !picked.includes(id));
+  if (picksFor) {
+    return (
+      <ReplaceHero
+        name={nameOf(view, picksFor)}
+        pending={pending}
+        onBack={() => setPicksFor(null)}
+        onPick={(hero) => send({ type: "hero", player: picksFor, hero })}
+      />
+    );
+  }
   return (
     <>
       {left.length > 0 && <Waiting>还没选好：{left.map(({ name }) => name).join("、")}</Waiting>}
@@ -171,6 +184,70 @@ export function PickHero({ view, pending, send }: PhaseProps) {
           />
         </>
       )}
+      {me.admin && (
+        <section>
+          <h2 className={headingClass}>代其他人选择</h2>
+          <ul className={`mt-3 ${rowsClass}`}>
+            {players
+              .filter(({ id }) => id !== me.id)
+              .map(({ id, name }) => (
+                <li key={id} className="flex min-h-16 flex-wrap items-center gap-2 py-2">
+                  <span className="min-w-0 flex-1 text-lg font-semibold break-words">
+                    {name}
+                    <span className="block text-base font-normal text-muted">
+                      {picked.includes(id) ? "已选好" : "还没选"}
+                    </span>
+                  </span>
+                  <button
+                    aria-label={`设${name}为主公`}
+                    disabled={pending || lord === id}
+                    onClick={() => send({ type: "lord", player: id })}
+                    className={quietButtonClass}
+                  >
+                    {lord === id ? "主公" : "设为主公"}
+                  </button>
+                  <button
+                    aria-label={`为${name}选武将`}
+                    disabled={pending}
+                    onClick={() => {
+                      setPicksFor(id);
+                      window.scrollTo(0, 0);
+                    }}
+                    className={quietButtonClass}
+                  >
+                    选将
+                  </button>
+                </li>
+              ))}
+          </ul>
+        </section>
+      )}
+    </>
+  );
+}
+
+/** The hero list, for changing one player's hero. */
+export function ReplaceHero(props: {
+  name: string;
+  pending: boolean;
+  onBack: () => void;
+  onPick: (hero: string) => void;
+}) {
+  const { name, pending, onBack, onPick } = props;
+  return (
+    <>
+      <button onClick={onBack} className={`${quietButtonClass} self-start`}>
+        返回
+      </button>
+      <h2 className={`${headingClass} break-words`}>为{name}选武将</h2>
+      <HeroList
+        onPick={(hero) => {
+          if (pending) return;
+          onBack();
+          window.scrollTo(0, 0);
+          onPick(hero.id);
+        }}
+      />
     </>
   );
 }

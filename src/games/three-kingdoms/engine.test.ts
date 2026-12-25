@@ -97,6 +97,30 @@ describe("distance", () => {
   });
 });
 
+describe("the admin", () => {
+  const admin = (state: State, move: Move, who = "z") => applyMove(state, p(who), move, true);
+  it("changes anything about anyone, without a seat or being host", () => {
+    let now = admin(table(), { type: "hero", player: "b", hero: "guan_yu" });
+    now = admin(now, { type: "gear", player: "b", gear: gear({ range: 4 }) });
+    now = admin(now, { type: "dead", player: "c", dead: true });
+    now = admin(now, { type: "lord", player: "b" });
+    expect(now).toMatchObject({ phase: "table", lord: "b", dead: ["c"], heroes: { b: "guan_yu" }, gear: { b: { range: 4 } } });
+    expect(admin(now, { type: "end" }).phase).toBe("done");
+  });
+  it("can pick for others, without seeing their picks early", () => {
+    const some = admin(picking(), { type: "hero", player: "b", hero: "ma_chao" });
+    expect(some.heroes).toEqual({ b: "ma_chao" });
+    expect(viewFor(some, "a", true).heroes).toEqual({});
+    expect(() => admin(some, { type: "hero", hero: "guan_yu" })).toThrow("不在");
+  });
+  it("is the only one who can, not even the host", () => {
+    for (const move of [{ type: "hero", player: "b", hero: "guan_yu" }, { type: "lord", player: "b" }] as Move[]) {
+      expect(() => play(table(), ["a", move])).toThrow();
+      expect(() => play(picking(), ["a", move])).toThrow("自己");
+    }
+  });
+});
+
 describe("the end", () => {
   const winners = (state: State) => ids.filter((id) => didWin(state, id)).join("");
   const finish = (winner: "主公" | "反贼" | "内奸", from = table(), who = identities) =>

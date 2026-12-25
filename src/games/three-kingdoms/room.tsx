@@ -154,7 +154,7 @@ export function Room(props: { id: string; initial: Snapshot; canOpen: boolean })
           再来一局
         </button>
       )}
-      {underway && me.id === view.host && (
+      {underway && (me.id === view.host || me.admin) && (
         <AskFirst
           question="为所有人结束这局？不会记录战绩。"
           cancel="取消"

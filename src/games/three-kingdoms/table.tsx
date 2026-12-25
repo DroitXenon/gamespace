@@ -13,7 +13,6 @@ import {
   type Identity,
   type Winner,
 } from "./engine";
-import { HeroList } from "./hero-list";
 import {
   buttonClass,
   Card,
@@ -24,7 +23,7 @@ import {
   Skills,
   type PhaseProps,
 } from "./parts";
-import { nameOf } from "./phases";
+import { nameOf, ReplaceHero } from "./phases";
 import type { View } from "./view";
 
 const RANGES = Array.from({ length: MAX_RANGE }, (_, i) => i + 1);
@@ -33,7 +32,8 @@ const gearText = ({ range, plus, minus }: Gear) =>
   [`攻击范围 ${range}`, plus && "+1马", minus && "-1马"].filter(Boolean).join("，");
 
 /** One player's hero, and how far away they are from whoever is being looked from. */
-function Seat({ view, id, from }: { view: View; id: string; from: string }) {
+function Seat(props: { view: View; id: string; from: string; children?: React.ReactNode }) {
+  const { view, id, from, children } = props;
   const hero = findHero(view.heroes[id]);
   const dead = view.dead.includes(id);
   const far = distance(view, from, id);
@@ -72,22 +72,27 @@ function Seat({ view, id, from }: { view: View; id: string; from: string }) {
           </p>
         )}
         <Skills hero={hero} />
+        {children}
       </Card>
     </div>
   );
 }
 
-/** What changes a player's distances. Open to them, and to the host for anyone. */
-function GearPanel({ id, view, pending, send }: PhaseProps & { id: string }) {
+/**
+ * What changes a player's distances: open to them, and to the host and the admin for anyone.
+ * The admin can also make someone the 主公.
+ */
+function GearPanel(props: PhaseProps & { id: string; onHero?: () => void; className: string }) {
+  const { id, view, pending, send, onHero, className } = props;
   const gear = gearOf(view, id);
   const dead = view.dead.includes(id);
   const change = (over: Partial<Gear>) =>
     send({ type: "gear", player: id, gear: { ...gear, ...over } });
   const farmer = findHero(view.heroes[id])?.skills.some(({ name }) => name === "屯田");
   return (
-    <section className="flex flex-col gap-3 rounded-2xl bg-surface p-4">
+    <section className={`flex flex-col gap-3 ${className}`}>
       <h2 className="font-bold break-words">
-        {id === view.me.id ? "我" : nameOf(view, id)}的装备
+        {id === view.me.id ? "我" : nameOf(view, id)}的状态
       </h2>
       <div role="group" aria-label="武器攻击范围" className="flex flex-col gap-1.5">
         <p className="text-sm text-muted">武器攻击范围（没有武器是 1）</p>
@@ -152,6 +157,25 @@ function GearPanel({ id, view, pending, send }: PhaseProps & { id: string }) {
           </button>
         </div>
       )}
+      {(onHero || view.me.admin) && (
+        <div className="grid grid-cols-2 gap-1.5">
+          {onHero && (
+            <button disabled={pending} onClick={onHero} className={choiceClass}>
+              更换武将
+            </button>
+          )}
+          {view.me.admin && (
+            <button
+              aria-pressed={view.lord === id}
+              disabled={pending || view.lord === id}
+              onClick={() => send({ type: "lord", player: id })}
+              className={choiceClass}
+            >
+              主公
+            </button>
+          )}
+        </div>
+      )}
     </section>
   );
 }
@@ -214,27 +238,25 @@ function FinishForm({ view, pending, send, onClose }: PhaseProps & { onClose: ()
 export function Table({ view, pending, send }: PhaseProps) {
   const { me, players, host } = view;
   const [from, setFrom] = useState(me.seated ? me.id : players[0].id);
-  const [open, setOpen] = useState<"hero" | "finish" | null>(null);
+  const [finishing, setFinishing] = useState(false);
+  const [replacing, setReplacing] = useState<string | null>(null);
   const start = players.findIndex(({ id }) => id === from);
   // Starts at whoever is being looked from, then goes round the table.
   const round = [...players.slice(start), ...players.slice(0, start)];
-  const isHost = me.id === host;
+  const manages = me.id === host || me.admin;
+  const replace = (id: string) => {
+    setReplacing(id);
+    window.scrollTo(0, 0);
+  };
 
-  if (open === "hero") {
+  if (replacing) {
     return (
-      <>
-        <button onClick={() => setOpen(null)} className={`${quietButtonClass} self-start`}>
-          返回对局
-        </button>
-        <HeroList
-          onPick={(hero) => {
-            if (pending) return;
-            setOpen(null);
-            window.scrollTo(0, 0);
-            send({ type: "hero", hero: hero.id });
-          }}
-        />
-      </>
+      <ReplaceHero
+        name={nameOf(view, replacing)}
+        pending={pending}
+        onBack={() => setReplacing(null)}
+        onPick={(hero) => send({ type: "hero", player: replacing, hero })}
+      />
     );
   }
   return (
@@ -256,26 +278,39 @@ export function Table({ view, pending, send }: PhaseProps) {
       <ul className="flex flex-col gap-2">
         {round.map(({ id }) => (
           <li key={id}>
-            <Seat view={view} id={id} from={from} />
+            <Seat view={view} id={id} from={from}>
+              {manages && id !== me.id && (
+                <GearPanel
+                  id={id}
+                  view={view}
+                  pending={pending}
+                  send={send}
+                  onHero={me.admin ? () => replace(id) : undefined}
+                  className="border-t border-rule pt-4"
+                />
+              )}
+            </Seat>
           </li>
         ))}
       </ul>
-      {(isHost || from === me.id) && (
-        <GearPanel id={from} view={view} pending={pending} send={send} />
+      {me.seated && (
+        <GearPanel
+          id={me.id}
+          view={view}
+          pending={pending}
+          send={send}
+          onHero={() => replace(me.id)}
+          className="rounded-2xl bg-surface p-4"
+        />
       )}
       <p className="text-sm text-muted">
         已计入座位、马、马术、屯田和飞影。阵亡的人不算座位。其他技能请自己判断。
       </p>
-      {me.seated && (
-        <button onClick={() => setOpen("hero")} className={`${quietButtonClass} self-start`}>
-          我选错了武将
-        </button>
-      )}
-      {isHost &&
-        (open === "finish" ? (
-          <FinishForm view={view} pending={pending} send={send} onClose={() => setOpen(null)} />
+      {manages &&
+        (finishing ? (
+          <FinishForm view={view} pending={pending} send={send} onClose={() => setFinishing(false)} />
         ) : (
-          <button onClick={() => setOpen("finish")} className={buttonClass}>
+          <button onClick={() => setFinishing(true)} className={buttonClass}>
             结束并记录结果
           </button>
         ))}
