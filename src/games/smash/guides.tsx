@@ -23,7 +23,7 @@ export function RemoveGuide({
           startRemoving(() => removeGuide(fighter, id));
         }
       }}
-      className="min-h-11 px-3 text-muted underline underline-offset-4 disabled:opacity-60"
+      className="min-h-11 pl-3 text-muted underline underline-offset-4 disabled:opacity-60"
     >
       {removing ? "Removing..." : "Remove"}
     </button>

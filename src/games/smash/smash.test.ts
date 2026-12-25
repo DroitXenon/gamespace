@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { parseGuide, parsePicks } from "./input";
 import { fighters, findFighter, frameDataLinks, searchFighters } from "./roster";
+import { videos } from "./videos";
 
 describe("roster", () => {
   it("covers every fighter number from 1 to 82, plus seven echoes", () => {
@@ -66,4 +67,12 @@ describe("parseGuide", () => {
     ["x", "nope"],
     ["x", "https://me@a.com"],
   ])("rejects %o %o", (title, url) => expect(parseGuide(form(title, url)).error).toBeTruthy());
+});
+
+it("only lists videos for real fighters, with valid YouTube ids", () => {
+  for (const [fighter, list] of Object.entries(videos)) {
+    expect(findFighter(fighter), fighter).toBeDefined();
+    list.forEach((video) => expect(video.id).toMatch(/^[\w-]{11}$/));
+    expect(new Set(list.map((video) => video.id)).size).toBe(list.length);
+  }
 });

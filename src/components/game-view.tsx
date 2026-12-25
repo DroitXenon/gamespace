@@ -10,7 +10,8 @@ export function GameView({ game, member }: { game: Game; member: Member }) {
         style={{ backgroundColor: color }}
         className="relative flex h-60 flex-col justify-between overflow-hidden p-4 text-on-art sm:h-80 sm:rounded-2xl sm:p-6"
       >
-        <Art className="absolute inset-0 size-full" />
+        {/* On wide screens the art keeps to the right and fades out, clear of the title. */}
+        <Art className="absolute inset-0 size-full sm:left-auto sm:w-[27rem] sm:[mask-image:linear-gradient(to_right,transparent,black_35%)]" />
         <Link
           href="/"
           className="relative flex min-h-11 items-center self-start rounded-full bg-on-art px-4 font-semibold text-ink"

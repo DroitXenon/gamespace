@@ -6,81 +6,70 @@ import { findFighter } from "./roster";
 
 const nameOf = (id: string) => findFighter(id)?.name ?? id;
 
-function MyPicks({ player }: { player: Player | undefined }) {
-  const picks = player?.picks;
-  if (!picks) {
-    return (
-      <Link
-        href="/games/smash/pick"
-        className="flex min-h-14 items-center justify-center rounded-full bg-ink px-6 text-lg font-bold text-ground"
-      >
-        Pick your main
-      </Link>
-    );
-  }
+/** Every row shares these columns, so names and mains line up down the page. */
+function PlayerRow({ player, isMe }: { player: Player; isMe: boolean }) {
+  const { name, picks } = player;
   return (
-    <section className="rounded-2xl bg-smash p-5 text-on-art">
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="font-semibold">You play</h2>
-        <Link
-          href="/games/smash/pick"
-          className="flex min-h-11 items-center rounded-full bg-on-art px-5 font-semibold text-ink"
-        >
-          Change
-        </Link>
+    <li className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-x-4 border-b border-rule py-3 sm:grid-cols-[10rem_minmax(0,1fr)]">
+      <p className="truncate leading-7 text-muted">{isMe ? "You" : name}</p>
+      <div>
+        {picks ? (
+          <>
+            <Link
+              href={`/games/smash/fighters/${picks.main}`}
+              className="-my-2 inline-block py-2 text-xl leading-7 font-bold text-smash"
+            >
+              {nameOf(picks.main)}
+            </Link>
+            {picks.secondaries.length > 0 && (
+              <p className="mt-0.5 text-muted">{picks.secondaries.map(nameOf).join(", ")}</p>
+            )}
+          </>
+        ) : (
+          <p className="leading-7 text-muted">No main yet</p>
+        )}
       </div>
-      <Link
-        href={`/games/smash/fighters/${picks.main}`}
-        className="display mt-2 block text-[clamp(1.4rem,7.3vw,3rem)] break-words"
-      >
-        {nameOf(picks.main)}
-      </Link>
-      {picks.secondaries.length > 0 && (
-        <p className="mt-2 font-semibold">Also {picks.secondaries.map(nameOf).join(", ")}</p>
-      )}
-    </section>
+    </li>
   );
 }
 
 export async function SmashHome({ member }: { member: Member }) {
   const players = await getPlayers();
-  const others = players
-    .filter((player) => player.id !== member.id)
-    .sort((a, b) => Number(!a.picks) - Number(!b.picks));
+  const rank = (player: Player) => (player.id === member.id ? 0 : player.picks ? 1 : 2);
+  const sorted = players.toSorted((a, b) => rank(a) - rank(b));
+  const hasPicked = players.some((player) => player.id === member.id && player.picks);
   return (
-    <div className="flex flex-col gap-10">
-      <MyPicks player={players.find((player) => player.id === member.id)} />
-
+    <div className="flex flex-col gap-12">
       <section>
-        <h2 className="display text-2xl">Your friends</h2>
-        {others.length === 0 && <p className="mt-3 text-muted">Nobody else has joined yet.</p>}
-        <ul className="mt-2 divide-y divide-surface">
-          {others.map(({ id, name, picks }) => (
-            <li key={id} className="py-3">
-              <p className="text-muted">{name}</p>
-              {picks ? (
-                <>
-                  <Link
-                    href={`/games/smash/fighters/${picks.main}`}
-                    className="inline-flex min-h-11 items-center text-xl font-bold text-smash"
-                  >
-                    {nameOf(picks.main)}
-                  </Link>
-                  {picks.secondaries.length > 0 && (
-                    <p>Also {picks.secondaries.map(nameOf).join(", ")}</p>
-                  )}
-                </>
-              ) : (
-                <p>No main yet</p>
-              )}
-            </li>
+        <div className="flex min-h-11 items-center justify-between gap-4">
+          <h2 className="text-2xl font-bold">Our mains</h2>
+          {hasPicked && (
+            <Link
+              href="/games/smash/pick"
+              className="flex min-h-11 items-center font-semibold underline underline-offset-4"
+            >
+              Change yours
+            </Link>
+          )}
+        </div>
+        {!hasPicked && (
+          <Link
+            href="/games/smash/pick"
+            className="mt-3 flex min-h-14 items-center justify-center rounded-full bg-ink px-6 text-lg font-bold text-ground sm:max-w-sm"
+          >
+            Pick your main
+          </Link>
+        )}
+        <ul className="mt-3 border-t border-rule">
+          {sorted.map((player) => (
+            <PlayerRow key={player.id} player={player} isMe={player.id === member.id} />
           ))}
         </ul>
       </section>
 
       <section>
-        <h2 className="display text-2xl">Fighters</h2>
-        <p className="mt-2 mb-4 text-muted">Frame data and guides for each one.</p>
+        <h2 className="text-2xl font-bold">Fighters</h2>
+        <p className="mt-1 mb-4 text-muted">Tutorials, frame data and guides for each one.</p>
         <FighterList />
       </section>
     </div>
