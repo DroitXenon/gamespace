@@ -268,6 +268,57 @@ details[open] > :not(summary) {
   animation: hop 420ms ease-in-out 700ms;
 }
 
+/*
+ * Hold'em: the cards that make each hand move together, then rest for most of the loop. `--beat`
+ * is each card's turn. Loops start and end at rest, so swiping back never blinks.
+ */
+@keyframes hand-lift {
+  0%,
+  20%,
+  100% {
+    transform: none;
+  }
+  9% {
+    transform: translateY(-9px);
+  }
+}
+@keyframes hand-pulse {
+  0%,
+  20%,
+  100% {
+    transform: none;
+  }
+  9% {
+    transform: scale(1.25);
+  }
+}
+@keyframes hand-twinkle {
+  0%,
+  28%,
+  100% {
+    transform: none;
+  }
+  14% {
+    transform: scale(1.6) rotate(90deg);
+  }
+}
+.hand-lift,
+.hand-pulse,
+.hand-twinkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: 4s ease-in-out calc(600ms + var(--beat) * 130ms) infinite;
+}
+.hand-lift {
+  animation-name: hand-lift;
+}
+.hand-pulse {
+  animation-name: hand-pulse;
+}
+.hand-twinkle {
+  animation-name: hand-twinkle;
+}
+
 /* Moved by `src/components/progress.tsx`. */
 .progress-bar {
   position: fixed;
