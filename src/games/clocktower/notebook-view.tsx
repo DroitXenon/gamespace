@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { deleteNotebook } from "./actions";
+import { deleteNotebook, renameNotebook } from "./actions";
 import { CharacterList } from "./character-list";
 import { CharacterSelect } from "./character-select";
 import { TeamCounts } from "./new-form";
@@ -20,7 +20,7 @@ import {
   type Notebook,
   type Seat,
 } from "./notebook";
-import { choiceClass, quietButtonClass } from "./parts";
+import { choiceClass, inputClass, quietButtonClass } from "./parts";
 import { charactersOf } from "./script";
 import { RuleList } from "./rule-list";
 import { ScriptReference } from "./script-reference";
@@ -216,11 +216,70 @@ function Notes({ book, update }: { book: Notebook; update: Update }) {
   );
 }
 
+function RenameNotebook({ id, title }: { id: string; title: string }) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const [error, setError] = useState<string>();
+  const [pending, start] = useTransition();
+  if (draft === null) {
+    return (
+      <button onClick={() => setDraft(title)} className={quietButtonClass}>
+        {t("Rename notebook")}
+      </button>
+    );
+  }
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        start(async () => {
+          try {
+            const result = await renameNotebook(id, draft);
+            setError(result.error);
+            if (!result.error) setDraft(null);
+          } catch {
+            setError(t("Could not reach the server. Check your connection and try again."));
+          }
+        });
+      }}
+      className="flex w-full flex-col gap-3"
+    >
+      <input
+        autoFocus
+        aria-label={t("Notebook name")}
+        value={draft}
+        maxLength={LIMITS.title}
+        autoComplete="off"
+        onChange={(event) => setDraft(event.target.value)}
+        className={inputClass}
+      />
+      <p role="alert" className="text-danger empty:hidden">
+        {error}
+      </p>
+      <div className="flex gap-2">
+        <button disabled={pending || !draft.trim()} className={quietButtonClass}>
+          {pending ? t("Saving...") : t("Save")}
+        </button>
+        <button
+          type="button"
+          disabled={pending}
+          onClick={() => {
+            setDraft(null);
+            setError(undefined);
+          }}
+          className={quietButtonClass}
+        >
+          {t("Cancel")}
+        </button>
+      </div>
+    </form>
+  );
+}
+
 function DeleteNotebook({ id }: { id: string }) {
   const [error, setError] = useState<string>();
   const [pending, start] = useTransition();
   return (
-    <div className="border-t border-line/40 pt-4">
+    <div>
       <button
         disabled={pending}
         onClick={() => {
@@ -244,7 +303,14 @@ function DeleteNotebook({ id }: { id: string }) {
   );
 }
 
-export function NotebookView({ id, initial, rev }: { id: string; initial: Notebook; rev: string }) {
+export function NotebookView(props: {
+  id: string;
+  /** As it is shown, already translated. */
+  title: string;
+  initial: Notebook;
+  rev: string;
+}) {
+  const { id, title, initial, rev } = props;
   const { book, status, update, retry, overwrite } = useNotebook(id, initial, rev);
   const [tab, setTab] = useState<(typeof TABS)[number]>("Players");
   const [moved, setMoved] = useState(false);
@@ -287,7 +353,10 @@ export function NotebookView({ id, initial, rev }: { id: string; initial: Notebo
         )}
         {tab === "Rules" && <RuleList />}
       </div>
-      <DeleteNotebook id={id} />
+      <div className="flex flex-wrap items-start gap-2 border-t border-line/40 pt-4">
+        <RenameNotebook id={id} title={title} />
+        <DeleteNotebook id={id} />
+      </div>
     </div>
   );
 }

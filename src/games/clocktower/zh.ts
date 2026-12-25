@@ -458,6 +458,12 @@ export const zh: Dictionary = {
   "Search names and abilities": "搜索名字或能力",
   "No characters match.": "没有符合的角色。",
 
+  "Rename notebook": "重命名笔记",
+  "Save": "保存",
+  "Cancel": "取消",
+  "Type a name first.": "请先输入名称。",
+  "Could not rename it. Try again in a moment.": "无法重命名，请稍后再试。",
+
   // Errors
   "Check the players and script, then try again.": "请检查玩家和剧本后重试。",
   "Could not start the notebook. Try again in a moment.": "无法创建笔记，请稍后再试。",
