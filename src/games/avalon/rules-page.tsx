@@ -7,7 +7,7 @@ import {
   teamSizes,
   type Role,
 } from "./engine";
-import { SubPage } from "./parts";
+import { headingClass, rowsClass, SubPage } from "./parts";
 
 const ROLE_RULES: Record<Role, string> = {
   merlin: "Sees who is evil, except Mordred. Must hint without being found out.",
@@ -24,8 +24,8 @@ const COUNTS = Array.from({ length: MAX_PLAYERS - MIN_PLAYERS + 1 }, (_, i) => M
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="flex flex-col gap-3">
-      <h2 className="display text-2xl">{title}</h2>
+    <section className="flex flex-col gap-4">
+      <h2 className={headingClass}>{title}</h2>
       {children}
     </section>
   );
@@ -33,12 +33,12 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 function Roles({ evil }: { evil: boolean }) {
   return (
-    <dl className={`rounded-2xl p-4 text-on-art ${evil ? "bg-evil" : "bg-avalon"}`}>
+    <dl className={rowsClass}>
       {(Object.keys(ROLES) as Role[])
         .filter((role) => ROLES[role].evil === evil)
         .map((role) => (
-          <div key={role} className="py-2">
-            <dt className="text-lg font-bold">{ROLES[role].name}</dt>
+          <div key={role} className="py-3">
+            <dt className={`text-lg font-semibold ${evil ? "text-evil" : "text-avalon"}`}>{ROLES[role].name}</dt>
             <dd>{ROLE_RULES[role]}</dd>
           </div>
         ))}
@@ -55,7 +55,7 @@ export function RulesPage() {
       </p>
 
       <Section title="Each round">
-        <ol className="flex list-decimal flex-col gap-3 pl-6 marker:font-bold">
+        <ol className="flex list-decimal flex-col gap-4 pl-7 marker:font-bold marker:text-avalon">
           <li>
             <strong>Pick a team.</strong> The leader chooses who goes on the quest. Talk it over out
             loud first.
@@ -96,9 +96,9 @@ export function RulesPage() {
           Oberon. Everyone else is a Loyal servant or a Minion. Evil players know each other, apart
           from Oberon.
         </p>
-        <h3 className="font-bold">Good</h3>
+        <h3 className="mt-2 text-muted">Good</h3>
         <Roles evil={false} />
-        <h3 className="font-bold">Evil</h3>
+        <h3 className="mt-2 text-muted">Evil</h3>
         <Roles evil />
       </Section>
 
@@ -121,7 +121,7 @@ export function RulesPage() {
           </thead>
           <tbody>
             {COUNTS.map((count) => (
-              <tr key={count} className="border-t border-surface">
+              <tr key={count} className="border-t border-white/10">
                 <th scope="row" className="py-2.5 text-left">{count}</th>
                 <td className="font-bold text-evil">{evilCount(count)}</td>
                 {teamSizes(count).map((size, quest) => (

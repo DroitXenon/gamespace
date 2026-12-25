@@ -104,9 +104,9 @@ export function Room({ id, initial, canOpen }: { id: string; initial: Snapshot; 
     run<{ next: string }>(() => rematch(id), (reply) => router.push(`/games/avalon/${reply.next}`));
 
   return (
-    <main className="gutter mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 pt-2 pb-[max(2rem,env(safe-area-inset-bottom))]">
+    <main className="gutter mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 pt-2 pb-[max(2rem,env(safe-area-inset-bottom))]">
       <BackToAvalon />
-      <h1 aria-live="polite" className="display text-[clamp(1.75rem,8.5vw,2.75rem)] text-avalon">
+      <h1 aria-live="polite" className={`display text-[clamp(1.75rem,8.5vw,2.75rem)] ${view.outcome?.winner === "evil" ? "text-evil" : "text-avalon"}`}>
         {title(view)}
       </h1>
       {offline && (

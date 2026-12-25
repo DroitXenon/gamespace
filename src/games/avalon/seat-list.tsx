@@ -69,7 +69,7 @@ export function SeatList({
           <li
             key={player.id}
             style={drag ? { transform: `translateY(${shift(i)}px)` } : undefined}
-            className={`flex min-h-14 items-center gap-2 rounded-2xl bg-surface py-1.5 pr-3 pl-1.5 ${
+            className={`flex min-h-14 items-center gap-2 rounded-2xl border border-white/10 bg-[#0e0e11] py-1.5 pr-3 pl-1.5 ${
               dragging
                 ? "relative z-10 outline-2 outline-ink"
                 : drag
@@ -120,7 +120,7 @@ export function SeatList({
                 <path d="M3 5h14M3 10h14M3 15h14" />
               </svg>
             </button>
-            <span className="min-w-0 flex-1 text-lg font-bold break-words select-none">
+            <span className="min-w-0 flex-1 text-lg font-semibold break-words select-none">
               {player.name}
               {player.id === me && <span className="font-normal text-muted"> (host)</span>}
             </span>

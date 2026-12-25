@@ -1,6 +1,36 @@
 import type { Member } from "@/lib/auth";
-import { SubPage } from "./parts";
+import type { Progress } from "./achievements";
+import { rowsClass, SubPage } from "./parts";
 import { getAchievements } from "./store";
+
+/** A ring that fills with progress and becomes a solid seal once earned. */
+function Seal({ goal, done, earned }: Progress) {
+  return (
+    <svg viewBox="0 0 44 44" aria-hidden className="size-11 shrink-0" fill="none" strokeWidth="2.5">
+      {earned ? (
+        <>
+          <circle cx="22" cy="22" r="20" className="fill-avalon" />
+          <path d="M14 22.5l5.5 5.5L30 17" className="stroke-on-art" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+        </>
+      ) : (
+        <>
+          <circle cx="22" cy="22" r="20" className="stroke-white/20" />
+          {done > 0 && (
+            <circle
+              cx="22"
+              cy="22"
+              r="20"
+              pathLength={goal}
+              strokeDasharray={`${done} ${goal}`}
+              transform="rotate(-90 22 22)"
+              className="stroke-avalon"
+            />
+          )}
+        </>
+      )}
+    </svg>
+  );
+}
 
 export async function AchievementsPage({ member }: { member: Member }) {
   const all = await getAchievements(member);
@@ -8,26 +38,26 @@ export async function AchievementsPage({ member }: { member: Member }) {
   const sorted = [...all].sort((a, b) => Number(b.earned) - Number(a.earned));
   return (
     <SubPage title="Achievements">
-      <p className="text-lg">
-        <strong>
-          {all.filter((a) => a.earned).length} of {all.length}
-        </strong>{" "}
-        earned. Games ended early don&apos;t count.
-      </p>
-      <ul className="flex flex-col gap-3">
-        {sorted.map(({ id, name, how, goal, done, earned }) => (
-          <li key={id} className={`rounded-2xl p-4 ${earned ? "bg-avalon text-on-art" : "bg-surface"}`}>
-            <div className="flex items-baseline justify-between gap-3">
-              <h2 className="text-lg font-bold">{name}</h2>
-              <span className={`shrink-0 font-semibold ${earned ? "" : "text-muted"}`}>
-                {earned ? "Earned" : goal > 1 ? `${done} of ${goal}` : "Not yet"}
-              </span>
+      <div>
+        <p className="display text-7xl">{all.filter((a) => a.earned).length}</p>
+        <p className="mt-2 text-muted">of {all.length} earned. Games ended early don&apos;t count.</p>
+      </div>
+      <ul className={rowsClass}>
+        {sorted.map((item) => (
+          <li key={item.id} className="flex items-center gap-4 py-4">
+            <Seal {...item} />
+            <div className="min-w-0 flex-1">
+              <h2 className="text-lg leading-snug font-semibold">{item.name}</h2>
+              <p className="text-muted">{item.how}</p>
             </div>
-            <p className={earned ? "" : "text-muted"}>{how}</p>
-            {!earned && goal > 1 && (
-              <div aria-hidden className="mt-3 h-2 overflow-hidden rounded-full bg-ground">
-                <div className="h-full bg-avalon" style={{ width: `${(done / goal) * 100}%` }} />
-              </div>
+            {item.earned ? (
+              <span className="sr-only">Earned</span>
+            ) : (
+              item.goal > 1 && (
+                <span className="shrink-0 text-muted tabular-nums">
+                  {item.done} of {item.goal}
+                </span>
+              )
             )}
           </li>
         ))}

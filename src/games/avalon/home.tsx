@@ -1,17 +1,32 @@
 import Link from "next/link";
 import { canOpenGames, type Member } from "@/lib/auth";
 import { newGame } from "./actions";
-import { buttonClass } from "./parts";
-import { getOpenGame } from "./store";
+import { buttonClass, rowsClass } from "./parts";
+import { winRate } from "./stats";
+import { getOpenGame, getRecord } from "./store";
 
 export async function AvalonHome({ member }: { member: Member }) {
-  const [game, canOpen] = await Promise.all([getOpenGame(member), canOpenGames()]);
+  const [game, canOpen, { stats, achievements }] = await Promise.all([
+    getOpenGame(member),
+    canOpenGames(),
+    getRecord(member),
+  ]);
+  const rate = winRate(stats.total);
+  const pages = [
+    { path: "stats", label: "My stats", note: rate && `${rate} won` },
+    {
+      path: "achievements",
+      label: "Achievements",
+      note: `${achievements.filter((a) => a.earned).length} of ${achievements.length}`,
+    },
+    { path: "rules", label: "How to play", note: null },
+  ];
   return (
     <div className="flex max-w-xl flex-col gap-8">
       {game && (game.mine || !game.started) && (
         <Link
           href={`/games/avalon/${game.id}`}
-          className="flex min-h-16 items-center justify-between gap-3 rounded-2xl bg-surface px-4 py-3"
+          className="flex min-h-16 items-center justify-between gap-3 rounded-2xl border border-avalon px-5 py-4"
         >
           <span className="min-w-0">
             <span className="block text-lg font-bold">Game</span>
@@ -40,20 +55,23 @@ export async function AvalonHome({ member }: { member: Member }) {
           everyone else opens this page and joins.
         </p>
       </section>
-      <nav aria-label="Avalon" className="grid grid-cols-2 gap-3">
-        {[
-          ["rules", "How to play"],
-          ["stats", "My stats"],
-          ["achievements", "Achievements"],
-        ].map(([path, label]) => (
-          <Link
-            key={path}
-            href={`/games/avalon/${path}`}
-            className="flex min-h-16 items-center justify-center rounded-2xl bg-avalon px-3 text-center text-lg font-bold text-on-art last:col-span-2"
-          >
-            {label}
-          </Link>
-        ))}
+      <nav aria-label="Avalon">
+        <ul className={rowsClass}>
+          {pages.map(({ path, label, note }) => (
+            <li key={path}>
+              <Link
+                href={`/games/avalon/${path}`}
+                className="flex min-h-16 items-center gap-3 text-lg font-semibold active:bg-surface"
+              >
+                <span className="flex-1">{label}</span>
+                {note && <span className="text-base font-normal text-muted">{note}</span>}
+                <svg viewBox="0 0 20 20" aria-hidden className="size-4 text-avalon" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M8 4l6 6-6 6" />
+                </svg>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </nav>
     </div>
   );

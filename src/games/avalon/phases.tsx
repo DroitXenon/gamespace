@@ -10,7 +10,19 @@ import {
   type OptionalRole,
   type Role,
 } from "./engine";
-import { buttonClass, choiceClass, LatestNews, nameOf, names, quietButtonClass, Waiting, type PhaseProps } from "./parts";
+import {
+  buttonClass,
+  choiceClass,
+  headingClass,
+  LatestNews,
+  nameOf,
+  names,
+  panelClass,
+  quietButtonClass,
+  rowsClass,
+  Waiting,
+  type PhaseProps,
+} from "./parts";
 import { SeatList } from "./seat-list";
 import type { View } from "./view";
 
@@ -41,7 +53,7 @@ export function RoleCard({ view, onShow }: { view: View; onShow?: () => void }) 
   const { role, knows } = view.me;
   if (!role) return null;
   return (
-    <section className="rounded-2xl bg-surface p-4">
+    <section className={panelClass}>
       <button
         aria-expanded={open}
         onClick={() => {
@@ -75,7 +87,7 @@ export function Lobby({ view, pending, send }: PhaseProps) {
   return (
     <>
       <section>
-        <h2 className="text-lg font-bold">
+        <h2 className={headingClass}>
           {players.length} of {MAX_PLAYERS} players
         </h2>
         {isHost && (
@@ -92,11 +104,11 @@ export function Lobby({ view, pending, send }: PhaseProps) {
             onRemove={(player) => send({ type: "remove", player })}
           />
         ) : (
-          <ol className="mt-3 flex flex-col gap-2">
+          <ol className={`mt-4 ${rowsClass}`}>
             {players.map((player) => (
               <li
                 key={player.id}
-                className="flex min-h-14 items-center rounded-2xl bg-surface px-4 py-1.5 text-lg font-bold"
+                className="flex min-h-14 items-center py-1.5 text-lg font-semibold"
               >
                 <span className="min-w-0 break-words">
                   {player.name}
@@ -109,7 +121,7 @@ export function Lobby({ view, pending, send }: PhaseProps) {
       </section>
 
       <section>
-        <h2 className="text-lg font-bold">Special roles</h2>
+        <h2 className={headingClass}>Special roles</h2>
         <p className="mt-1 text-muted">Merlin and the Assassin are always in.</p>
         {isHost ? (
           <div className="mt-3 flex flex-col gap-2">
@@ -257,7 +269,7 @@ function TeamList({ view }: { view: View }) {
   return (
     <ul className="flex flex-wrap gap-2">
       {view.team.map((id) => (
-        <li key={id} className="max-w-full rounded-full bg-avalon px-4 py-2 text-lg font-bold break-words text-on-art">
+        <li key={id} className="max-w-full rounded-full border border-avalon px-4 py-2 text-lg font-semibold break-words text-avalon">
           {nameOf(view.players, id)}
         </li>
       ))}
@@ -401,18 +413,16 @@ export function Result({ view }: { view: View }) {
   return (
     <>
       <p className="text-lg">{why}</p>
-      <ul className="flex flex-col gap-2">
+      <ul className={rowsClass}>
         {players.map(({ id, name }) => {
           const { name: role, evil } = ROLES[roles[id]];
           return (
             <li
               key={id}
-              className={`flex min-h-14 flex-wrap items-center justify-between gap-x-3 rounded-2xl px-4 py-2 text-on-art ${
-                evil ? "bg-evil" : "bg-avalon"
-              }`}
+              className="flex min-h-14 flex-wrap items-center justify-between gap-x-3 py-2"
             >
-              <span className="min-w-0 text-lg font-bold break-words">{name}</span>
-              <span className="font-semibold">
+              <span className="min-w-0 text-lg font-semibold break-words">{name}</span>
+              <span className={evil ? "text-evil" : "text-avalon"}>
                 {role}, {evil ? "evil" : "good"}
               </span>
             </li>

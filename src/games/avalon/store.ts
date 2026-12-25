@@ -136,6 +136,12 @@ async function loadFinished(member: Member): Promise<FinishedGame[]> {
   return data.map(({ id, state, created_at }) => ({ id, state, playedAt: created_at }));
 }
 
+/** Stats and achievements from a single read of the past games. */
+export async function getRecord(member: Member) {
+  const finished = await loadFinished(member);
+  return { stats: statsFor(member.id, finished), achievements: achievementsFor(member.id, finished) };
+}
+
 export const getStats = async (member: Member) => statsFor(member.id, await loadFinished(member));
 
 export const getAchievements = async (member: Member) =>

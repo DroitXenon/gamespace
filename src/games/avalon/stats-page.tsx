@@ -1,19 +1,33 @@
 import Link from "next/link";
 import type { Member } from "@/lib/auth";
 import { ROLES, type Role } from "./engine";
-import { SubPage } from "./parts";
+import { headingClass, rowsClass, SubPage } from "./parts";
 import { winRate, type Tally } from "./stats";
 import { getStats } from "./store";
 
 const day = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "Europe/London" });
 
-function Side({ label, tally, className }: { label: string; tally: Tally; className: string }) {
+function Bar({ tally, evil }: { tally: Tally; evil: boolean }) {
   return (
-    <div className={`rounded-2xl p-4 text-on-art ${className}`}>
-      <dt className="font-bold">{label}</dt>
+    <div aria-hidden className="mt-2.5 h-1 overflow-hidden rounded-full bg-white/10">
+      <div
+        className={`h-full rounded-full ${evil ? "bg-evil" : "bg-avalon"}`}
+        style={{ width: `${tally.played ? (tally.won / tally.played) * 100 : 0}%` }}
+      />
+    </div>
+  );
+}
+
+function Side({ label, tally, evil }: { label: string; tally: Tally; evil: boolean }) {
+  return (
+    <div>
+      <dt>{label}</dt>
       <dd>
-        <span className="display block text-3xl">{winRate(tally) ?? "None"}</span>
-        <span className="font-semibold">{tally.played ? `${tally.won} of ${tally.played} won` : "Not played"}</span>
+        <span className={`display block py-1 text-3xl ${evil ? "text-evil" : "text-avalon"}`}>
+          {winRate(tally) ?? "0 games"}
+        </span>
+        <span className="text-muted">{tally.played ? `${tally.won} of ${tally.played} won` : "Not played"}</span>
+        <Bar tally={tally} evil={evil} />
       </dd>
     </div>
   );
@@ -31,24 +45,24 @@ export async function StatsPage({ member }: { member: Member }) {
   return (
     <SubPage title="My stats">
       <section>
-        <h2 className="font-bold">Win rate</h2>
-        <p className="display text-6xl">{winRate(total) ?? "None"}</p>
-        <p className="mt-1 text-muted">
+        <h2 className="text-muted">Win rate</h2>
+        <p className="display mt-1 text-7xl">{winRate(total) ?? "None"}</p>
+        <p className="mt-2 text-muted">
           {total.won} of {total.played} {total.played === 1 ? "game" : "games"} won
         </p>
-        <dl className="mt-4 grid grid-cols-2 gap-3">
-          <Side label="As good" tally={good} className="bg-avalon" />
-          <Side label="As evil" tally={evil} className="bg-evil" />
+        <dl className="mt-8 grid grid-cols-2 gap-6">
+          <Side label="As good" tally={good} evil={false} />
+          <Side label="As evil" tally={evil} evil />
         </dl>
       </section>
 
       <section>
-        <h2 className="display text-2xl">By role</h2>
-        <ul className="mt-2 divide-y divide-surface">
+        <h2 className={headingClass}>By role</h2>
+        <ul className={`mt-4 ${rowsClass}`}>
           {(Object.keys(ROLES) as Role[]).map((role) => (
             <li key={role} className="flex min-h-14 items-center justify-between gap-3 py-2">
               <span>
-                <span className="block text-lg font-bold">{ROLES[role].name}</span>
+                <span className="block text-lg font-semibold">{ROLES[role].name}</span>
                 <span className={ROLES[role].evil ? "text-evil" : "text-avalon"}>
                   {ROLES[role].evil ? "Evil" : "Good"}
                 </span>
@@ -69,21 +83,21 @@ export async function StatsPage({ member }: { member: Member }) {
       </section>
 
       <section>
-        <h2 className="display text-2xl">Every game</h2>
-        <ul className="mt-4 flex flex-col gap-2">
+        <h2 className={headingClass}>Every game</h2>
+        <ul className={`mt-4 ${rowsClass}`}>
           {games.map((game) => (
             <li key={game.id}>
               <Link
                 href={`/games/avalon/${game.id}`}
-                className="flex min-h-16 items-center justify-between gap-3 rounded-2xl bg-surface px-4 py-2"
+                className="flex min-h-16 items-center justify-between gap-3 py-2.5 active:bg-surface"
               >
                 <span>
-                  <span className="block text-lg font-bold">{ROLES[game.role].name}</span>
+                  <span className="block text-lg font-semibold">{ROLES[game.role].name}</span>
                   <span className="text-muted">
                     {day.format(new Date(game.playedAt))}, {game.players} players
                   </span>
                 </span>
-                <span className="shrink-0 font-bold">
+                <span className={`shrink-0 font-semibold ${game.won ? "" : "text-muted"}`}>
                   {game.won === null ? "Ended early" : game.won ? "Won" : "Lost"}
                 </span>
               </Link>
