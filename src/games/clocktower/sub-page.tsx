@@ -1,11 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useClocktowerText } from "./t";
+import { t } from "./t";
 
 /** `title` arrives already translated. */
 export function SubPage({ title, children }: { title: string; children: React.ReactNode }) {
-  const t = useClocktowerText();
   return (
     <main className="gutter mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 pt-2 pb-[max(2rem,env(safe-area-inset-bottom))]">
       <div className="flex flex-col gap-4">
@@ -25,7 +24,6 @@ export function SubPage({ title, children }: { title: string; children: React.Re
 }
 
 export function Unofficial() {
-  const t = useClocktowerText();
   return (
     <p className="text-sm text-muted">
       {t(

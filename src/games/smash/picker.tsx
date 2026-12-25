@@ -5,13 +5,11 @@ import { savePicks } from "./actions";
 import { Face } from "./face";
 import { FighterSearch } from "./fighter-search";
 import { MAX_SECONDARIES, type Picks } from "./input";
-import { searchFighters } from "./roster";
-import { fighterName, useSmashText } from "./t";
+import { findFighter, searchFighters } from "./roster";
 
 type Slot = "main" | "secondaries";
 
 export function Picker({ initial }: { initial: Picks | null }) {
-  const t = useSmashText();
   const [slot, setSlot] = useState<Slot>("main");
   const [main, setMain] = useState(initial?.main ?? null);
   const [secondaries, setSecondaries] = useState(initial?.secondaries ?? []);
@@ -33,7 +31,7 @@ export function Picker({ initial }: { initial: Picks | null }) {
     }
   }
 
-  const names = t.list(secondaries.map((id) => fighterName(t, id)));
+  const names = secondaries.map((id) => findFighter(id)?.name).join(", ");
   return (
     <>
       <div className="gutter sticky top-0 z-10 flex flex-col gap-3 bg-ground py-3">
@@ -46,9 +44,7 @@ export function Picker({ initial }: { initial: Picks | null }) {
               onClick={() => setSlot(option)}
               className="min-h-11 rounded-full font-semibold aria-pressed:bg-ink aria-pressed:text-ground"
             >
-              {option === "main"
-                ? t("Main")
-                : t("Secondaries {n}/{max}", { n: secondaries.length, max: MAX_SECONDARIES })}
+              {option === "main" ? "Main" : `Secondaries ${secondaries.length}/${MAX_SECONDARIES}`}
             </button>
           ))}
         </div>
@@ -56,7 +52,7 @@ export function Picker({ initial }: { initial: Picks | null }) {
       </div>
 
       <ul className="gutter grid flex-1 content-start grid-cols-3 gap-x-3 gap-y-5 pt-1 pb-6 sm:grid-cols-5 lg:grid-cols-7">
-        {found.map(({ id }) => {
+        {found.map(({ id, name }) => {
           const isMain = main === id;
           const isSecondary = secondaries.includes(id);
           const selected = slot === "main" ? isMain : isSecondary;
@@ -75,25 +71,21 @@ export function Picker({ initial }: { initial: Picks | null }) {
                     isMain ? "ring-4 ring-smash" : isSecondary ? "ring-4 ring-secondary" : ""
                   }
                 />
-                <span className="mt-2 block text-sm leading-tight font-medium">
-                  {fighterName(t, id)}
-                </span>
-                {isMain && <span className="text-sm font-bold text-smash">{t("Main")}</span>}
-                {isSecondary && (
-                  <span className="text-sm font-bold text-secondary">{t("Secondary")}</span>
-                )}
+                <span className="mt-2 block text-sm leading-tight font-medium">{name}</span>
+                {isMain && <span className="text-sm font-bold text-smash">Main</span>}
+                {isSecondary && <span className="text-sm font-bold text-secondary">Secondary</span>}
               </button>
             </li>
           );
         })}
         {found.length === 0 && (
-          <li className="col-span-full py-4 text-muted">{t("No fighter matches that.")}</li>
+          <li className="col-span-full py-4 text-muted">No fighter matches that.</li>
         )}
       </ul>
 
       <div className="gutter sticky bottom-0 flex items-center gap-4 border-t border-surface bg-ground pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         <div className="min-w-0 flex-1">
-          <p className="truncate font-bold">{main ? fighterName(t, main) : t("No main yet")}</p>
+          <p className="truncate font-bold">{main ? findFighter(main)?.name : "No main yet"}</p>
           <p role="alert" className="text-sm text-danger empty:hidden">
             {error}
           </p>
@@ -110,7 +102,7 @@ export function Picker({ initial }: { initial: Picks | null }) {
           }
           className="h-13 rounded-full bg-ink px-7 text-lg font-bold text-ground disabled:opacity-50"
         >
-          {saving ? t("Saving...") : t("Save")}
+          {saving ? "Saving..." : "Save"}
         </button>
       </div>
     </>

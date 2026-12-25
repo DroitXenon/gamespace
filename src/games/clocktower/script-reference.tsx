@@ -1,8 +1,8 @@
 "use client";
 
-import { chineseWikiUrl, isEvil, TEAMS, wikiUrl, type Character } from "./characters";
+import { isEvil, TEAMS, wikiUrl, type Character } from "./characters";
 import { charactersOf, nightOrder, type NightStep, type Script } from "./script";
-import { characterName, useClocktowerText } from "./t";
+import { characterName, t } from "./t";
 
 const teamColour = (character?: Character) =>
   !character || character.team === "traveller" || character.team === "other"
@@ -12,7 +12,6 @@ const teamColour = (character?: Character) =>
       : "text-ct-good";
 
 function NightList({ title, steps }: { title: string; steps: NightStep[] }) {
-  const t = useClocktowerText();
   return (
     <details className="rounded-2xl bg-surface px-4">
       <summary className="min-h-14 cursor-pointer content-center text-lg font-bold">
@@ -21,7 +20,7 @@ function NightList({ title, steps }: { title: string; steps: NightStep[] }) {
       <ol className="flex list-decimal flex-col gap-2 pb-4 pl-7">
         {steps.map(({ id, label, character }) => (
           <li key={id} className={`font-semibold ${teamColour(character)}`}>
-            {character ? characterName(t, character) : t(label)}
+            {character ? characterName(character) : t(label)}
           </li>
         ))}
       </ol>
@@ -37,7 +36,6 @@ export function ScriptReference({
   script: Script;
   suspects?: Record<string, string[]>;
 }) {
-  const t = useClocktowerText();
   const characters = charactersOf(script);
   const { first, other, unplaced } = nightOrder(script);
   return (
@@ -49,7 +47,7 @@ export function ScriptReference({
         {unplaced.length > 0 && (
           <p className="text-sm text-muted">
             {t("Not in these lists, so check the script or wiki: {names}.", {
-              names: t.list(unplaced.map((c) => characterName(t, c))),
+              names: t.list(unplaced.map((c) => characterName(c))),
             })}
           </p>
         )}
@@ -70,16 +68,14 @@ export function ScriptReference({
                 <li key={character.id} className="border-t border-line/40 py-2">
                   <div className="flex items-center justify-between gap-3">
                     <h3 className="min-w-0 text-lg font-bold break-words">
-                      {characterName(t, character)}
+                      {characterName(character)}
                     </h3>
                     {!character.homebrew && (
                       <a
-                        href={
-                          t.lang === "zh" ? chineseWikiUrl(t(character.name)) : wikiUrl(character)
-                        }
+                        href={wikiUrl(t(character.name))}
                         target="_blank"
                         rel="noreferrer"
-                        aria-label={t("{name} on the wiki", { name: characterName(t, character) })}
+                        aria-label={t("{name} on the wiki", { name: characterName(character) })}
                         className="flex min-h-11 shrink-0 items-center pl-3 text-muted underline underline-offset-4"
                       >
                         {t("Wiki")}

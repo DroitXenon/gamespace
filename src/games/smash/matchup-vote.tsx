@@ -4,12 +4,9 @@ import { useState, useTransition } from "react";
 import { voteMatchup } from "./actions";
 import { SCORES } from "./matchups";
 import { fighters, type Fighter } from "./roster";
-import { fighterName, useSmashText } from "./t";
 
 /** `mine` holds this member's votes by opponent id. */
 export function MatchupVote({ fighter, mine }: { fighter: Fighter; mine: Record<string, number> }) {
-  const t = useSmashText();
-  const name = fighterName(t, fighter.id);
   const [opponent, setOpponent] = useState("");
   const [error, setError] = useState<string>();
   const [saving, startSaving] = useTransition();
@@ -24,7 +21,7 @@ export function MatchupVote({ fighter, mine }: { fighter: Fighter; mine: Record<
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-1.5">
         <label htmlFor="opponent" className="font-medium">
-          {t("{name} against", { name })}
+          {fighter.name} against
         </label>
         <select
           id="opponent"
@@ -32,22 +29,18 @@ export function MatchupVote({ fighter, mine }: { fighter: Fighter; mine: Record<
           onChange={(event) => setOpponent(event.target.value)}
           className="h-14 w-full rounded-xl border border-line bg-surface px-4 text-lg"
         >
-          <option value="">{t("Choose a fighter")}</option>
+          <option value="">Choose a fighter</option>
           {fighters
             .filter(({ id }) => id !== fighter.id)
-            .map(({ id }) => (
+            .map(({ id, name }) => (
               <option key={id} value={id}>
-                {fighterName(t, id)}
+                {name}
               </option>
             ))}
         </select>
       </div>
       {opponent && (
-        <div
-          role="group"
-          aria-label={t("Rating for {name}", { name })}
-          className="flex flex-col gap-2"
-        >
+        <div role="group" aria-label={`Rating for ${fighter.name}`} className="flex flex-col gap-2">
           {SCORES.map(({ score, label }) => (
             <button
               key={score}
@@ -57,13 +50,13 @@ export function MatchupVote({ fighter, mine }: { fighter: Fighter; mine: Record<
               onClick={() => vote(current === score ? null : score)}
               className="min-h-12 rounded-xl bg-surface px-4 text-left font-semibold disabled:opacity-60 aria-pressed:bg-smash aria-pressed:text-on-art"
             >
-              {t(label)}
+              {label}
             </button>
           ))}
           <p className="text-sm text-muted">
             {current === undefined
-              ? t("Tap to save your rating.")
-              : t("Saved. Tap it again to clear it.")}
+              ? "Tap to save your rating."
+              : "Saved. Tap it again to clear it."}
           </p>
         </div>
       )}

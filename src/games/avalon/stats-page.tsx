@@ -1,13 +1,11 @@
 import Link from "next/link";
 import type { Member } from "@/lib/auth";
-import type { Translate } from "@/lib/i18n";
-import { getLang } from "@/lib/lang";
 import { ROLES, type Role } from "./engine";
 import { headingClass, rowsClass } from "./parts";
 import { winRate, type Tally } from "./stats";
 import { getStats } from "./store";
 import { SubPage } from "./sub-page";
-import { avalonText } from "./t";
+import { t } from "./t";
 
 function Bar({ tally, evil }: { tally: Tally; evil: boolean }) {
   return (
@@ -20,8 +18,8 @@ function Bar({ tally, evil }: { tally: Tally; evil: boolean }) {
   );
 }
 
-function Side(props: { t: Translate; label: string; tally: Tally; evil: boolean }) {
-  const { t, label, tally, evil } = props;
+function Side(props: { label: string; tally: Tally; evil: boolean }) {
+  const { label, tally, evil } = props;
   return (
     <div>
       <dt>{label}</dt>
@@ -39,7 +37,6 @@ function Side(props: { t: Translate; label: string; tally: Tally; evil: boolean 
 }
 
 export async function StatsPage({ member }: { member: Member }) {
-  const t = avalonText(await getLang());
   const { total, good, evil, roles, games } = await getStats(member);
   if (games.length === 0) {
     return (
@@ -60,8 +57,8 @@ export async function StatsPage({ member }: { member: Member }) {
           )}
         </p>
         <dl className="mt-8 grid grid-cols-2 gap-6">
-          <Side t={t} label={t("As good")} tally={good} evil={false} />
-          <Side t={t} label={t("As evil")} tally={evil} evil />
+          <Side label={t("As good")} tally={good} evil={false} />
+          <Side label={t("As evil")} tally={evil} evil />
         </dl>
       </section>
 

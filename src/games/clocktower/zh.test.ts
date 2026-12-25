@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { BASE_SCRIPTS, CHARACTERS, TEAMS } from "./characters";
 import { baseScript, nightOrder } from "./script";
-import { characterName, clocktowerText, scriptName } from "./t";
+import { characterName, t, scriptName } from "./t";
 import { zh } from "./zh";
 
 const files = readdirSync(__dirname).filter((f) => /\.tsx?$/.test(f) && !/test|^zh|^art/.test(f));
@@ -40,9 +40,8 @@ describe("Clocktower in Chinese", () => {
     expect(new Set(names).size).toBe(names.length);
   });
   it("leaves names people wrote alone", () => {
-    const t = clocktowerText("zh");
-    expect(characterName(t, { id: "x", name: "Chef", team: "other", homebrew: true })).toBe("Chef");
-    expect(scriptName(t, "Players")).toBe("Players");
+    expect(characterName({ id: "x", name: "Chef", team: "other", homebrew: true })).toBe("Chef");
+    expect(scriptName("Players")).toBe("Players");
     expect(t("constructor")).toBe("constructor");
   });
 });

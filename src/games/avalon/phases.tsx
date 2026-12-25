@@ -16,7 +16,7 @@ import {
   type PhaseProps,
 } from "./parts";
 import { SeatList } from "./seat-list";
-import { useAvalonText } from "./t";
+import { t } from "./t";
 import { OPTION_HINTS, ROLE_HINTS } from "./text";
 import type { View } from "./view";
 
@@ -25,7 +25,6 @@ import type { View } from "./view";
  * table gives nothing away.
  */
 export function RoleCard({ view, onShow }: { view: View; onShow?: () => void }) {
-  const t = useAvalonText();
   const [open, setOpen] = useState(false);
   const { role, knows } = view.me;
   if (!role) return null;
@@ -52,7 +51,7 @@ export function RoleCard({ view, onShow }: { view: View; onShow?: () => void }) 
             <p className="mt-3 break-words">
               {t(knows.as)}
               {t(": ")}
-              <strong>{names(t, view, knows.players) || t("nobody")}</strong>
+              <strong>{names(view, knows.players) || t("nobody")}</strong>
             </p>
           )}
         </div>
@@ -62,7 +61,6 @@ export function RoleCard({ view, onShow }: { view: View; onShow?: () => void }) 
 }
 
 export function Lobby({ view, pending, send }: PhaseProps) {
-  const t = useAvalonText();
   const { me, players, host, options } = view;
   const isHost = me.id === host;
   const problem = startProblem(players.length, options);
@@ -164,7 +162,7 @@ export function Lobby({ view, pending, send }: PhaseProps) {
             </button>
           ) : (
             <p className="text-muted">
-              {t("Waiting for {name} to start the game.", { name: nameOf(t, players, host) })}
+              {t("Waiting for {name} to start the game.", { name: nameOf(players, host) })}
             </p>
           )}
           {isHost ? (
@@ -193,7 +191,6 @@ export function Lobby({ view, pending, send }: PhaseProps) {
 }
 
 export function Reveal({ view, pending, send }: PhaseProps) {
-  const t = useAvalonText();
   const [seen, setSeen] = useState(false);
   const ready = view.acted.includes(view.me.id);
   return (
@@ -215,7 +212,6 @@ export function Reveal({ view, pending, send }: PhaseProps) {
 }
 
 export function PickTeam({ view, pending, send }: PhaseProps) {
-  const t = useAvalonText();
   const [team, setTeam] = useState<string[]>([]);
   const size = teamSizes(view.players.length)[view.quests.length];
   if (view.leader !== view.me.id) {
@@ -223,7 +219,7 @@ export function PickTeam({ view, pending, send }: PhaseProps) {
       <>
         <LatestNews view={view} />
         <p className="text-lg">
-          <strong>{nameOf(t, view.players, view.leader ?? "")}</strong>
+          <strong>{nameOf(view.players, view.leader ?? "")}</strong>
           {t(" is choosing {size} players.", { size })}
         </p>
       </>
@@ -269,7 +265,6 @@ export function PickTeam({ view, pending, send }: PhaseProps) {
 }
 
 function TeamList({ view }: { view: View }) {
-  const t = useAvalonText();
   return (
     <ul className="flex flex-wrap gap-2">
       {view.team.map((id) => (
@@ -277,7 +272,7 @@ function TeamList({ view }: { view: View }) {
           key={id}
           className="max-w-full rounded-full border border-avalon px-4 py-2 text-lg font-semibold break-words text-avalon"
         >
-          {nameOf(t, view.players, id)}
+          {nameOf(view.players, id)}
         </li>
       ))}
     </ul>
@@ -285,12 +280,11 @@ function TeamList({ view }: { view: View }) {
 }
 
 export function Vote({ view, pending, send }: PhaseProps) {
-  const t = useAvalonText();
   const { vote, seated } = view.me;
   return (
     <>
       <p className="text-lg">
-        <strong>{nameOf(t, view.players, view.leader ?? "")}</strong>
+        <strong>{nameOf(view.players, view.leader ?? "")}</strong>
         {t(" wants to send:")}
       </p>
       <TeamList view={view} />
@@ -325,7 +319,6 @@ export function Vote({ view, pending, send }: PhaseProps) {
 }
 
 export function Quest({ view, pending, send }: PhaseProps) {
-  const t = useAvalonText();
   const [success, setSuccess] = useState<boolean | null>(null);
   const { id, role } = view.me;
   const playing = view.team.includes(id) && !view.acted.includes(id);
@@ -368,7 +361,6 @@ export function Quest({ view, pending, send }: PhaseProps) {
 }
 
 export function Assassin({ view, pending, send }: PhaseProps) {
-  const t = useAvalonText();
   const [target, setTarget] = useState<string | null>(null);
   const { id, role, knows } = view.me;
   return (
@@ -401,9 +393,7 @@ export function Assassin({ view, pending, send }: PhaseProps) {
             onClick={() => target && send({ type: "assassinate", player: target })}
             className={buttonClass}
           >
-            {target
-              ? t("Name {name}", { name: nameOf(t, view.players, target) })
-              : t("Pick a player")}
+            {target ? t("Name {name}", { name: nameOf(view.players, target) }) : t("Pick a player")}
           </button>
         </>
       ) : (
@@ -414,13 +404,12 @@ export function Assassin({ view, pending, send }: PhaseProps) {
 }
 
 export function Result({ view }: { view: View }) {
-  const t = useAvalonText();
   const { outcome, roles, players } = view;
   if (!outcome || !roles) return null;
   // Closed from the lobby, so no roles were ever dealt.
   if (Object.keys(roles).length === 0)
     return <p className="text-lg">{t("The host closed this game.")}</p>;
-  const target = outcome.target ? nameOf(t, players, outcome.target) : "";
+  const target = outcome.target ? nameOf(players, outcome.target) : "";
   const why = {
     quests: t("Three quests failed."),
     rejections: t("Five teams in a row were rejected."),

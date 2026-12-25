@@ -2,16 +2,14 @@
 
 import { redirect } from "next/navigation";
 import { canOpenGames, requireMember } from "@/lib/auth";
-import { getLang } from "@/lib/lang";
 import { MoveError, parseMove } from "./engine";
 import { makeMove, openGame, openRematch } from "./store";
-import { avalonText } from "./t";
+import { t } from "./t";
 import type { Snapshot } from "./view";
 
 export type Reply = { snapshot: Snapshot } | { error: string };
 
-const failed = async (error: unknown): Promise<{ error: string }> => {
-  const t = avalonText(await getLang());
+const failed = (error: unknown): { error: string } => {
   if (error instanceof MoveError) return { error: t(error.text, error.values) };
   console.error(error);
   return { error: t("Something went wrong. Try again in a moment.") };

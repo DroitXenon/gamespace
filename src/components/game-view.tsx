@@ -2,7 +2,6 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Game } from "@/games/types";
 import type { Member } from "@/lib/auth";
-import { getLang } from "@/lib/lang";
 import { PosterArt, posterGrey } from "./poster-art";
 
 const banner = "relative flex flex-col justify-between overflow-hidden p-4 sm:rounded-2xl sm:p-6";
@@ -18,10 +17,10 @@ function AllGames({ chinese }: { chinese: boolean }) {
   );
 }
 
-export async function GameView({ game, member }: { game: Game; member: Member }) {
+export function GameView({ game, member }: { game: Game; member: Member }) {
   const { cover, Home } = game;
-  const chinese = game.chineseName !== undefined && (await getLang()) === "zh";
-  const name = chinese ? game.chineseName : game.name;
+  const chinese = game.chineseName !== undefined;
+  const name = game.chineseName ?? game.name;
   return (
     <main className="mx-auto w-full max-w-5xl flex-1 pb-[max(2rem,env(safe-area-inset-bottom))]">
       {cover ? (

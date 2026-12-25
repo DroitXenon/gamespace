@@ -5,11 +5,10 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { play, rematch } from "./actions";
 import type { Move } from "./engine";
-import type { Translate } from "@/lib/i18n";
 import { buttonClass, History, QuestTrack, quietButtonClass } from "./parts";
 import { Assassin, Lobby, PickTeam, Quest, Result, Reveal, RoleCard, Vote } from "./phases";
 import { BackToAvalon } from "./sub-page";
-import { useAvalonText } from "./t";
+import { t } from "./t";
 import type { Snapshot, View } from "./view";
 
 const POLL_MS = 2000;
@@ -58,7 +57,7 @@ function useSnapshot(id: string, initial: Snapshot) {
   return { snapshot, accept, offline };
 }
 
-function title(t: Translate, view: View) {
+function title(view: View) {
   switch (view.phase) {
     case "lobby":
       return t("Gather the table");
@@ -97,7 +96,6 @@ export function Room({
   initial: Snapshot;
   canOpen: boolean;
 }) {
-  const t = useAvalonText();
   const { snapshot, accept, offline } = useSnapshot(id, initial);
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
@@ -140,7 +138,7 @@ export function Room({
         aria-live="polite"
         className={`display text-[clamp(1.75rem,8.5vw,2.75rem)] ${view.outcome?.winner === "evil" ? "text-evil" : "text-avalon"}`}
       >
-        {title(t, view)}
+        {title(view)}
       </h1>
       {offline && (
         <p role="status" className="font-semibold text-evil">

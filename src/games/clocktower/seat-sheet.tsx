@@ -5,7 +5,7 @@ import { CHARACTERS, TEAMS, type Character } from "./characters";
 import { LIMITS, leanOf, seatName, type Notebook, type Seat } from "./notebook";
 import { choiceClass, inputClass, quietButtonClass, textareaClass } from "./parts";
 import { charactersOf } from "./script";
-import { characterName, useClocktowerText } from "./t";
+import { characterName, t } from "./t";
 
 function choicesFor(book: Notebook, seat: Seat): Character[] {
   const onScript = charactersOf(book.script).filter((c) => c.team !== "other");
@@ -32,7 +32,6 @@ export function SeatSheet({
   onRemove: () => void;
   onClose: () => void;
 }) {
-  const t = useClocktowerText();
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     dialog.current?.showModal();
@@ -54,7 +53,7 @@ export function SeatSheet({
   return (
     <dialog
       ref={dialog}
-      aria-label={seatName(t, book, seat)}
+      aria-label={seatName(book, seat)}
       onClose={onClose}
       onClick={(event) => {
         if (event.target === event.currentTarget) event.currentTarget.close();
@@ -63,7 +62,7 @@ export function SeatSheet({
     >
       <div className="gutter flex flex-col gap-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
         <div className="sticky top-0 z-10 flex items-center justify-between gap-3 bg-ground py-3">
-          <h2 className="min-w-0 truncate text-2xl font-bold">{seatName(t, book, seat)}</h2>
+          <h2 className="min-w-0 truncate text-2xl font-bold">{seatName(book, seat)}</h2>
           <button
             onClick={() => dialog.current?.close()}
             className={`${quietButtonClass} shrink-0`}
@@ -139,7 +138,7 @@ export function SeatSheet({
                           onClick={() => toggle(character)}
                           className={choiceClass(picked)}
                         >
-                          {characterName(t, character)}
+                          {characterName(character)}
                         </button>
                       );
                     })}
@@ -186,7 +185,7 @@ export function SeatSheet({
                 onClick={() => {
                   if (
                     window.confirm(
-                      t("Remove {name} and your notes on them?", { name: seatName(t, book, seat) }),
+                      t("Remove {name} and your notes on them?", { name: seatName(book, seat) }),
                     )
                   )
                     onRemove();

@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { ACHIEVEMENTS } from "./achievements";
 import { ROLES } from "./engine";
-import { avalonText } from "./t";
+import { t } from "./t";
 import { OPTION_HINTS, ROLE_HINTS, ROLE_RULES } from "./text";
 import { zh } from "./zh";
 
@@ -35,8 +35,7 @@ describe("Avalon in Chinese", () => {
     expect(Object.keys(zh).filter((text) => !source.includes(`"${text}"`))).toEqual([]);
     for (const [en, cn] of Object.entries(zh)) expect(holes(cn), en).toEqual(holes(en));
   });
-  it("fills in values and leaves English alone", () => {
-    expect(avalonText("zh")("Quest {n}", { n: 2 })).toBe("任务 2");
-    expect(avalonText("en")("Quest {n}", { n: 2 })).toBe("Quest 2");
+  it("fills in values", () => {
+    expect(t("Quest {n}", { n: 2 })).toBe("任务 2");
   });
 });

@@ -1,14 +1,12 @@
 import Link from "next/link";
 import { canOpenGames, type Member } from "@/lib/auth";
-import { getLang } from "@/lib/lang";
 import { newGame } from "./actions";
 import { buttonClass, rowsClass } from "./parts";
 import { winRate } from "./stats";
 import { getOpenGame, getRecord } from "./store";
-import { avalonText } from "./t";
+import { t } from "./t";
 
 export async function AvalonHome({ member }: { member: Member }) {
-  const t = avalonText(await getLang());
   const [game, canOpen, { stats, achievements }] = await Promise.all([
     getOpenGame(member),
     canOpenGames(),

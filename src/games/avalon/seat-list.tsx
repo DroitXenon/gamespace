@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Player } from "./engine";
 import { quietButtonClass } from "./parts";
-import { useAvalonText } from "./t";
+import { t } from "./t";
 
 type Drag = { players: Player[]; from: number; startY: number; dy: number; tops: number[]; step: number };
 
@@ -33,7 +33,6 @@ export function SeatList({
   onOrder: (order: string[]) => void;
   onRemove: (id: string) => void;
 }) {
-  const t = useAvalonText();
   const list = useRef<HTMLOListElement>(null);
   const refocus = useRef<string | null>(null);
   const [drag, setDrag] = useState<Drag | null>(null);

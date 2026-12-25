@@ -1,28 +1,23 @@
-/** English text is the key. Chinese lives in one dictionary per game; `{name}` marks a value to fill in. */
-export type Lang = "en" | "zh";
+/** Code keeps English text as the key; each Chinese game's `zh.ts` holds what is shown. */
 export type Dictionary = Record<string, string>;
 export type Values = Record<string, string | number>;
-/** Text that is translated later, where the reader's language is known. */
+/** Text that is translated later, where it is shown. */
 export type Message = { text: string; values?: Values };
 
+/** Games whose pages are in Chinese. Everything else is in English. */
+export const CHINESE_GAMES = ["avalon", "clocktower"];
+
+/** Puts values into text with `{name}` marks. */
 export const fill = (text: string, values: Values = {}) =>
   text.replace(/\{(\w+)\}/g, (whole, name) => String(values[name] ?? whole));
 
-export function translator(lang: Lang, chinese: Dictionary) {
+const day = new Intl.DateTimeFormat("zh-CN", { dateStyle: "medium", timeZone: "Europe/London" });
+
+export function translator(chinese: Dictionary) {
   const translate = (text: string, values?: Values) =>
-    fill(lang === "zh" ? (Object.hasOwn(chinese, text) ? chinese[text] : text) : text, values);
+    fill(Object.hasOwn(chinese, text) ? chinese[text] : text, values);
   return Object.assign(translate, {
-    lang,
-    list: (items: string[]) => items.join(lang === "zh" ? "、" : ", "),
-    date: (iso: string) =>
-      new Intl.DateTimeFormat(lang === "zh" ? "zh-CN" : "en-GB", {
-        dateStyle: "medium",
-        timeZone: "Europe/London",
-      }).format(new Date(iso)),
+    list: (items: string[]) => items.join("、"),
+    date: (iso: string) => day.format(new Date(iso)),
   });
 }
-export type Translate = ReturnType<typeof translator>;
-
-export const LANG_COOKIE = "lang";
-/** Games with a Chinese version. Every other page is English only. */
-export const CHINESE_GAMES = ["smash", "avalon", "clocktower"];

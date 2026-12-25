@@ -1,6 +1,6 @@
-import type { Translate } from "@/lib/i18n";
 import type { Team } from "./characters";
 import { cleanScript, clip, type Script } from "./script";
+import { t } from "./t";
 
 export type Lean = "good" | "evil" | null;
 export type Seat = {
@@ -42,10 +42,10 @@ export function teamCounts(
   return { townsfolk: players - outsider - minion - 1, outsider, minion, demon: 1 };
 }
 
-export const phaseLabel = (t: Translate, index: number) =>
+export const phaseLabel = (index: number) =>
   t(index % 2 === 0 ? "Night {n}" : "Day {n}", { n: Math.floor(index / 2) + 1 });
 
-export const seatName = (t: Translate, book: Pick<Notebook, "seats">, seat: Seat) =>
+export const seatName = (book: Pick<Notebook, "seats">, seat: Seat) =>
   seat.name.trim() || t("Seat {n}", { n: book.seats.indexOf(seat) + 1 });
 
 export function newSeat(id: string, name = "", traveller = false): Seat {

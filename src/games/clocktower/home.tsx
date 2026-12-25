@@ -1,13 +1,11 @@
 import Link from "next/link";
-import { getLang } from "@/lib/lang";
 import { BASE_SCRIPTS } from "./characters";
 import { getNotebooks } from "./data";
 import { buttonClass } from "./parts";
 import { Unofficial } from "./sub-page";
-import { clocktowerText, scriptName } from "./t";
+import { scriptName, t } from "./t";
 
 export async function ClocktowerHome() {
-  const t = clocktowerText(await getLang());
   const notebooks = await getNotebooks();
   return (
     <div className="flex max-w-xl flex-col gap-10">
@@ -29,9 +27,9 @@ export async function ClocktowerHome() {
                   href={`/games/clocktower/${id}`}
                   className="flex min-h-16 flex-col justify-center rounded-2xl bg-surface px-4 py-3"
                 >
-                  <span className="text-lg font-bold break-words">{scriptName(t, title)}</span>
+                  <span className="text-lg font-bold break-words">{scriptName(title)}</span>
                   <span className="break-words text-muted">
-                    {title === script ? "" : `${scriptName(t, script)}${t(", ")}`}
+                    {title === script ? "" : `${scriptName(script)}${t(", ")}`}
                     {t.date(createdAt)}
                   </span>
                 </Link>

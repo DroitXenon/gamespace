@@ -4,14 +4,13 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireMember } from "@/lib/auth";
-import { getLang } from "@/lib/lang";
 import { createUserClient } from "@/lib/supabase/server";
 import { isNotebookId } from "./data";
 import { LIMITS, parseNotebook } from "./notebook";
 import { clip } from "./script";
-import { clocktowerText } from "./t";
+import { t } from "./t";
 
-const failed = async (text: string) => ({ error: clocktowerText(await getLang())(text) });
+const failed = (text: string) => ({ error: t(text) });
 
 export async function createNotebook(title: unknown, input: unknown): Promise<{ error: string }> {
   const member = await requireMember();

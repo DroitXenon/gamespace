@@ -1,16 +1,15 @@
 "use client";
 
-import type { Translate } from "@/lib/i18n";
 import { CHARACTERS } from "./characters";
 import { SEAT, seatLayout } from "./circle";
 import { seatName, tally, type Notebook, type Seat } from "./notebook";
-import { characterName, useClocktowerText } from "./t";
+import { characterName, t } from "./t";
 
 const leanColour = { good: "bg-ct-good text-on-art", evil: "bg-ct-evil text-on-art" };
 
-function describe(t: Translate, book: Notebook, seat: Seat, characters: string) {
+function describe(book: Notebook, seat: Seat, characters: string) {
   return [
-    seatName(t, book, seat),
+    seatName(book, seat),
     seat.id === book.me && t("you"),
     seat.traveller && t("Traveller"),
     seat.dead && (seat.ghostVoteUsed ? t("dead, ghost vote used") : t("dead, ghost vote left")),
@@ -23,11 +22,10 @@ function describe(t: Translate, book: Notebook, seat: Seat, characters: string) 
 }
 
 export function SeatCircle({ book, onPick }: { book: Notebook; onPick: (id: string) => void }) {
-  const t = useClocktowerText();
   const { height, seats } = seatLayout(book.seats.length);
   const { alive, votesNeeded, ghostVotes } = tally(book.seats);
   const nameOf = (id: string) =>
-    (CHARACTERS.has(id) ? characterName(t, CHARACTERS.get(id)!) : undefined) ??
+    (CHARACTERS.has(id) ? characterName(CHARACTERS.get(id)!) : undefined) ??
     book.script.characters.flatMap((c) =>
       typeof c !== "string" && c.id === id ? c.name : [],
     )[0] ??
@@ -64,7 +62,7 @@ export function SeatCircle({ book, onPick }: { book: Notebook; onPick: (id: stri
               }}
             >
               <button
-                aria-label={describe(t, book, seat, names.join(t(" or ")))}
+                aria-label={describe(book, seat, names.join(t(" or ")))}
                 onClick={() => onPick(seat.id)}
                 className="flex size-full flex-col items-center"
               >
@@ -90,7 +88,7 @@ export function SeatCircle({ book, onPick }: { book: Notebook; onPick: (id: stri
                 <span
                   className={`w-full truncate text-sm leading-5 font-semibold ${seat.dead ? "line-through" : ""}`}
                 >
-                  {seat.id === book.me ? t("You") : seatName(t, book, seat)}
+                  {seat.id === book.me ? t("You") : seatName(book, seat)}
                 </span>
                 <span className="w-full truncate text-xs text-muted">
                   {names[0]

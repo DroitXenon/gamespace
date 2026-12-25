@@ -1,10 +1,9 @@
 import type { Member } from "@/lib/auth";
-import { getLang } from "@/lib/lang";
 import type { Progress } from "./achievements";
 import { rowsClass } from "./parts";
 import { getAchievements } from "./store";
 import { SubPage } from "./sub-page";
-import { avalonText } from "./t";
+import { t } from "./t";
 
 /** A ring that fills with progress and becomes a solid seal once earned. */
 function Seal({ goal, done, earned }: Progress) {
@@ -42,7 +41,6 @@ function Seal({ goal, done, earned }: Progress) {
 }
 
 export async function AchievementsPage({ member }: { member: Member }) {
-  const t = avalonText(await getLang());
   const all = await getAchievements(member);
   // Earned ones first; otherwise keep the listed order.
   const sorted = [...all].sort((a, b) => Number(b.earned) - Number(a.earned));

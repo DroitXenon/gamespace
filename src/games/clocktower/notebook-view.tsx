@@ -20,14 +20,13 @@ import { charactersOf } from "./script";
 import { ScriptReference } from "./script-reference";
 import { SeatCircle } from "./seat-circle";
 import { SeatSheet } from "./seat-sheet";
-import { characterName, scriptName, useClocktowerText } from "./t";
+import { characterName, scriptName, t } from "./t";
 import { useNotebook, type SaveStatus } from "./use-notebook";
 
 type Update = (change: (book: Notebook) => Notebook) => void;
 const TABS = ["Players", "Notes", "Script"] as const;
 
 function SaveLine(props: { status: SaveStatus; retry: () => void; overwrite: () => void }) {
-  const t = useClocktowerText();
   const { status, retry, overwrite } = props;
   if (status === "conflict") {
     return (
@@ -60,7 +59,6 @@ function SaveLine(props: { status: SaveStatus; retry: () => void; overwrite: () 
 }
 
 function Players({ book, update }: { book: Notebook; update: Update }) {
-  const t = useClocktowerText();
   const [openId, setOpenId] = useState<string | null>(null);
   const open = book.seats.find((seat) => seat.id === openId);
   const setups = charactersOf(book.script).filter((c) => c.setup);
@@ -90,7 +88,7 @@ function Players({ book, update }: { book: Notebook; update: Update }) {
             {t("May change it: {list}.", {
               list: t.list(
                 setups.map((c) =>
-                  t("{name} ({setup})", { name: characterName(t, c), setup: t(c.setup!) }),
+                  t("{name} ({setup})", { name: characterName(c), setup: t(c.setup!) }),
                 ),
               ),
             })}
@@ -121,13 +119,12 @@ function Players({ book, update }: { book: Notebook; update: Update }) {
 }
 
 function Notes({ book, update }: { book: Notebook; update: Update }) {
-  const t = useClocktowerText();
-  const next = phaseLabel(t, book.log.length);
+  const next = phaseLabel(book.log.length);
   return (
     <div className="flex flex-col gap-5">
       {book.log.map((entry, i) => (
         <label key={i} className="flex flex-col gap-1.5 text-lg font-bold">
-          {phaseLabel(t, i)}
+          {phaseLabel(i)}
           <textarea
             rows={3}
             value={entry}
@@ -159,7 +156,7 @@ function Notes({ book, update }: { book: Notebook; update: Update }) {
             onClick={() => update((b) => ({ ...b, log: b.log.slice(0, -1) }))}
             className={quietButtonClass}
           >
-            {t("Remove {phase}", { phase: phaseLabel(t, book.log.length - 1) })}
+            {t("Remove {phase}", { phase: phaseLabel(book.log.length - 1) })}
           </button>
         )}
       </div>
@@ -182,7 +179,6 @@ function Notes({ book, update }: { book: Notebook; update: Update }) {
 }
 
 function DeleteNotebook({ id }: { id: string }) {
-  const t = useClocktowerText();
   const [error, setError] = useState<string>();
   const [pending, start] = useTransition();
   return (
@@ -211,13 +207,12 @@ function DeleteNotebook({ id }: { id: string }) {
 }
 
 export function NotebookView({ id, initial, rev }: { id: string; initial: Notebook; rev: string }) {
-  const t = useClocktowerText();
   const { book, status, update, retry, overwrite } = useNotebook(id, initial, rev);
   const [tab, setTab] = useState<(typeof TABS)[number]>("Players");
   const suspects: Record<string, string[]> = {};
   for (const seat of book.seats) {
     for (const character of seat.characters) {
-      (suspects[character] ??= []).push(seat.id === book.me ? t("you") : seatName(t, book, seat));
+      (suspects[character] ??= []).push(seat.id === book.me ? t("you") : seatName(book, seat));
     }
   }
   return (
@@ -239,7 +234,7 @@ export function NotebookView({ id, initial, rev }: { id: string; initial: Notebo
       {tab === "Notes" && <Notes book={book} update={update} />}
       {tab === "Script" && (
         <>
-          <p className="font-semibold break-words">{scriptName(t, book.script.name)}</p>
+          <p className="font-semibold break-words">{scriptName(book.script.name)}</p>
           <ScriptReference script={book.script} suspects={suspects} />
         </>
       )}

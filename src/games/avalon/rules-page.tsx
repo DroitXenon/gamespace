@@ -7,11 +7,9 @@ import {
   teamSizes,
   type Role,
 } from "./engine";
-import { getLang } from "@/lib/lang";
-import type { Translate } from "@/lib/i18n";
 import { headingClass, rowsClass } from "./parts";
 import { SubPage } from "./sub-page";
-import { avalonText } from "./t";
+import { t } from "./t";
 import { ROLE_RULES } from "./text";
 
 const COUNTS = Array.from({ length: MAX_PLAYERS - MIN_PLAYERS + 1 }, (_, i) => MIN_PLAYERS + i);
@@ -25,7 +23,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-function Roles({ t, evil }: { t: Translate; evil: boolean }) {
+function Roles({ evil }: { evil: boolean }) {
   return (
     <dl className={rowsClass}>
       {(Object.keys(ROLES) as Role[])
@@ -43,7 +41,6 @@ function Roles({ t, evil }: { t: Translate; evil: boolean }) {
 }
 
 export async function RulesPage() {
-  const t = avalonText(await getLang());
   return (
     <SubPage title={t("How to play")}>
       <p className="text-lg">
@@ -108,9 +105,9 @@ export async function RulesPage() {
           )}
         </p>
         <h3 className="mt-2 text-muted">{t("Good")}</h3>
-        <Roles t={t} evil={false} />
+        <Roles evil={false} />
         <h3 className="mt-2 text-muted">{t("Evil")}</h3>
-        <Roles t={t} evil />
+        <Roles evil />
       </Section>
 
       <Section title={t("Team sizes")}>

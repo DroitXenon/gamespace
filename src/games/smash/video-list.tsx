@@ -2,12 +2,10 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import { useSmashText } from "./t";
 import type { Video } from "./videos";
 
 /** Shows a still image until tapped, so YouTube's player only loads when wanted. */
 function VideoCard({ id, title }: Video) {
-  const t = useSmashText();
   const [playing, setPlaying] = useState(false);
   return (
     <li>
@@ -25,7 +23,7 @@ function VideoCard({ id, title }: Video) {
           <button
             type="button"
             onClick={() => setPlaying(true)}
-            aria-label={t("Play {title}", { title })}
+            aria-label={`Play ${title}`}
             className="group size-full"
           >
             <Image

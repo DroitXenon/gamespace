@@ -1,10 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useAvalonText } from "./t";
+import { t } from "./t";
 
 export function BackToAvalon() {
-  const t = useAvalonText();
   return (
     <Link
       href="/games/avalon"

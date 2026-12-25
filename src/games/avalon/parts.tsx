@@ -1,6 +1,5 @@
-import type { Translate } from "@/lib/i18n";
 import { failsNeeded, MAX_REJECTIONS, teamSizes, type Move, type Player } from "./engine";
-import { useAvalonText } from "./t";
+import { t } from "./t";
 import type { View } from "./view";
 
 export type PhaseProps = { view: View; pending: boolean; send: (move: Move) => void };
@@ -21,19 +20,18 @@ export const rowsClass = "divide-y divide-white/10 border-y border-white/10";
 export const panelClass = "rounded-2xl border border-white/10 bg-surface/60 p-4";
 export const headingClass = "text-xl font-bold";
 
-export const nameOf = (t: Translate, players: Player[], id: string) =>
+export const nameOf = (players: Player[], id: string) =>
   players.find((p) => p.id === id)?.name ?? t("Someone");
 
-export const names = (t: Translate, view: View, ids: string[]) =>
-  t.list(ids.map((id) => (id === view.me.id ? t("you") : nameOf(t, view.players, id))));
+export const names = (view: View, ids: string[]) =>
+  t.list(ids.map((id) => (id === view.me.id ? t("you") : nameOf(view.players, id))));
 
 export function Waiting({ view, on }: { view: View; on: string[] }) {
-  const t = useAvalonText();
   const left = on.filter((id) => !view.acted.includes(id));
   return (
     left.length > 0 && (
       <p className="text-muted break-words">
-        {t("Waiting for {names}.", { names: names(t, view, left) })}
+        {t("Waiting for {names}.", { names: names(view, left) })}
       </p>
     )
   );
@@ -41,7 +39,6 @@ export function Waiting({ view, on }: { view: View; on: string[] }) {
 
 /** The five quests: how many go, and how each one went. */
 export function QuestTrack({ view }: { view: View }) {
-  const t = useAvalonText();
   const count = view.players.length;
   return (
     <section aria-label={t("Quests")}>
@@ -87,7 +84,6 @@ export function QuestTrack({ view }: { view: View }) {
 }
 
 function LastVote({ view }: { view: View }) {
-  const t = useAvalonText();
   const last = view.proposals.at(-1);
   if (!last) return null;
   const against = view.players.map((p) => p.id).filter((id) => !last.approvals.includes(id));
@@ -95,23 +91,22 @@ function LastVote({ view }: { view: View }) {
     <div className={panelClass}>
       <h2 className="font-bold">
         {t("{leader} proposed {team}: {result}", {
-          leader: last.leader === view.me.id ? t("You") : nameOf(t, view.players, last.leader),
-          team: names(t, view, last.team),
+          leader: last.leader === view.me.id ? t("You") : nameOf(view.players, last.leader),
+          team: names(view, last.team),
           result: last.approved ? t("approved") : t("rejected"),
         })}
       </h2>
       <p className="mt-1 break-words">
-        {t("For: {names}", { names: names(t, view, last.approvals) || t("nobody") })}
+        {t("For: {names}", { names: names(view, last.approvals) || t("nobody") })}
       </p>
       <p className="break-words">
-        {t("Against: {names}", { names: names(t, view, against) || t("nobody") })}
+        {t("Against: {names}", { names: names(view, against) || t("nobody") })}
       </p>
     </div>
   );
 }
 
 function LastQuest({ view }: { view: View }) {
-  const t = useAvalonText();
   const last = view.quests.at(-1);
   // Once the next team has been voted on, that vote is the news instead.
   if (!last || view.proposals.at(-1)?.quest !== view.quests.length - 1) return null;
@@ -127,7 +122,7 @@ function LastQuest({ view }: { view: View }) {
             : last.fails === 1
               ? "1 Fail card from {names}."
               : "{n} Fail cards from {names}.",
-          { n: last.fails, names: names(t, view, last.team) },
+          { n: last.fails, names: names(view, last.team) },
         )}
       </p>
     </div>
@@ -144,7 +139,6 @@ export function LatestNews({ view }: { view: View }) {
 }
 
 export function History({ view }: { view: View }) {
-  const t = useAvalonText();
   if (view.proposals.length === 0) return null;
   return (
     <details className="border-y border-white/10">
@@ -159,10 +153,10 @@ export function History({ view }: { view: View }) {
               {t(", ")}
               {p.approved ? t("approved") : t("rejected")}
             </p>
-            <p>{t("Leader: {names}", { names: names(t, view, [p.leader]) })}</p>
-            <p>{t("Team: {names}", { names: names(t, view, p.team) })}</p>
+            <p>{t("Leader: {names}", { names: names(view, [p.leader]) })}</p>
+            <p>{t("Team: {names}", { names: names(view, p.team) })}</p>
             <p className="text-muted">
-              {t("For: {names}", { names: names(t, view, p.approvals) || t("nobody") })}
+              {t("For: {names}", { names: names(view, p.approvals) || t("nobody") })}
             </p>
           </li>
         ))}

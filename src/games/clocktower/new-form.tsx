@@ -6,7 +6,7 @@ import { BASE_SCRIPTS, TEAMS, type BaseScript } from "./characters";
 import { LIMITS, MAX_PLAYERS, MAX_TRAVELLERS, MIN_PLAYERS, newSeat, teamCounts } from "./notebook";
 import { buttonClass, choiceClass, inputClass, quietButtonClass, textareaClass } from "./parts";
 import { baseScript, charactersOf, parseScriptFile } from "./script";
-import { scriptName, useClocktowerText } from "./t";
+import { scriptName, t } from "./t";
 
 function Stepper(props: {
   label: string;
@@ -15,7 +15,6 @@ function Stepper(props: {
   max: number;
   onChange: (value: number) => void;
 }) {
-  const t = useClocktowerText();
   const { label, value, min, max, onChange } = props;
   const button = `${quietButtonClass} w-12 px-0 text-xl`;
   return (
@@ -47,7 +46,6 @@ function Stepper(props: {
 }
 
 export function TeamCounts({ players }: { players: number }) {
-  const t = useClocktowerText();
   const counts = teamCounts(players);
   if (!counts) return null;
   return (
@@ -74,7 +72,6 @@ export function TeamCounts({ players }: { players: number }) {
 }
 
 export function NewForm({ myName }: { myName: string }) {
-  const t = useClocktowerText();
   const [players, setPlayers] = useState(7);
   const [travellers, setTravellers] = useState(0);
   // Longer than the number shown, so lowering the count and raising it keeps the names.
@@ -176,7 +173,7 @@ export function NewForm({ myName }: { myName: string }) {
               {parseError ??
                 (parsed?.script &&
                   t("{name}: {n} characters", {
-                    name: scriptName(t, parsed.script.name),
+                    name: scriptName(parsed.script.name),
                     n: charactersOf(parsed.script).length,
                   }))}
             </p>

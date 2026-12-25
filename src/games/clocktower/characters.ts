@@ -194,10 +194,8 @@ export const CHARACTERS: ReadonlyMap<string, Character> = all;
 /** Character ids on each base script, its Travellers included. */
 export const SCRIPT_CHARACTERS: Readonly<Record<BaseScript, readonly string[]>> = scripts;
 
-export const wikiUrl = ({ name }: Character) =>
-  `https://wiki.bloodontheclocktower.com/${encodeURIComponent(name.replaceAll(" ", "_"))}`;
 /** The Chinese edition's wiki, by Chinese name. */
-export const chineseWikiUrl = (name: string) =>
+export const wikiUrl = (name: string) =>
   `https://clocktower-wiki.gstonegames.com/index.php?title=${encodeURIComponent(name)}`;
 
 export const isEvil = (team: Team) => team === "minion" || team === "demon";
