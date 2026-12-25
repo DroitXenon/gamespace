@@ -269,54 +269,119 @@ details[open] > :not(summary) {
 }
 
 /*
- * Hold'em: the cards that make each hand move together, then rest for most of the loop. `--beat`
- * is each card's turn. Loops start and end at rest, so swiping back never blinks.
+ * Hold'em: five cards are dealt face down, turn over, and the ones that make the hand rise. At rest
+ * they already lie face up, so swiping back shows them as they were. `--i` is a card's place, `--a`
+ * how far that is from the middle, and `--beat` its turn to hop.
  */
-@keyframes hand-lift {
+.deal {
+  --w: clamp(3.75rem, min(19.5vw, 16svh), 7.5rem);
+  position: relative;
+  height: calc(var(--w) * 1.9);
+}
+.deal-card {
+  position: absolute;
+  top: calc(var(--w) * 0.24);
+  left: calc(50% - var(--w) / 2);
+  width: var(--w);
+  height: calc(var(--w) * 1.42);
+  transform: translate(
+      calc((var(--i) - 2) * var(--w) * 0.8),
+      calc(var(--a) * var(--a) * var(--w) * 0.045)
+    )
+    rotate(calc((var(--i) - 2) * 4deg));
+}
+.deal-card[data-counts] {
+  translate: 0 calc(var(--w) * -0.13);
+}
+.deal-turn,
+.deal-front,
+.deal-back {
+  position: absolute;
+  inset: 0;
+}
+.deal-front,
+.deal-back {
+  overflow: hidden;
+  border-radius: calc(var(--w) * 0.11);
+  box-shadow: 0 3px 10px rgb(0 0 0 / 0.45);
+}
+.deal-front {
+  background: #77777f;
+}
+[data-counts] .deal-front {
+  background: #fff;
+}
+.deal-back {
+  border: calc(var(--w) * 0.06) solid #fff;
+  background: repeating-linear-gradient(45deg, #d8344a 0 5px, #b3263b 5px 10px);
+  opacity: 0;
+}
+@keyframes deal-in {
+  from {
+    opacity: 0;
+    transform: translateY(-90%) rotate(-8deg) scale(0.7);
+  }
+  30% {
+    opacity: 1;
+  }
+}
+@keyframes deal-raise {
+  from {
+    translate: 0 0;
+  }
+}
+@keyframes deal-turn {
+  from {
+    transform: perspective(56rem) rotateY(180deg);
+  }
+  to {
+    transform: perspective(56rem) rotateY(0deg);
+  }
+}
+/* Ends when the card is edge-on. Safari got `backface-visibility` wrong here. */
+@keyframes deal-back {
+  from,
+  to {
+    opacity: 1;
+  }
+}
+@keyframes deal-dim {
+  from {
+    background: #fff;
+  }
+}
+@keyframes deal-hop {
   0%,
-  20%,
+  18%,
   100% {
-    transform: none;
+    translate: 0 0;
   }
-  9% {
-    transform: translateY(-9px);
-  }
-}
-@keyframes hand-pulse {
-  0%,
-  20%,
-  100% {
-    transform: none;
-  }
-  9% {
-    transform: scale(1.25);
+  8% {
+    translate: 0 -11%;
   }
 }
-@keyframes hand-twinkle {
-  0%,
-  28%,
-  100% {
-    transform: none;
-  }
-  14% {
-    transform: scale(1.6) rotate(90deg);
-  }
+[data-counts] .deal-turn {
+  animation: deal-hop 4s ease-in-out calc(1.9s + var(--beat) * 120ms) infinite;
 }
-.hand-lift,
-.hand-pulse,
-.hand-twinkle {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: 4s ease-in-out calc(600ms + var(--beat) * 130ms) infinite;
+:is([data-arrive], [data-dealt]) .deal-card {
+  animation:
+    deal-in 700ms var(--ease-out) calc(var(--i) * 90ms) backwards,
+    deal-raise 500ms var(--ease-out) 1.05s backwards;
 }
-.hand-lift {
-  animation-name: hand-lift;
+:is([data-arrive], [data-dealt]) .deal-turn {
+  animation:
+    deal-turn 600ms ease-in-out calc(var(--i) * 90ms + 150ms) backwards,
+    deal-hop 4s ease-in-out calc(1.9s + var(--beat) * 120ms) infinite;
 }
-.hand-pulse {
-  animation-name: hand-pulse;
+:is([data-arrive], [data-dealt]) .deal-back {
+  animation: deal-back calc(var(--i) * 90ms + 450ms);
 }
-.hand-twinkle {
-  animation-name: hand-twinkle;
+:is([data-arrive], [data-dealt]) .deal-front {
+  animation: deal-dim 400ms 1.05s backwards;
+}
+/* A card that is not part of the hand turns over but never hops. */
+:is([data-arrive], [data-dealt]) :not([data-counts]) > .deal-turn {
+  animation: deal-turn 600ms ease-in-out calc(var(--i) * 90ms + 150ms) backwards;
 }
 
 /* Moved by `src/components/progress.tsx`. */
