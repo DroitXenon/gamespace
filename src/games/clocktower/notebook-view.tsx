@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { deleteNotebook } from "./actions";
+import { CharacterList } from "./character-list";
 import { CharacterSelect } from "./character-select";
 import { TeamCounts } from "./new-form";
 import { NoteField } from "./note-field";
@@ -30,7 +31,7 @@ import { Votes } from "./votes";
 import { useNotebook, type SaveStatus } from "./use-notebook";
 
 type Update = (change: (book: Notebook) => Notebook) => void;
-const TABS = ["Players", "Votes", "Notes", "Script"] as const;
+const TABS = ["Players", "Votes", "Notes", "Script", "Characters", "Rules"] as const;
 
 function SaveLine(props: { status: SaveStatus; retry: () => void; overwrite: () => void }) {
   const { status, retry, overwrite } = props;
@@ -255,7 +256,7 @@ export function NotebookView({ id, initial, rev }: { id: string; initial: Notebo
   }
   return (
     <div className="flex flex-col gap-5">
-      <div className="grid grid-cols-4 gap-2">
+      <div className="grid grid-cols-3 gap-2">
         {TABS.map((name) => (
           <button
             key={name}
@@ -278,11 +279,13 @@ export function NotebookView({ id, initial, rev }: { id: string; initial: Notebo
         {tab === "Script" && (
           <>
             <p className="font-semibold break-words">{scriptName(book.script.name)}</p>
-            <ScriptReference script={book.script} suspects={suspects} />
-            <h2 className="text-2xl font-bold">{t("Quick rules")}</h2>
-            <RuleList />
+            <ScriptReference script={book.script} />
           </>
         )}
+        {tab === "Characters" && (
+          <CharacterList characters={charactersOf(book.script)} suspects={suspects} />
+        )}
+        {tab === "Rules" && <RuleList />}
       </div>
       <DeleteNotebook id={id} />
     </div>

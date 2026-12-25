@@ -189,6 +189,17 @@ export const CHARACTERS: ReadonlyMap<string, Character> = all;
 /** Character ids on each base script, its Travellers included. */
 export const SCRIPT_CHARACTERS: Readonly<Record<BaseScript, readonly string[]>> = scripts;
 
+const idsIn = (rows: Partial<Record<Team, Row[]>>) =>
+  new Set(Object.values(rows).flatMap((list) => list.map(([name]) => toId(name))));
+
+/** Where each character comes from, for browsing them all. */
+export const CHARACTER_SETS: { id: string; label: string; characters: ReadonlySet<string> }[] = [
+  ...BASE_SCRIPTS.map(({ id, name }) => ({ id, label: name, characters: idsIn(base[id]) })),
+  { id: "syyl", label: "Shan Yu Yu Lai", characters: idsIn(syyl) },
+  { id: "experimental", label: "Experimental", characters: idsIn(experimental) },
+  { id: "fabled", label: "Fabled and Loric", characters: idsIn(fabled) },
+];
+
 /** The Chinese edition's wiki, by Chinese name. */
 export const wikiUrl = (name: string) =>
   `https://clocktower-wiki.gstonegames.com/index.php?title=${encodeURIComponent(name)}`;

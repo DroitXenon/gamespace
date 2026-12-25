@@ -1,7 +1,6 @@
 "use client";
 
 import { NavLink, Page } from "@/components/motion";
-import { t } from "./t";
 
 /** `title` arrives already translated. */
 export function SubPage({ title, children }: { title: string; children: React.ReactNode }) {
@@ -12,7 +11,7 @@ export function SubPage({ title, children }: { title: string; children: React.Re
           href="/games/clocktower"
           className="flex min-h-11 items-center self-start rounded-full bg-surface px-4 font-semibold"
         >
-          {t("Back to Clocktower")}
+          Back
         </NavLink>
         <h1 className="display text-[clamp(1.6rem,7.5vw,2.5rem)] break-words text-clocktower">
           {title}

@@ -1,5 +1,6 @@
-// Makes the resized Smash pictures ahead of time, so no visitor waits for them.
+// Makes the resized Smash and Clocktower pictures ahead of time, so no visitor waits for them.
 // Run after a deploy that changes the pictures or their widths: npm run warm-images
+import { ICONS } from "../src/games/clocktower/icons.ts";
 import { bodyUrl, coverUrl, faceUrl, tierListUrl } from "../src/games/smash/portraits.ts";
 import { fighters } from "../src/games/smash/roster.ts";
 
@@ -12,6 +13,7 @@ const wanted = [
   ...[828, 1200].map((width) => [tierListUrl, width]),
   ...fighters.map(({ id }) => [faceUrl(id), 384]),
   ...fighters.map(({ id }) => [bodyUrl(id), 828]),
+  ...[...ICONS.values()].map((url) => [url, 128]),
 ];
 // Some fighters share a picture.
 const urls = [

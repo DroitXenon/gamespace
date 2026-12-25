@@ -285,7 +285,6 @@ export const zh: Dictionary = {
   "Cannot die by exile on a day they were funny.": "如果当天表现得有趣，就不会因流放而死亡。",
 
   // Main page
-  "Back to Clocktower": "返回 Blood on the Clocktower",
   "Start a notebook": "新建笔记",
   "Other members can't open your notebooks.": "其他成员看不到你的笔记。",
   "Your notebooks": "你的笔记",
@@ -309,8 +308,6 @@ export const zh: Dictionary = {
   "More {label}": "增加{label}",
   "Some characters change these numbers.": "有些角色会改变这些数量。",
   Seats: "座位",
-  "Start with yourself and go clockwise. You can fill these in later.":
-    "从自己开始，按顺时针填写。也可以之后再填。",
   "Your name": "你的名字",
   "Seat {n} name": "座位 {n} 的名字",
   You: "你",
@@ -448,6 +445,18 @@ export const zh: Dictionary = {
   "Demon's bluffs": "恶魔的伪装",
   "If you are evil: the good characters that are not in play.": "如果你是邪恶阵营：填写不在场的善良角色。",
   "Bluff {n}": "伪装 {n}",
+
+  "(can be filled in later)": "（可以之后再填）",
+  "Characters": "角色",
+  "All characters": "全部角色",
+  "All": "全部",
+  "From": "来源",
+  "Type": "类型",
+  "Shan Yu Yu Lai": "山雨欲来",
+  "Experimental": "实验性",
+  "Search characters": "搜索角色",
+  "Search names and abilities": "搜索名字或能力",
+  "No characters match.": "没有符合的角色。",
 
   // Errors
   "Check the players and script, then try again.": "请检查玩家和剧本后重试。",

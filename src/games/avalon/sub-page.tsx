@@ -1,7 +1,6 @@
 "use client";
 
 import { NavLink, Page } from "@/components/motion";
-import { t } from "./t";
 
 export function BackToAvalon() {
   return (
@@ -21,7 +20,7 @@ export function BackToAvalon() {
       >
         <path d="M12 4l-6 6 6 6" />
       </svg>
-      {t("Back to Avalon")}
+      Back
     </NavLink>
   );
 }

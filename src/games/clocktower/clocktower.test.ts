@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { CHARACTERS, FIRST_NIGHT, OTHER_NIGHTS, SCRIPT_CHARACTERS } from "./characters";
+import { CHARACTER_SETS, CHARACTERS, FIRST_NIGHT, OTHER_NIGHTS, SCRIPT_CHARACTERS } from "./characters";
 import { NARROWEST, overlaps, SEAT, seatLayout } from "./circle";
+import { ICONS } from "./icons";
 import { JINXES, jinxesFor } from "./jinxes";
 import {
   dayNow,
@@ -47,6 +48,10 @@ describe("characters", () => {
     expect(teams.map((team) => size("hdcs", team))).toEqual([13, 4, 4, 4, 1]);
     expect(CHARACTERS.size).toBe(242);
     expect([...CHARACTERS.values()].filter((c) => !c.summary)).toEqual([]);
+    expect([...ICONS.keys()].sort()).toEqual([...CHARACTERS.keys()].sort());
+    expect(CHARACTER_SETS.flatMap((set) => [...set.characters]).sort()).toEqual(
+      [...CHARACTERS.keys()].sort(),
+    );
   });
 
   it("names only real characters in the night order, once each", () => {
