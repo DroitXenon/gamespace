@@ -1,9 +1,6 @@
 import type { Game } from "../types";
 import { SmashArt } from "./art";
-
-function SmashHome() {
-  return <p className="max-w-prose text-lg text-muted">Mains, frame data and tutorials are being built next.</p>;
-}
+import { SmashHome } from "./home";
 
 export const smash: Game = {
   slug: "smash",
@@ -11,5 +8,7 @@ export const smash: Game = {
   summary: "Mains, frame data and tutorials",
   color: "#f7b267",
   Art: SmashArt,
+  cover:
+    "https://assets.nintendo.com/image/upload/c_fill,w_1600/q_auto/f_jpg/store/software/switch/70010000012332/ac4d1fc9824876ce756406f0525d50c57ded4b2a666f6dfe40a6ac5c3563fad9",
   Home: SmashHome,
 };
