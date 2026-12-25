@@ -1,9 +1,6 @@
 import type { Game } from "../types";
 import { SmashArt } from "./art";
-
-function SmashHome() {
-  return <p className="max-w-prose text-lg text-muted">Mains, frame data and tutorials are being built next.</p>;
-}
+import { SmashHome } from "./home";
 
 export const smash: Game = {
   slug: "smash",

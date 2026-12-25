@@ -8,6 +8,8 @@
   --color-muted: #b0b0ba;
   --color-danger: #ff9d8a;
   --color-on-art: #0b0b12;
+  --color-smash: #f7b267;
+  --color-secondary: #9fd0ff;
 }
 
 @theme inline {

@@ -1,0 +1,69 @@
+import { describe, expect, it } from "vitest";
+import { parseGuide, parsePicks } from "./input";
+import { fighters, findFighter, frameDataLinks, searchFighters } from "./roster";
+
+describe("roster", () => {
+  it("covers every fighter number from 1 to 82, plus seven echoes", () => {
+    const numbers = fighters.flatMap(({ number }) => {
+      if (number.endsWith("e")) return [];
+      const [from, to = from] = number.split("-").map(Number);
+      return Array.from({ length: to - from + 1 }, (_, i) => from + i);
+    });
+    expect(numbers).toEqual(Array.from({ length: 82 }, (_, i) => i + 1));
+    expect(fighters.filter((f) => f.number.endsWith("e"))).toHaveLength(7);
+  });
+  it("has unique ids the database accepts", () => {
+    expect(new Set(fighters.map((f) => f.id)).size).toBe(fighters.length);
+    fighters.forEach((f) => expect(f.id).toMatch(/^[a-z0-9_]{1,40}$/));
+  });
+  it("forgives punctuation and accents in searches", () => {
+    expect(searchFighters("rob").map((f) => f.id)).toEqual(["rob", "robin"]);
+    expect(searchFighters("POKEMON")[0].id).toBe("pokemon_trainer");
+    expect(searchFighters("game and watch")[0].id).toBe("mr_game_and_watch");
+    expect(searchFighters(" ")).toHaveLength(fighters.length);
+  });
+  it("links each form of a multi-character fighter", () => {
+    expect(frameDataLinks(findFighter("pyra_mythra")!)).toHaveLength(2);
+    expect(frameDataLinks(findFighter("fox")!)[0].url).toBe("https://ultimateframedata.com/fox");
+  });
+});
+
+describe("parsePicks", () => {
+  it("accepts a main with secondaries", () => {
+    expect(parsePicks({ main: "fox", secondaries: ["falco"] })).toEqual({
+      main: "fox",
+      secondaries: ["falco"],
+    });
+  });
+  it.each([
+    [null],
+    [{ main: "goku", secondaries: [] }],
+    [{ main: "fox" }],
+    [{ main: "fox", secondaries: ["fox"] }],
+    [{ main: "fox", secondaries: ["falco", "falco"] }],
+    [{ main: "fox", secondaries: [3] }],
+    [{ main: "fox", secondaries: ["wolf", "falco", "mario", "luigi", "peach"] }],
+  ])("rejects %o", (input) => expect(parsePicks(input)).toBeNull());
+});
+
+describe("parseGuide", () => {
+  const form = (title: string, url: string) => {
+    const data = new FormData();
+    data.set("title", title);
+    data.set("url", url);
+    return data;
+  };
+  it("accepts an https link", () => {
+    expect(parseGuide(form(" Combos ", "https://youtu.be/x")).guide).toEqual({
+      title: "Combos",
+      url: "https://youtu.be/x",
+    });
+  });
+  it.each([
+    ["", "https://a.com"],
+    ["x", "javascript:alert(1)"],
+    ["x", "http://a.com"],
+    ["x", "nope"],
+    ["x", "https://me@a.com"],
+  ])("rejects %o %o", (title, url) => expect(parseGuide(form(title, url)).error).toBeTruthy());
+});
