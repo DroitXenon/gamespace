@@ -464,6 +464,17 @@ export const zh: Dictionary = {
   "Type a name first.": "请先输入名称。",
   "Could not rename it. Try again in a moment.": "无法重命名，请稍后再试。",
 
+  // Example
+  "Example notebook": "示例笔记",
+  "Try anything here. Changes are not saved.": "可以随意试用，改动不会保存。",
+  "Changed their story on Day 2.": "第 2 天改口了。",
+  "Says there are no Outsiders, but there should be one. Perhaps they are the Drunk.": "说没有外来者，但这个人数应该有一名。可能就是酒鬼。",
+  "Empath: 0. Beta and Theta both look good.": "共情者：0。Beta 和 Theta 都像善良。",
+  "Zeta learned that Theta or Delta is the Slayer. Delta was executed.": "Zeta 得知 Theta 和 Delta 之一是猎手。Delta 被处决。",
+  "Beta died. Empath: 1. My neighbours are now Gamma and Theta, so Gamma looks evil.": "Beta 死亡。共情者：1。现在邻近的是 Gamma 和 Theta，所以 Gamma 像邪恶。",
+  "Epsilon learned that Delta was the Poisoner.": "Epsilon 得知 Delta 是投毒者。",
+  "Nominate Gamma next. Three votes are enough with six alive.": "接下来提名 Gamma。六人存活，三票就够。",
+
   // Errors
   "Check the players and script, then try again.": "请检查玩家和剧本后重试。",
   "Could not start the notebook. Try again in a moment.": "无法创建笔记，请稍后再试。",

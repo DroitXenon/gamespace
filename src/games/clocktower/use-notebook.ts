@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { saveNotebook } from "./actions";
+import { EXAMPLE_ID } from "./example";
 import type { Notebook } from "./notebook";
 
 export type SaveStatus = "saved" | "saving" | "error" | "conflict";
@@ -52,12 +53,16 @@ export function useNotebook(id: string, initial: Notebook, initialRev: string) {
     (change: (book: Notebook) => Notebook) => {
       latest.current = change(latest.current);
       setBook(latest.current);
+      if (id === EXAMPLE_ID) {
+        saved.current = latest.current;
+        return;
+      }
       if (conflict.current) return;
       setStatus("saving");
       clearTimeout(timer.current);
       timer.current = setTimeout(flush, DELAY);
     },
-    [flush],
+    [flush, id],
   );
 
   /** After a conflict: keep this device's copy and replace the other one. */

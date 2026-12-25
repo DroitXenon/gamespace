@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CHARACTER_SETS, CHARACTERS, FIRST_NIGHT, OTHER_NIGHTS, SCRIPT_CHARACTERS } from "./characters";
 import { NARROWEST, overlaps, SEAT, seatLayout } from "./circle";
+import { exampleNotebook } from "./example";
 import { ICONS } from "./icons";
 import { JINXES, jinxesFor } from "./jinxes";
 import {
@@ -191,6 +192,17 @@ describe("notebook", () => {
       bluffs: ["chef", "monk"],
     });
     expect(parseNotebook(full)).toEqual(full);
+  });
+
+  it("has an example that could really happen", () => {
+    const example = exampleNotebook();
+    expect(parseNotebook(example)).toEqual(example);
+    // Adding the votes again agrees with the ghost votes written on the seats.
+    const unspent = example.seats.map((seat) => ({ ...seat, ghostVoteUsed: false }));
+    expect(withVotes({ ...example, votes: [], seats: unspent }, example.votes)).toEqual(example);
+    const onScript = new Set(SCRIPT_CHARACTERS.tb);
+    const named = example.seats.flatMap((s) => [...s.characters, ...s.claims.map((c) => c.character)]);
+    expect(named.filter((id) => !onScript.has(id))).toEqual([]);
   });
 
   it("opens notebooks saved before votes, claims and marks existed", () => {

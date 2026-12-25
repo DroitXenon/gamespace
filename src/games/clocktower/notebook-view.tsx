@@ -5,6 +5,7 @@ import { deleteNotebook, renameNotebook } from "./actions";
 import { CharacterList } from "./character-list";
 import { CharacterSelect } from "./character-select";
 import { TeamCounts } from "./new-form";
+import { EXAMPLE_ID } from "./example";
 import { NoteField } from "./note-field";
 import {
   LIMITS,
@@ -337,7 +338,11 @@ export function NotebookView(props: {
           </button>
         ))}
       </div>
-      <SaveLine status={status} retry={retry} overwrite={overwrite} />
+      {id === EXAMPLE_ID ? (
+        <p className="text-sm text-muted">{t("Try anything here. Changes are not saved.")}</p>
+      ) : (
+        <SaveLine status={status} retry={retry} overwrite={overwrite} />
+      )}
       <div key={tab} className={`flex flex-col gap-5 ${moved ? "rise" : ""}`}>
         {tab === "Players" && <Players book={book} update={update} />}
         {tab === "Votes" && <Votes book={book} update={update} />}
@@ -353,10 +358,12 @@ export function NotebookView(props: {
         )}
         {tab === "Rules" && <RuleList />}
       </div>
-      <div className="flex flex-wrap items-start gap-2 border-t border-line/40 pt-4">
-        <RenameNotebook id={id} title={title} />
-        <DeleteNotebook id={id} />
-      </div>
+      {id !== EXAMPLE_ID && (
+        <div className="flex flex-wrap items-start gap-2 border-t border-line/40 pt-4">
+          <RenameNotebook id={id} title={title} />
+          <DeleteNotebook id={id} />
+        </div>
+      )}
     </div>
   );
 }
