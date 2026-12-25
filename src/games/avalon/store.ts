@@ -2,8 +2,9 @@ import "server-only";
 import { randomInt } from "node:crypto";
 import type { Member } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/server";
+import { achievementsFor } from "./achievements";
 import { applyMove, createGame, MoveError, type Move, type Player, type State } from "./engine";
-import { statsFor, type Stats } from "./stats";
+import { statsFor, type FinishedGame } from "./stats";
 import { viewFor, type Snapshot } from "./view";
 
 // Members cannot read this table (see migration 0003), so everything here uses
@@ -123,17 +124,19 @@ export async function getOpenGame(member: Member): Promise<OpenGame | null> {
   };
 }
 
-/** This member's own record, newest game first. Finished games only, so no live secrets. */
-export async function getStats(member: Member): Promise<Stats> {
+/** This member's finished games, newest first. Never a game in progress, so no live secrets. */
+async function loadFinished(member: Member): Promise<FinishedGame[]> {
   const { data, error } = await createAdminClient()
     .from("avalon_games")
     .select("id, state, created_at")
     .eq("state->>phase", "done")
     .contains("state", { players: [{ id: member.id }] })
     .order("created_at", { ascending: false });
-  if (error) throw new Error(`Could not load stats: ${error.message}`);
-  return statsFor(
-    member.id,
-    data.map(({ id, state, created_at }) => ({ id, state, playedAt: created_at })),
-  );
+  if (error) throw new Error(`Could not load past games: ${error.message}`);
+  return data.map(({ id, state, created_at }) => ({ id, state, playedAt: created_at }));
 }
+
+export const getStats = async (member: Member) => statsFor(member.id, await loadFinished(member));
+
+export const getAchievements = async (member: Member) =>
+  achievementsFor(member.id, await loadFinished(member));

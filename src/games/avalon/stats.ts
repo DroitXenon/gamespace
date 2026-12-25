@@ -18,6 +18,13 @@ export type Stats = {
   games: PastGame[];
 };
 
+/** Whether this player's side won. Null if the game was ended early. */
+export function didWin({ roles, outcome }: State, player: string): boolean | null {
+  const role = roles[player];
+  if (!role || !outcome?.winner) return null;
+  return (outcome.winner === "evil") === ROLES[role].evil;
+}
+
 /** One player's record. Games closed before roles were dealt are left out. */
 export function statsFor(player: string, finished: FinishedGame[]): Stats {
   const tally = (): Tally => ({ played: 0, won: 0 });
@@ -28,8 +35,7 @@ export function statsFor(player: string, finished: FinishedGame[]): Stats {
     const role = state.roles[player];
     if (!role || !state.outcome) continue;
     const { evil } = ROLES[role];
-    const { winner } = state.outcome;
-    const won = winner && (winner === "evil") === evil;
+    const won = didWin(state, player);
     stats.games.push({ id, playedAt, role, players: state.players.length, won });
     if (won === null) continue;
     for (const count of [stats.total, evil ? stats.evil : stats.good, roles[role]]) {

@@ -44,11 +44,12 @@ export async function AvalonHome({ member }: { member: Member }) {
         {[
           ["rules", "How to play"],
           ["stats", "My stats"],
+          ["achievements", "Achievements"],
         ].map(([path, label]) => (
           <Link
             key={path}
             href={`/games/avalon/${path}`}
-            className="flex min-h-16 items-center justify-center rounded-2xl bg-avalon px-3 text-center text-lg font-bold text-on-art"
+            className="flex min-h-16 items-center justify-center rounded-2xl bg-avalon px-3 text-center text-lg font-bold text-on-art last:col-span-2"
           >
             {label}
           </Link>
