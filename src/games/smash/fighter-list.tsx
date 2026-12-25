@@ -4,29 +4,29 @@ import { NavLink, useRemembered } from "@/components/motion";
 import { Face } from "./face";
 import { FighterSearch } from "./fighter-search";
 import { searchFighters } from "./roster";
-// Types only: the filters themselves arrive as props, not in the browser bundle.
-import type { Filter } from "./styles";
+// Types only: the styles themselves arrive as props, not in the browser bundle.
+import type { Style } from "./styles";
 
 export function FighterList({
-  filters,
-  filtersById,
+  styles,
+  stylesById,
 }: {
-  filters: readonly Filter[];
-  filtersById: Record<string, Filter[]>;
+  styles: readonly Style[];
+  stylesById: Record<string, Style[]>;
 }) {
   const [query, setQuery] = useRemembered("fighter-search", "");
-  const [chosen, setChosen] = useRemembered<Filter[]>("fighter-filters", []);
-  // Each extra filter narrows the list: Fast and Sword shows fighters who are both.
+  const [chosen, setChosen] = useRemembered<Style[]>("fighter-styles", []);
+  // Each extra style narrows the list: Fast and Sword shows fighters who are both.
   const found = searchFighters(query).filter(({ id }) =>
-    chosen.every((filter) => filtersById[id].includes(filter)),
+    chosen.every((style) => stylesById[id].includes(style)),
   );
-  const toggle = (filter: Filter) =>
-    setChosen(chosen.includes(filter) ? chosen.filter((other) => other !== filter) : [...chosen, filter]);
+  const toggle = (style: Style) =>
+    setChosen(chosen.includes(style) ? chosen.filter((other) => other !== style) : [...chosen, style]);
   return (
     <>
       <FighterSearch value={query} onChange={setQuery} />
-      <div role="group" aria-label="Filters" className="mt-3 flex flex-wrap gap-2">
-        {filters.map((option) => (
+      <div role="group" aria-label="Playstyle" className="mt-3 flex flex-wrap gap-2">
+        {styles.map((option) => (
           <button
             key={option}
             type="button"

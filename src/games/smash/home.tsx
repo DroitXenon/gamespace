@@ -4,7 +4,7 @@ import { getPlayers, type Player } from "./data";
 import { Face } from "./face";
 import { FighterList } from "./fighter-list";
 import { findFighter } from "./roster";
-import { FILTERS, filtersById } from "./styles";
+import { STYLES, stylesById } from "./styles";
 import { TierList } from "./tier-list";
 
 const nameOf = (id: string) => findFighter(id)?.name ?? id;
@@ -61,9 +61,6 @@ export async function SmashHome({ member }: { member: Member }) {
   const rank = (player: Player) => (player.id === member.id ? 0 : player.picks ? 1 : 2);
   const hasPicked = players.some((player) => player.id === member.id && player.picks);
   const listed = players.toSorted((a, b) => rank(a) - rank(b));
-  const othersMains = players.flatMap((player) =>
-    player.id !== member.id && player.picks ? [player.picks.main] : [],
-  );
   return (
     <div className="flex flex-col gap-12">
       <section>
@@ -85,7 +82,7 @@ export async function SmashHome({ member }: { member: Member }) {
 
       <section>
         <h2 className="mb-4 text-2xl font-bold">Fighters</h2>
-        <FighterList filters={FILTERS} filtersById={filtersById(othersMains)} />
+        <FighterList styles={STYLES} stylesById={stylesById()} />
       </section>
 
       <TierList />
