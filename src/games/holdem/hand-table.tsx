@@ -22,10 +22,11 @@ export function HandTable() {
 
   return (
     <div className="max-w-2xl">
-      {/* Below the "All games" button (z-10), which rests on the stage's first line. */}
+      {/* Below the "All games" button (z-10), which rests on the stage's first line.
+          The grey is `posterGrey` as it is along the banner's bottom edge, so the two join without a seam. */}
       <div
         ref={stage}
-        className="z-5 -mx-4 -mt-6 rounded-b-[1.75rem] bg-[#0b6b45] px-4 pt-3 pb-4 text-center sm:mx-0 sm:mt-0 sm:rounded-t-[1.75rem] [@media(min-height:500px)]:sticky [@media(min-height:500px)]:top-(--header)"
+        className="z-5 -mx-4 -mt-6 rounded-b-[1.75rem] bg-linear-to-r from-poster to-[color-mix(in_srgb,var(--color-poster),var(--color-poster-light))] px-4 pt-3 pb-4 text-center sm:mx-0 sm:mt-0 sm:rounded-t-[1.75rem] [@media(min-height:500px)]:sticky [@media(min-height:500px)]:top-(--header)"
       >
         <p className="leading-11 font-semibold tabular-nums">
           {picked + 1} of {HANDS.length}
@@ -47,12 +48,12 @@ export function HandTable() {
               type="button"
               aria-pressed={i === picked}
               onClick={() => deal(i)}
-              className="group flex min-h-13 w-full items-center gap-4 rounded-2xl px-3.5 text-left text-lg font-semibold active:bg-surface aria-pressed:bg-ink aria-pressed:text-[#0b6b45]"
+              className="group flex min-h-13 w-full items-center gap-4 rounded-2xl px-3.5 text-left text-lg font-semibold active:bg-surface aria-pressed:bg-ink aria-pressed:text-on-art"
             >
               <span className="flex-1">{name}</span>
               <span aria-hidden className="h-2 w-[30%] rounded-full bg-[#8888]">
                 <span
-                  className="block h-full rounded-full bg-[#f2c94f] group-aria-pressed:bg-[#0b6b45]"
+                  className="block h-full rounded-full bg-[#f2c94f] group-aria-pressed:bg-on-art"
                   style={{ width: `${(HANDS.length - i) * 10}%` }}
                 />
               </span>
