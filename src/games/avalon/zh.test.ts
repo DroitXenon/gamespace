@@ -6,7 +6,8 @@ import { t } from "./t";
 import { OPTION_HINTS, ROLE_HINTS, ROLE_RULES } from "./text";
 import { zh } from "./zh";
 
-const files = readdirSync(__dirname).filter((f) => /\.tsx?$/.test(f) && !/test|^zh/.test(f));
+// The admin panel is in English.
+const files = readdirSync(__dirname).filter((f) => /\.tsx?$/.test(f) && !/test|^zh|^admin/.test(f));
 const source = files.map((f) => readFileSync(`${__dirname}/${f}`, "utf8")).join("\n");
 const literals = [...source.matchAll(/"((?:[^"\\\n]|\\.)*)"/g)].map((m) => m[1]);
 

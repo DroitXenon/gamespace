@@ -1,4 +1,5 @@
 import type { Game } from "../types";
+import { SmashAdmin } from "./admin";
 import { SmashArt } from "./art";
 import { SmashHome } from "./home";
 import { logoUrl } from "./portraits";
@@ -10,4 +11,5 @@ export const smash: Game = {
   Art: SmashArt,
   logo: logoUrl,
   Home: SmashHome,
+  Admin: SmashAdmin,
 };

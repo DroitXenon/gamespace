@@ -8,7 +8,8 @@ import { baseScript, nightOrder } from "./script";
 import { characterName, t, scriptName } from "./t";
 import { zh } from "./zh";
 
-const files = readdirSync(__dirname).filter((f) => /\.tsx?$/.test(f) && !/test|^zh|^art/.test(f));
+// The admin panel is in English.
+const files = readdirSync(__dirname).filter((f) => /\.tsx?$/.test(f) && !/test|^zh|^art|^admin/.test(f));
 const source = files.map((f) => readFileSync(`${__dirname}/${f}`, "utf8")).join("\n");
 const pages = readFileSync("src/app/(app)/games/clocktower/new/page.tsx", "utf8");
 const tables = [
