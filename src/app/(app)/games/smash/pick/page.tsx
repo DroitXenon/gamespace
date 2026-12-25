@@ -12,10 +12,11 @@ export default async function PickPage() {
   const me = (await getPlayers()).find((player) => player.id === member.id);
   return (
     <Page className="mx-auto flex w-full max-w-5xl flex-1 flex-col">
-      <div className="gutter pt-2 pb-1">
+      {/* A solid strip, because the search box stays right below it. */}
+      <div className="gutter sticky top-(--header) z-10 flex h-14 bg-ground pt-2">
         <BackLink href="/games/smash" />
-        <h1 className="display mt-4 text-3xl">Pick your main</h1>
       </div>
+      <h1 className="gutter display mt-3 pb-1 text-3xl">Pick your main</h1>
       <Picker initial={me?.picks ?? null} />
     </Page>
   );
