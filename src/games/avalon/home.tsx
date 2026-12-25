@@ -54,7 +54,7 @@ export async function AvalonHome({ member }: { member: Member }) {
         </form>
       )}
       {!game && !canOpen && (
-        <p className="text-lg">{t("No game is open yet. Ask the host to start one.")}</p>
+        <p className="text-lg">{t("No game is open yet.")}</p>
       )}
       <nav aria-label="Avalon">
         <ul className={rowsClass}>
