@@ -2,8 +2,8 @@
 
 import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, ViewTransition } from "react";
-import { createPortal } from "react-dom";
+import { useEffect, useState, ViewTransition } from "react";
+import { currentTrip, endProgress, HoldUntilFull, startProgress } from "./progress";
 
 /**
  * How the site moves. One rule: swiping back must never replay an entrance, because the phone has
@@ -14,16 +14,22 @@ let cameByLink = false;
 if (typeof window !== "undefined") {
   window.addEventListener("popstate", () => {
     cameByLink = false;
+    endProgress();
   });
 }
 const readCameByLink = () => cameByLink;
 
 const depth = (path: string) => path.split(/[?#]/)[0].split("/").filter(Boolean).length;
 
-/** A thin bar along the top while the next page loads. */
-function Loading() {
+/** Clears the bar once the link has done its work, whichever page it led to. */
+function Arrival() {
   const { pending } = useLinkStatus();
-  return pending && createPortal(<span aria-hidden className="loading-bar" />, document.body);
+  useEffect(() => {
+    if (!pending) return;
+    const mine = currentTrip();
+    return () => endProgress(mine);
+  }, [pending]);
+  return null;
 }
 
 /** A link inside the site. Going deeper slides one way and coming back slides the other. */
@@ -32,18 +38,20 @@ export function NavLink({
   children,
   ...rest
 }: React.ComponentProps<typeof Link> & { href: string }) {
-  const back = depth(href) < depth(usePathname());
+  const here = usePathname();
+  const back = depth(href) < depth(here);
   return (
     <Link
       href={href}
       transitionTypes={[back ? "nav-back" : "nav-forward"]}
       onNavigate={() => {
         cameByLink = true;
+        if (href !== here) startProgress();
       }}
       {...rest}
     >
       {children}
-      <Loading />
+      <Arrival />
     </Link>
   );
 }
@@ -71,11 +79,14 @@ export function PageTransition({ children }: { children: React.ReactNode }) {
 }
 
 /** Every page's `<main>`. */
-export function Page(props: React.ComponentProps<"main">) {
+export function Page({ children, ...rest }: React.ComponentProps<"main">) {
   const [arrived] = useState(readCameByLink);
   return (
     <PageTransition>
-      <main data-arrive={arrived ? "" : undefined} {...props} />
+      <main data-arrive={arrived ? "" : undefined} {...rest}>
+        {children}
+        <HoldUntilFull />
+      </main>
     </PageTransition>
   );
 }

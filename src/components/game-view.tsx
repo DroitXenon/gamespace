@@ -17,8 +17,9 @@ function AllGames({ chinese }: { chinese: boolean }) {
   );
 }
 
-export function GameView({ game, member }: { game: Game; member: Member }) {
+export async function GameView({ game, member }: { game: Game; member: Member }) {
   const { cover, Home } = game;
+  const home = await Home({ member });
   const chinese = game.chineseName !== undefined;
   const name = game.chineseName ?? game.name;
   return (
@@ -49,9 +50,7 @@ export function GameView({ game, member }: { game: Game; member: Member }) {
           </div>
         )}
       </Morph>
-      <div className="stagger-page gutter pt-6">
-        <Home member={member} />
-      </div>
+      <div className="stagger-page gutter pt-6">{home}</div>
     </Page>
   );
 }

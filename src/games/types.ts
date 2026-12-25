@@ -1,4 +1,4 @@
-import type { ComponentType } from "react";
+import type { ComponentType, ReactNode } from "react";
 import type { Member } from "@/lib/auth";
 
 export type Game = {
@@ -12,5 +12,6 @@ export type Game = {
   Art: ComponentType<{ className?: string }>;
   /** Official 16:9 cover for the game's own page, replacing `Art` there. It must already show the game's name. */
   cover?: string;
-  Home: ComponentType<{ member: Member }>;
+  /** Async, and awaited by the page, so the progress bar waits for its data. */
+  Home: (props: { member: Member }) => Promise<ReactNode>;
 };

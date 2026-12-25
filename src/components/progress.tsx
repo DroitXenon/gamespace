@@ -1,0 +1,104 @@
+"use client";
+
+import { use, useState } from "react";
+
+/*
+ * The bar under the header. Tapping a link starts it, the next page loads while the old one stays
+ * up, and the pages only change once the bar is full.
+ */
+
+/** Long enough to see the bar move, short enough not to feel like waiting. */
+const SHORTEST = 350;
+const FILL = 150;
+/** Pictures get this long before the page opens without them. */
+const PICTURES = 2000;
+
+type Trip = { started: number; before: Set<Element>; ready?: Promise<void> };
+
+let trip: Trip | undefined;
+let bar: HTMLElement | null = null;
+
+const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+const preloads = () => [
+  ...document.querySelectorAll<HTMLLinkElement>('link[rel="preload"][as="image"]'),
+];
+
+/** Moves the bar on from wherever it is, or from `from`. */
+function draw(to: number, ms: number, from?: number) {
+  if (!bar) return;
+  const start = from === undefined ? getComputedStyle(bar).transform : `scaleX(${from})`;
+  bar.getAnimations().forEach((animation) => animation.cancel());
+  bar.animate(
+    { transform: [start, `scaleX(${to})`] },
+    { duration: ms, easing: "cubic-bezier(0.1, 0.7, 0.2, 1)", fill: "forwards" },
+  );
+}
+
+export function startProgress() {
+  trip = { started: performance.now(), before: new Set(preloads()) };
+  if (!bar) return;
+  // The header scrolls away on long pages; the bar then sits at the top of the screen.
+  const header = document.querySelector(".site-header")?.getBoundingClientRect().bottom ?? 0;
+  bar.style.top = `max(${Math.max(header, 0)}px, env(safe-area-inset-top))`;
+  bar.style.transition = "none";
+  bar.style.opacity = "1";
+  draw(0.9, 2500, 0);
+}
+
+export const currentTrip = () => trip;
+
+/** Given a trip, does nothing if another has started since. */
+export function endProgress(only = trip) {
+  if (only !== trip) return;
+  trip = undefined;
+  if (!bar) return;
+  bar.style.transition = "opacity 200ms";
+  bar.style.opacity = "0";
+}
+
+/** Waits for the new page's main pictures, which it asks the browser to preload. */
+function pictures(before: Set<Element>) {
+  return Promise.all(
+    preloads()
+      .filter((link) => !before.has(link))
+      .map(
+        (link) =>
+          new Promise<unknown>((resolve) => {
+            const picture = new Image();
+            picture.onload = picture.onerror = resolve;
+            picture.sizes = link.imageSizes;
+            picture.srcset = link.imageSrcset;
+            if (link.href) picture.src = link.href;
+          }),
+      ),
+  );
+}
+
+async function fill(mine: Trip) {
+  const { started, before } = mine;
+  await wait(started + SHORTEST - performance.now());
+  // By now every picture has been asked for, so none is missed.
+  await Promise.race([pictures(before), wait(PICTURES)]);
+  // Someone who tapped another link is watching that one's bar now.
+  if (mine === trip) draw(1, FILL);
+  await wait(FILL);
+}
+
+/** Put last in a page: holds it back, with the old page still showing, until the bar is full. */
+export function HoldUntilFull() {
+  const [ready] = useState(() => trip && (trip.ready ??= fill(trip)));
+  if (ready) use(ready);
+  return null;
+}
+
+export function ProgressBar() {
+  return (
+    <div
+      aria-hidden
+      className="progress-bar"
+      ref={(element) => {
+        bar = element;
+      }}
+    />
+  );
+}

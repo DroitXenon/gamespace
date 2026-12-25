@@ -256,23 +256,17 @@ details[open] > :not(summary) {
   animation: hop 420ms ease-in-out 700ms;
 }
 
-.loading-bar {
+/* Moved by `src/components/progress.tsx`. */
+.progress-bar {
   position: fixed;
   z-index: 50;
   inset: 0 0 auto;
   height: 3px;
-  background: var(--color-ink);
+  background: linear-gradient(90deg, var(--color-smash), var(--color-secondary));
+  transform: scaleX(0);
   transform-origin: left;
-  /* Quick pages never show it. */
-  animation: load 6s cubic-bezier(0.1, 0.7, 0.2, 1) 150ms both;
-}
-@keyframes load {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(0.92);
-  }
+  opacity: 0;
+  pointer-events: none;
 }
 
 /*
