@@ -8,7 +8,7 @@ import { scriptName, t } from "./t";
 export async function ClocktowerHome() {
   const notebooks = await getNotebooks();
   return (
-    <div className="flex max-w-xl flex-col gap-10">
+    <div className="flex max-w-xl flex-col gap-10 pt-3">
       <section className="flex flex-col gap-4">
         <NavLink href="/games/clocktower/new" className={buttonClass}>
           {t("Start a notebook")}

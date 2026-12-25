@@ -26,7 +26,7 @@ export async function AvalonHome({ member }: { member: Member }) {
     { path: "rules", label: t("How to play"), note: null },
   ];
   return (
-    <div className="flex max-w-xl flex-col gap-8">
+    <div className="flex max-w-xl flex-col gap-8 pt-3">
       {game && (game.mine || !game.started) && (
         <NavLink
           href={`/games/avalon/${game.id}`}
