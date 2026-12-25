@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { parseGuide, parsePicks } from "./input";
+import { facts, rankOf } from "./facts";
+import { parseCombo, parseGuide, parseMatchup, parsePicks } from "./input";
+import { chart, toRow, votesFor } from "./matchups";
 import { fighters, findFighter, frameDataLinks, searchFighters } from "./roster";
 import { videos } from "./videos";
 
@@ -55,7 +57,7 @@ describe("parseGuide", () => {
     return data;
   };
   it("accepts an https link", () => {
-    expect(parseGuide(form(" Combos ", "https://youtu.be/x")).guide).toEqual({
+    expect(parseGuide(form(" Combos ", "https://youtu.be/x")).row).toEqual({
       title: "Combos",
       url: "https://youtu.be/x",
     });
@@ -75,4 +77,68 @@ it("only lists videos for real fighters, with valid YouTube ids", () => {
     list.forEach((video) => expect(video.id).toMatch(/^[\w-]{11}$/));
     expect(new Set(list.map((video) => video.id)).size).toBe(list.length);
   }
+});
+
+describe("facts", () => {
+  it("covers exactly the roster", () => {
+    expect(Object.keys(facts).sort()).toEqual(fighters.map((f) => f.id).sort());
+    Object.values(facts).forEach((entry) =>
+      expect(entry.tier).toMatch(/^(S|A)[+-]?$|^(B|C)[+-]$|^(D|E)$/),
+    );
+  });
+  it("ranks known extremes first", () => {
+    expect(rankOf("weight", facts.bowser.stats[0].weight).rank).toBe(1);
+    expect(rankOf("run", facts.sonic.stats[0].run).rank).toBe(1);
+    expect(rankOf("air", facts.yoshi.stats[0].air).rank).toBe(1);
+    expect(rankOf("fall", facts.fox.stats[0].fall).rank).toBe(1);
+    expect(rankOf("weight", 0).of).toBe(89);
+  });
+});
+
+describe("parseCombo", () => {
+  const form = (values: Record<string, string>) => {
+    const data = new FormData();
+    Object.entries(values).forEach(([key, value]) => data.set(key, value));
+    return data;
+  };
+  it("stores blank optional fields as null", () => {
+    expect(parseCombo(form({ inputs: " up tilt > up air ", percent: "", note: " " })).row).toEqual({
+      inputs: "up tilt > up air",
+      percent: null,
+      note: null,
+      url: null,
+    });
+  });
+  it.each([
+    [{ inputs: "" }],
+    [{ inputs: "x", url: "javascript:alert(1)" }],
+    [{ inputs: "x", percent: "1".repeat(21) }],
+    [{ inputs: "x", note: "n".repeat(201) }],
+  ])("rejects %o", (values) =>
+    expect(parseCombo(form(values as Record<string, string>)).error).toBeTruthy(),
+  );
+});
+
+describe("matchups", () => {
+  it("rejects mirrors, unknown fighters and odd scores", () => {
+    expect(parseMatchup("fox", "wolf", 2)).toEqual({ opponent: "wolf", score: 2 });
+    expect(parseMatchup("fox", "wolf", null)).toEqual({ opponent: "wolf", score: null });
+    for (const [opponent, score] of [
+      ["fox", 1],
+      ["goku", 1],
+      ["wolf", 3],
+      ["wolf", 0.5],
+      ["wolf", "1"],
+    ]) {
+      expect(parseMatchup("fox", opponent, score)).toBeNull();
+    }
+  });
+  it("shows opposite results from each side, including halves", () => {
+    const rows = [toRow("a", "wolf", "fox", 1), toRow("b", "fox", "wolf", 0)];
+    expect(rows[0]).toEqual({ profile_id: "a", fighter: "fox", opponent: "wolf", score: -1 });
+    expect(chart(votesFor("wolf", rows))).toEqual([
+      { label: "Slight advantage", opponents: [{ opponent: "fox", votes: 2, score: 1 }] },
+    ]);
+    expect(chart(votesFor("fox", rows))[0].label).toBe("Slight disadvantage");
+  });
 });

@@ -4,10 +4,13 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireMember } from "@/lib/auth";
 import { createUserClient } from "@/lib/supabase/server";
-import { parseGuide, parsePicks } from "./input";
+import { parseCombo, parseGuide, parseMatchup, parsePicks } from "./input";
+import { toRow } from "./matchups";
 import { findFighter } from "./roster";
 
 export type ActionState = { error?: string; added?: number } | null;
+
+const TRY_AGAIN = "Try again in a moment.";
 
 export async function savePicks(input: unknown): Promise<{ error: string }> {
   const member = await requireMember();
@@ -17,34 +20,75 @@ export async function savePicks(input: unknown): Promise<{ error: string }> {
   const { error } = await supabase
     .from("smash_players")
     .upsert({ profile_id: member.id, ...picks, updated_at: new Date().toISOString() });
-  if (error) return { error: "Could not save your picks. Try again in a moment." };
+  if (error) return { error: `Could not save your picks. ${TRY_AGAIN}` };
   revalidatePath("/games/smash", "layout");
   redirect("/games/smash");
 }
 
-export async function addGuide(
+type Table = "smash_guides" | "smash_combos";
+
+async function addEntry(
+  table: Table,
   fighter: string,
   state: ActionState,
-  form: FormData,
+  parsed: { row?: object; error?: string },
 ): Promise<ActionState> {
   const member = await requireMember();
   if (!findFighter(fighter)) return { error: "That fighter doesn't exist." };
-  const { guide, error: invalid } = parseGuide(form);
-  if (!guide) return { error: invalid };
+  if (!parsed.row) return { error: parsed.error };
   const supabase = await createUserClient();
   const { error } = await supabase
-    .from("smash_guides")
-    .insert({ ...guide, fighter, added_by: member.id });
-  if (error) return { error: "Could not add the guide. Try again in a moment." };
+    .from(table)
+    .insert({ ...parsed.row, fighter, added_by: member.id });
+  if (error) return { error: `Could not add it. ${TRY_AGAIN}` };
   revalidatePath(`/games/smash/fighters/${fighter}`);
   return { added: (state?.added ?? 0) + 1 };
 }
 
-export async function removeGuide(fighter: string, id: string) {
+/** Row level security limits this to entries the member added. */
+async function removeEntry(table: Table, fighter: string, id: string) {
   await requireMember();
   const supabase = await createUserClient();
-  // Row level security limits this to guides the member added.
-  const { error } = await supabase.from("smash_guides").delete().eq("id", id);
-  if (error) throw new Error("Could not remove the guide.");
+  const { error } = await supabase.from(table).delete().eq("id", id);
+  if (error) throw new Error("Could not remove it.");
   if (findFighter(fighter)) revalidatePath(`/games/smash/fighters/${fighter}`);
+}
+
+export async function addGuide(fighter: string, state: ActionState, form: FormData) {
+  return addEntry("smash_guides", fighter, state, parseGuide(form));
+}
+export async function addCombo(fighter: string, state: ActionState, form: FormData) {
+  return addEntry("smash_combos", fighter, state, parseCombo(form));
+}
+export async function removeGuide(fighter: string, id: string) {
+  await removeEntry("smash_guides", fighter, id);
+}
+export async function removeCombo(fighter: string, id: string) {
+  await removeEntry("smash_combos", fighter, id);
+}
+
+/** A null score clears the member's vote. */
+export async function voteMatchup(
+  fighter: string,
+  opponent: string,
+  score: number | null,
+): Promise<{ error?: string }> {
+  const member = await requireMember();
+  const vote = parseMatchup(fighter, opponent, score);
+  if (!vote) return { error: "Choose an opponent and a rating." };
+  const row = toRow(member.id, fighter, vote.opponent, vote.score ?? 0);
+  const supabase = await createUserClient();
+  const votes = supabase.from("smash_matchups");
+  const { error } =
+    vote.score === null
+      ? await votes
+          .delete()
+          .eq("profile_id", member.id)
+          .eq("fighter", row.fighter)
+          .eq("opponent", row.opponent)
+      : await votes.upsert(row, { onConflict: "profile_id,fighter,opponent" });
+  if (error) return { error: `Could not save your rating. ${TRY_AGAIN}` };
+  revalidatePath(`/games/smash/fighters/${fighter}`);
+  revalidatePath(`/games/smash/fighters/${vote.opponent}`);
+  return {};
 }
