@@ -20,8 +20,9 @@ export function GamePicker() {
             style={{ backgroundColor: first.color }}
             className={`${poster} p-4 sm:p-5 transition-transform active:scale-[0.98] motion-reduce:transform-none`}
           >
-            {first.Poster ? <first.Poster /> : <first.Art className="absolute inset-0 size-full" />}
-            <span className="display relative text-[clamp(1.35rem,6.8vw,2rem)] sm:w-min sm:text-[clamp(2rem,4.4vw,3rem)]">
+            {/* On wide screens the art keeps to the right and fades out, clear of the title. */}
+            <first.Art className="absolute inset-0 size-full sm:left-auto sm:w-[27rem] sm:[mask-image:linear-gradient(to_right,transparent,black_60%)]" />
+            <span className="display relative text-[clamp(1.35rem,6.8vw,2rem)] sm:text-[clamp(2rem,4.4vw,3rem)]">
               {first.name}
             </span>
             <span className="relative mt-1.5 text-base font-semibold">{first.summary}</span>

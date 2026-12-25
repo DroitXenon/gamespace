@@ -1,4 +1,11 @@
-/** A fighter launched off a floating stage. */
+const SPARKS = [
+  { x: 236, y: 40, size: 7 },
+  { x: 384, y: 24, size: 6 },
+  { x: 246, y: 128, size: 5 },
+  { x: 388, y: 134, size: 7 },
+];
+
+/** A Smash Ball, glowing and ready to break. */
 export function SmashArt({ className }: { className?: string }) {
   return (
     <svg
@@ -8,37 +15,39 @@ export function SmashArt({ className }: { className?: string }) {
       className={className}
     >
       <defs>
-        <linearGradient id="smash-sky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#f26d4f" />
+        <linearGradient id="smash-sky" x1="1" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#ee5a3a" />
           <stop offset="1" stopColor="#f7b267" />
         </linearGradient>
-        <linearGradient id="smash-trail" x1="0" y1="1" x2="1" y2="0">
-          <stop offset="0" stopColor="#ffe3a8" stopOpacity="0" />
-          <stop offset="1" stopColor="#fff3d6" />
+        <linearGradient id="smash-ball" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#4f8ff2" />
+          <stop offset=".5" stopColor="#6a3fc4" />
+          <stop offset="1" stopColor="#c8327a" />
         </linearGradient>
+        <clipPath id="smash-round">
+          <circle r="50" />
+        </clipPath>
       </defs>
       <rect width="400" height="300" fill="url(#smash-sky)" />
-      <path d="M0 210q70-34 140-12t130-14 130 4v112H0z" fill="#f9c784" opacity=".55" />
-      <g transform="translate(118 -4) scale(.7)">
-        <path
-          d="M196 139C232 128 292 100 330 40l26 22C318 116 262 146 199 147z"
-          fill="url(#smash-trail)"
-        />
-        <path
-          d="m350 6 9 23 23-9-9 23 23 9-23 9 9 23-23-9-9 23-9-23-23 9 9-23-23-9 23-9-9-23 23 9z"
-          fill="#fff3d6"
-        />
-        <circle cx="350" cy="52" r="19" fill="#4f8ff2" />
-        <path d="M350 33a19 19 0 0 1 0 38 26 26 0 0 0 0-38z" fill="#2c5fc0" />
-        <path d="M118 158h206l-24 26-34 8-20 26-30-12-34 10-24-32-26-6z" fill="#7a2b2f" />
-        <path d="M118 158h206l-9 10H128z" fill="#2b1023" />
-        <path d="M266 192l34-8 24-26h-22l-26 24-30 36z" fill="#561c28" />
-        <circle cx="184" cy="134" r="22" fill="#2b1023" />
-        <path d="M184 112a22 22 0 0 0-21 29 26 26 0 0 1 33-25 22 22 0 0 0-12-4z" fill="#6b2a45" />
-        <circle cx="208" cy="138" r="9" fill="#2b1023" />
-        <rect x="164" y="151" width="15" height="8" rx="4" fill="#2b1023" />
-        <rect x="189" y="151" width="15" height="8" rx="4" fill="#2b1023" />
+      <g transform="translate(316 80)">
+        <circle r="76" fill="#ffd98a" opacity=".3" />
+        <circle r="64" fill="#fff3d6" opacity=".45" />
+        <circle cx="7" cy="8" r="55" fill="#2b1023" opacity=".25" />
+        <circle r="55" fill="#f2c94f" />
+        <g clipPath="url(#smash-round)">
+          <circle r="50" fill="url(#smash-ball)" />
+          <path d="M-22-50h13V50h-13zM-50 10H50v13H-50z" fill="#fff4e4" />
+          <path d="M-50-50H50V50A72 72 0 0 0-50-50z" fill="#fff" opacity=".12" />
+        </g>
       </g>
+      {SPARKS.map(({ x, y, size }) => (
+        <path
+          key={x}
+          transform={`translate(${x} ${y}) scale(${size})`}
+          d="M0-1 .3-.3 1 0 .3.3 0 1-.3.3-1 0-.3-.3z"
+          fill="#fff4e4"
+        />
+      ))}
     </svg>
   );
 }
