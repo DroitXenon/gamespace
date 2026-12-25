@@ -14,7 +14,7 @@ export default async function MePage() {
   return (
     <Page className="gutter mx-auto flex w-full max-w-md flex-1 flex-col gap-10 pt-3 pb-[max(2rem,env(safe-area-inset-bottom))]">
       <div className="flex flex-col items-start gap-6">
-        <BackLink href="/">games</BackLink>
+        <BackLink href="/" />
         <h1 className="display text-4xl">Your page</h1>
         <PictureForm name={member.displayName} url={member.avatarUrl} />
       </div>

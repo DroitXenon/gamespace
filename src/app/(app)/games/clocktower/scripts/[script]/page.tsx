@@ -4,7 +4,7 @@ import { BASE_SCRIPTS } from "@/games/clocktower/characters";
 import { SubPage } from "@/games/clocktower/sub-page";
 import { t } from "@/games/clocktower/t";
 import { baseScript } from "@/games/clocktower/script";
-import { ScriptReference } from "@/games/clocktower/script-reference";
+import { ScriptTabs } from "@/games/clocktower/script-tabs";
 import { requireMember } from "@/lib/auth";
 
 type Props = { params: Promise<{ script: string }> };
@@ -25,7 +25,7 @@ export default async function ScriptPage({ params }: Props) {
   if (!script) notFound();
   return (
     <SubPage title={t(script.name)}>
-      <ScriptReference script={baseScript(script.id)} />
+      <ScriptTabs script={baseScript(script.id)} />
     </SubPage>
   );
 }
