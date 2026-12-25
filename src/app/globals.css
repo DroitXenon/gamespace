@@ -3,6 +3,8 @@
 @theme {
   --color-ground: #050506;
   --color-surface: #17171b;
+  --color-poster: #1c1c20;
+  --color-poster-light: #36363d;
   --color-line: #74747f;
   --color-rule: #2a2a31;
   --color-ink: #ffffff;

@@ -14,8 +14,8 @@ export function AvalonArt({ className }: { className?: string }) {
     <svg viewBox="0 0 100 100" aria-hidden className={className}>
       <defs>
         <linearGradient id="avalon-table" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#24409a" />
-          <stop offset="1" stopColor="#0b1440" />
+          <stop offset="0" stopColor="#3d63d6" />
+          <stop offset="1" stopColor="#1c2f86" />
         </linearGradient>
       </defs>
       <g transform="translate(50 50) scale(.4) translate(-270 -115)">

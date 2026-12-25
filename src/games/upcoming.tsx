@@ -3,8 +3,8 @@ import type { Game } from "./types";
 type ArtProps = { className?: string };
 
 const BANNERS = [
-  { x: 262, y: 34, color: "#2f5fd0" },
-  { x: 310, y: 14, color: "#c8323f" },
+  { x: 262, y: 34, color: "#4574e6" },
+  { x: 310, y: 14, color: "#d63c4a" },
   { x: 358, y: 34, color: "#f2c94f" },
 ];
 
@@ -15,8 +15,8 @@ function KingdomsArt({ className }: ArtProps) {
       <g transform="translate(50 50) scale(.7) translate(-310 -72)">
         {BANNERS.map(({ x, y, color }) => (
           <g key={x}>
-            <rect x={x - 2} y={y - 6} width="4" height="108" rx="2" fill="#12231c" />
-            <rect x={x - 21} y={y} width="42" height="5" rx="2.5" fill="#12231c" />
+            <rect x={x - 2} y={y - 6} width="4" height="108" rx="2" fill="#c79a2b" />
+            <rect x={x - 21} y={y} width="42" height="5" rx="2.5" fill="#c79a2b" />
             <path d={`M${x - 18} ${y + 5}h36v78l-18-14-18 14z`} fill={color} />
             <circle cx={x} cy={y + 34} r="9" fill="#fff4e4" />
           </g>
@@ -66,13 +66,7 @@ function HoldemArt({ className }: ArtProps) {
 }
 
 /** Shown on the main page, but not playable yet. Once built, a game moves to `registry.ts`. */
-export const upcoming: Pick<Game, "slug" | "name" | "color" | "shade" | "Art">[] = [
-  {
-    slug: "three-kingdoms",
-    name: "War of the Three Kingdoms",
-    color: "#7fd1a5",
-    shade: "#3f9f78",
-    Art: KingdomsArt,
-  },
-  { slug: "holdem", name: "Texas Hold'em", color: "#c3adff", shade: "#9270ea", Art: HoldemArt },
+export const upcoming: Pick<Game, "slug" | "name" | "Art">[] = [
+  { slug: "three-kingdoms", name: "War of the Three Kingdoms", Art: KingdomsArt },
+  { slug: "holdem", name: "Texas Hold'em", Art: HoldemArt },
 ];
