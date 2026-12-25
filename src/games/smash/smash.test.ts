@@ -1,4 +1,4 @@
-import { shuffledSuggestions, STYLES, stylesOf } from "./suggestions";
+import { STYLES, stylesById, stylesOf } from "./styles";
 import { combos } from "./combos";
 import { describe, expect, it } from "vitest";
 import { facts, rankOf } from "./facts";
@@ -156,12 +156,11 @@ describe("combos", () => {
   });
 });
 
-describe("suggestions", () => {
-  it("offers the whole roster once, in some order", () => {
-    const ids = shuffledSuggestions().map((suggestion) => suggestion.id);
-    expect(ids.toSorted()).toEqual(fighters.map((f) => f.id).toSorted());
+describe("styles", () => {
+  it("covers the whole roster", () => {
+    expect(Object.keys(stylesById()).toSorted()).toEqual(fighters.map((f) => f.id).toSorted());
   });
-  it("has enough fighters in every style to show three more", () => {
+  it("has a useful number of fighters in every style", () => {
     for (const style of STYLES) {
       const count = fighters.filter((f) => stylesOf(f.id).includes(style)).length;
       expect(count, style).toBeGreaterThanOrEqual(6);
@@ -170,6 +169,7 @@ describe("suggestions", () => {
   it("tags speed and weight from the stats, for every form", () => {
     expect(stylesOf("sonic")).toContain("Fast");
     expect(stylesOf("bowser")).toContain("Heavy");
+    expect(stylesOf("little_mac")).toContain("Fighting");
     expect(stylesOf("pyra_mythra")).not.toContain("Fast");
     expect(stylesOf("pokemon_trainer")).not.toContain("Heavy");
   });

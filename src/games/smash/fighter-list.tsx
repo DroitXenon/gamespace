@@ -4,13 +4,35 @@ import { NavLink, useRemembered } from "@/components/motion";
 import { Face } from "./face";
 import { FighterSearch } from "./fighter-search";
 import { searchFighters } from "./roster";
+// Types only: the styles themselves arrive as props, not in the browser bundle.
+import type { Style } from "./styles";
 
-export function FighterList() {
+export function FighterList({
+  styles,
+  stylesById,
+}: {
+  styles: readonly Style[];
+  stylesById: Record<string, Style[]>;
+}) {
   const [query, setQuery] = useRemembered("fighter-search", "");
-  const found = searchFighters(query);
+  const [style, setStyle] = useRemembered<Style | null>("fighter-style", null);
+  const found = searchFighters(query).filter(({ id }) => !style || stylesById[id].includes(style));
   return (
     <>
       <FighterSearch value={query} onChange={setQuery} />
+      <div role="group" aria-label="Playstyle" className="mt-3 flex flex-wrap gap-2">
+        {styles.map((option) => (
+          <button
+            key={option}
+            type="button"
+            aria-pressed={style === option}
+            onClick={() => setStyle(style === option ? null : option)}
+            className="min-h-11 rounded-full bg-surface px-4 font-semibold aria-pressed:bg-ink aria-pressed:text-ground"
+          >
+            {option}
+          </button>
+        ))}
+      </div>
       <ul className="mt-5 grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-5 lg:grid-cols-7">
         {found.map(({ id, name }) => (
           <li key={id}>

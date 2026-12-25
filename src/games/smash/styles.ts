@@ -1,13 +1,18 @@
 import { facts, type Stats } from "./facts";
 import { fighters } from "./roster";
 
-export const STYLES = ["Fast", "Heavy", "Sword", "Projectiles", "Easy to learn"] as const;
+export const STYLES = ["Fast", "Heavy", "Sword", "Fighting", "Projectiles", "Easy to learn"] as const;
 export type Style = (typeof STYLES)[number];
 
 /** Our own judgement, unlike Fast and Heavy, which come from the stats. */
 const TAGGED: Record<Exclude<Style, "Fast" | "Heavy">, string[]> = {
   Sword:
     "link young_link toon_link marth lucina roy chrom ike cloud corrin robin shulk meta_knight pit dark_pit mii_swordfighter hero byleth sephiroth pyra_mythra sora".split(
+      " ",
+    ),
+  // Mostly punches, kicks and throws.
+  Fighting:
+    "mario dr_mario luigi donkey_kong captain_falcon ganondorf lucario little_mac ryu ken incineroar terry kazuya mii_brawler".split(
       " ",
     ),
   Projectiles:
@@ -31,24 +36,6 @@ export function stylesOf(id: string): Style[] {
   });
 }
 
-export type Suggestion = {
-  id: string;
-  name: string;
-  intro: string;
-  tier: string;
-  styles: Style[];
-};
-
-/** The whole roster in a random order. */
-export function shuffledSuggestions(): Suggestion[] {
-  return fighters
-    .map(({ id, name }) => ({ order: Math.random(), id, name }))
-    .sort((a, b) => a.order - b.order)
-    .map(({ id, name }) => ({
-      id,
-      name,
-      intro: facts[id].intro,
-      tier: facts[id].tier,
-      styles: stylesOf(id),
-    }));
-}
+/** Every fighter's styles, for the filters. Worked out on the server, so the facts stay out of the browser bundle. */
+export const stylesById = (): Record<string, Style[]> =>
+  Object.fromEntries(fighters.map(({ id }) => [id, stylesOf(id)]));

@@ -3,9 +3,8 @@ import type { Member } from "@/lib/auth";
 import { getPlayers, type Player } from "./data";
 import { Face } from "./face";
 import { FighterList } from "./fighter-list";
-import { FindMain } from "./find-main";
 import { findFighter } from "./roster";
-import { shuffledSuggestions, STYLES } from "./suggestions";
+import { STYLES, stylesById } from "./styles";
 import { TierList } from "./tier-list";
 
 const nameOf = (id: string) => findFighter(id)?.name ?? id;
@@ -61,38 +60,29 @@ export async function SmashHome({ member }: { member: Member }) {
   const players = await getPlayers();
   const rank = (player: Player) => (player.id === member.id ? 0 : player.picks ? 1 : 2);
   const hasPicked = players.some((player) => player.id === member.id && player.picks);
-  // Until they pick, the member sees suggestions instead of their own empty row.
-  const listed = players
-    .filter((player) => hasPicked || player.id !== member.id)
-    .toSorted((a, b) => rank(a) - rank(b));
+  const listed = players.toSorted((a, b) => rank(a) - rank(b));
   return (
     <div className="flex flex-col gap-12">
-      {!hasPicked && <FindMain all={shuffledSuggestions()} styles={STYLES} />}
-
-      {listed.length > 0 && (
-        <section>
-          <div className="flex min-h-11 items-center justify-between gap-4">
-            <h2 className="text-2xl font-bold">Mains</h2>
-            {hasPicked && (
-              <NavLink
-                href="/games/smash/pick"
-                className="flex min-h-11 items-center font-semibold underline underline-offset-4"
-              >
-                Change yours
-              </NavLink>
-            )}
-          </div>
-          <ul className="mt-3 border-t border-rule">
-            {listed.map((player) => (
-              <PlayerRow key={player.id} player={player} isMe={player.id === member.id} />
-            ))}
-          </ul>
-        </section>
-      )}
+      <section>
+        <div className="flex min-h-11 items-center justify-between gap-4">
+          <h2 className="text-2xl font-bold">Mains</h2>
+          <NavLink
+            href="/games/smash/pick"
+            className="flex min-h-11 items-center font-semibold underline underline-offset-4"
+          >
+            {hasPicked ? "Change yours" : "Pick your main"}
+          </NavLink>
+        </div>
+        <ul className="mt-3 border-t border-rule">
+          {listed.map((player) => (
+            <PlayerRow key={player.id} player={player} isMe={player.id === member.id} />
+          ))}
+        </ul>
+      </section>
 
       <section>
         <h2 className="mb-4 text-2xl font-bold">Fighters</h2>
-        <FighterList />
+        <FighterList styles={STYLES} stylesById={stylesById()} />
       </section>
 
       <TierList />
