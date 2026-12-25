@@ -1,3 +1,5 @@
+import { chineseNames } from "./chinese-names";
+
 export type Fighter = {
   /** Stored in the database and used in URLs, so never rename one. */
   id: string;
@@ -130,12 +132,14 @@ const simplify = (text: string) =>
     .normalize("NFD")
     .toLowerCase()
     .replace(/&/g, "and")
-    .replace(/[^a-z0-9]/g, "");
+    .replace(/[^\p{L}\p{N}]/gu, "");
 
-/** Forgives case, accents and punctuation: "rob" finds R.O.B., "pokemon" finds Pokémon Trainer. */
+/** Forgives case, accents and punctuation: "rob" finds R.O.B., "pokemon" finds Pokémon Trainer. Chinese names work too. */
 export function searchFighters(query: string) {
   const wanted = simplify(query);
-  return fighters.filter((fighter) => simplify(fighter.name).includes(wanted));
+  return fighters.filter(({ id, name }) =>
+    [name, chineseNames[id]].some((known) => simplify(known).includes(wanted)),
+  );
 }
 
 /** Page names on smashmatchup.com that differ from our ids. */

@@ -1,11 +1,14 @@
 import Link from "next/link";
 import { canOpenGames, type Member } from "@/lib/auth";
+import { getLang } from "@/lib/lang";
 import { newGame } from "./actions";
 import { buttonClass, rowsClass } from "./parts";
 import { winRate } from "./stats";
 import { getOpenGame, getRecord } from "./store";
+import { avalonText } from "./t";
 
 export async function AvalonHome({ member }: { member: Member }) {
+  const t = avalonText(await getLang());
   const [game, canOpen, { stats, achievements }] = await Promise.all([
     getOpenGame(member),
     canOpenGames(),
@@ -13,13 +16,16 @@ export async function AvalonHome({ member }: { member: Member }) {
   ]);
   const rate = winRate(stats.total);
   const pages = [
-    { path: "stats", label: "My stats", note: rate && `${rate} won` },
+    { path: "stats", label: t("My stats"), note: rate && t("{rate} won", { rate }) },
     {
       path: "achievements",
-      label: "Achievements",
-      note: `${achievements.filter((a) => a.earned).length} of ${achievements.length}`,
+      label: t("Achievements"),
+      note: t("{done} of {goal}", {
+        done: achievements.filter((a) => a.earned).length,
+        goal: achievements.length,
+      }),
     },
-    { path: "rules", label: "How to play", note: null },
+    { path: "rules", label: t("How to play"), note: null },
   ];
   return (
     <div className="flex max-w-xl flex-col gap-8">
@@ -29,30 +35,33 @@ export async function AvalonHome({ member }: { member: Member }) {
           className="flex min-h-16 items-center justify-between gap-3 rounded-2xl border border-avalon px-5 py-4"
         >
           <span className="min-w-0">
-            <span className="block text-lg font-bold">Game</span>
+            <span className="block text-lg font-bold">{t("Game")}</span>
             <span className="text-muted">
-              {game.players} {game.players === 1 ? "player" : "players"}
-              {game.started && ", in progress"}
+              {t(game.players === 1 ? "{n} player" : "{n} players", { n: game.players })}
+              {game.started && t(", in progress")}
             </span>
           </span>
-          <span className="shrink-0 font-bold text-avalon">{game.mine ? "Return" : "Join"}</span>
+          <span className="shrink-0 font-bold text-avalon">
+            {game.mine ? t("Return") : t("Join")}
+          </span>
         </Link>
       )}
       {game?.started && !game.mine && (
-        <p className="text-lg">A game is in progress. You can join the next one.</p>
+        <p className="text-lg">{t("A game is in progress. You can join the next one.")}</p>
       )}
       <section className="flex flex-col gap-4">
         {!game && canOpen && (
           <form action={newGame}>
-            <button className={buttonClass}>Start a new game</button>
+            <button className={buttonClass}>{t("Start a new game")}</button>
           </form>
         )}
         {!game && !canOpen && (
-          <p className="text-lg">No game is open yet. Ask the host to start one.</p>
+          <p className="text-lg">{t("No game is open yet. Ask the host to start one.")}</p>
         )}
         <p className="text-muted">
-          For 5 to 10 people in the same room, each with their own phone. The host starts the game;
-          everyone else opens this page and joins.
+          {t(
+            "For 5 to 10 people in the same room, each with their own phone. The host starts the game; everyone else opens this page and joins.",
+          )}
         </p>
       </section>
       <nav aria-label="Avalon">
@@ -65,7 +74,16 @@ export async function AvalonHome({ member }: { member: Member }) {
               >
                 <span className="flex-1">{label}</span>
                 {note && <span className="text-base font-normal text-muted">{note}</span>}
-                <svg viewBox="0 0 20 20" aria-hidden className="size-4 text-avalon" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <svg
+                  viewBox="0 0 20 20"
+                  aria-hidden
+                  className="size-4 text-avalon"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
                   <path d="M8 4l6 6-6 6" />
                 </svg>
               </Link>

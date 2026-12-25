@@ -1,14 +1,14 @@
 import Link from "next/link";
 import type { Member } from "@/lib/auth";
+import type { Translate } from "@/lib/i18n";
+import { getLang } from "@/lib/lang";
 import { getPlayers, type Player } from "./data";
 import { Face } from "./face";
 import { FighterList } from "./fighter-list";
 import { FindMain } from "./find-main";
-import { findFighter } from "./roster";
 import { shuffledSuggestions, STYLES } from "./suggestions";
+import { fighterName, smashText } from "./t";
 import { TierList } from "./tier-list";
-
-const nameOf = (id: string) => findFighter(id)?.name ?? id;
 
 /** Stands in for a fighter until someone picks one. */
 function MysteryFace() {
@@ -30,27 +30,29 @@ function MysteryFace() {
 }
 
 /** Every row shares these columns, so faces and names line up down the page. */
-function PlayerRow({ player, isMe }: { player: Player; isMe: boolean }) {
+function PlayerRow({ t, player, isMe }: { t: Translate; player: Player; isMe: boolean }) {
   const { name, picks } = player;
   return (
     <li className="grid grid-cols-[6rem_minmax(0,1fr)] items-center gap-x-4 border-b border-rule py-3 sm:grid-cols-[8rem_minmax(0,1fr)]">
       {picks ? <Face id={picks.main} /> : <MysteryFace />}
       <div>
-        <p className="truncate text-sm text-muted">{isMe ? "You" : name}</p>
+        <p className="truncate text-sm text-muted">{isMe ? t("You") : name}</p>
         {picks ? (
           <>
             <Link
               href={`/games/smash/fighters/${picks.main}`}
               className="-my-2 inline-block py-2 text-xl leading-7 font-bold text-smash"
             >
-              {nameOf(picks.main)}
+              {fighterName(t, picks.main)}
             </Link>
             {picks.secondaries.length > 0 && (
-              <p className="text-sm text-muted">{picks.secondaries.map(nameOf).join(", ")}</p>
+              <p className="text-sm text-muted">
+                {t.list(picks.secondaries.map((id) => fighterName(t, id)))}
+              </p>
             )}
           </>
         ) : (
-          <p className="leading-7">Still deciding</p>
+          <p className="leading-7">{t("Still deciding")}</p>
         )}
       </div>
     </li>
@@ -58,6 +60,7 @@ function PlayerRow({ player, isMe }: { player: Player; isMe: boolean }) {
 }
 
 export async function SmashHome({ member }: { member: Member }) {
+  const t = smashText(await getLang());
   const players = await getPlayers();
   const rank = (player: Player) => (player.id === member.id ? 0 : player.picks ? 1 : 2);
   const hasPicked = players.some((player) => player.id === member.id && player.picks);
@@ -72,34 +75,36 @@ export async function SmashHome({ member }: { member: Member }) {
       {listed.length > 0 && (
         <section>
           <div className="flex min-h-11 items-center justify-between gap-4">
-            <h2 className="text-2xl font-bold">Our mains</h2>
+            <h2 className="text-2xl font-bold">{t("Our mains")}</h2>
             {hasPicked && (
               <Link
                 href="/games/smash/pick"
                 className="flex min-h-11 items-center font-semibold underline underline-offset-4"
               >
-                Change yours
+                {t("Change yours")}
               </Link>
             )}
           </div>
           <ul className="mt-3 border-t border-rule">
             {listed.map((player) => (
-              <PlayerRow key={player.id} player={player} isMe={player.id === member.id} />
+              <PlayerRow t={t} key={player.id} player={player} isMe={player.id === member.id} />
             ))}
           </ul>
         </section>
       )}
 
       <section>
-        <h2 className="text-2xl font-bold">Fighters</h2>
-        <p className="mt-1 mb-4 text-muted">Tutorials, frame data and guides for each one.</p>
+        <h2 className="text-2xl font-bold">{t("Fighters")}</h2>
+        <p className="mt-1 mb-4 text-muted">
+          {t("Tutorials, frame data and guides for each one.")}
+        </p>
         <FighterList />
       </section>
 
       <TierList />
 
       <p className="text-sm text-muted">
-        Cover and fighter art belong to Nintendo and the characters&apos; owners.
+        {t("Cover and fighter art belong to Nintendo and the characters' owners.")}
       </p>
     </div>
   );

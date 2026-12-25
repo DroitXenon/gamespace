@@ -55,7 +55,7 @@ describe("lobby", () => {
     expect(() => lobby(11)).toThrow(/full/);
   });
   it("limits special evil roles to the evil seats", () => {
-    expect(startProblem(5, ["morgana", "mordred"])).toMatch(/at most 1/);
+    expect(startProblem(5, ["morgana", "mordred"])?.values).toEqual({ players: 5, spare: 1 });
     expect(startProblem(7, ["morgana", "mordred"])).toBeNull();
     expect(startProblem(10, ["percival", "morgana", "mordred", "oberon"])).toBeNull();
   });

@@ -196,6 +196,9 @@ export const SCRIPT_CHARACTERS: Readonly<Record<BaseScript, readonly string[]>> 
 
 export const wikiUrl = ({ name }: Character) =>
   `https://wiki.bloodontheclocktower.com/${encodeURIComponent(name.replaceAll(" ", "_"))}`;
+/** The Chinese edition's wiki, by Chinese name. */
+export const chineseWikiUrl = (name: string) =>
+  `https://clocktower-wiki.gstonegames.com/index.php?title=${encodeURIComponent(name)}`;
 
 export const isEvil = (team: Team) => team === "minion" || team === "demon";
 

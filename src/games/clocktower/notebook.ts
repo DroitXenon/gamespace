@@ -1,3 +1,4 @@
+import type { Translate } from "@/lib/i18n";
 import type { Team } from "./characters";
 import { cleanScript, clip, type Script } from "./script";
 
@@ -32,18 +33,20 @@ export const MAX_LOG = 40;
 export const LIMITS = { title: 60, name: 30, seatNote: 1000, log: 2000, notes: 4000 };
 
 /** Travellers are extra: they never count towards these numbers. */
-export function teamCounts(players: number): Record<"townsfolk" | "outsider" | "minion" | "demon", number> | null {
+export function teamCounts(
+  players: number,
+): Record<"townsfolk" | "outsider" | "minion" | "demon", number> | null {
   if (!Number.isInteger(players) || players < MIN_PLAYERS || players > MAX_PLAYERS) return null;
   const outsider = players < 7 ? players - 5 : (players - 7) % 3;
   const minion = players < 7 ? 1 : Math.floor((players - 7) / 3) + 1;
   return { townsfolk: players - outsider - minion - 1, outsider, minion, demon: 1 };
 }
 
-export const phaseLabel = (index: number) =>
-  `${index % 2 === 0 ? "Night" : "Day"} ${Math.floor(index / 2) + 1}`;
+export const phaseLabel = (t: Translate, index: number) =>
+  t(index % 2 === 0 ? "Night {n}" : "Day {n}", { n: Math.floor(index / 2) + 1 });
 
-export const seatName = (book: Pick<Notebook, "seats">, seat: Seat) =>
-  seat.name.trim() || `Seat ${book.seats.indexOf(seat) + 1}`;
+export const seatName = (t: Translate, book: Pick<Notebook, "seats">, seat: Seat) =>
+  seat.name.trim() || t("Seat {n}", { n: book.seats.indexOf(seat) + 1 });
 
 export function newSeat(id: string, name = "", traveller = false): Seat {
   return {
@@ -99,7 +102,8 @@ export function parseNotebook(input: unknown): Notebook | null {
   if (!isRecord(input) || !isRecord(input.script)) return null;
   const script = cleanScript(input.script.name, input.script.characters);
   if (!script || !Array.isArray(input.seats) || !Array.isArray(input.log)) return null;
-  if (input.seats.length < 1 || input.seats.length > MAX_SEATS || input.log.length > MAX_LOG) return null;
+  if (input.seats.length < 1 || input.seats.length > MAX_SEATS || input.log.length > MAX_LOG)
+    return null;
 
   const seats: Seat[] = [];
   for (const raw of input.seats) {

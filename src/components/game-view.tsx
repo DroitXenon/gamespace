@@ -2,23 +2,26 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Game } from "@/games/types";
 import type { Member } from "@/lib/auth";
+import { getLang } from "@/lib/lang";
 import { PosterArt, posterGrey } from "./poster-art";
 
 const banner = "relative flex flex-col justify-between overflow-hidden p-4 sm:rounded-2xl sm:p-6";
 
-function AllGames() {
+function AllGames({ chinese }: { chinese: boolean }) {
   return (
     <Link
       href="/"
       className="relative flex min-h-11 items-center self-start rounded-full bg-on-art px-4 font-semibold text-ink"
     >
-      All games
+      {chinese ? "全部游戏" : "All games"}
     </Link>
   );
 }
 
-export function GameView({ game, member }: { game: Game; member: Member }) {
-  const { name, cover, Home } = game;
+export async function GameView({ game, member }: { game: Game; member: Member }) {
+  const { cover, Home } = game;
+  const chinese = game.chineseName !== undefined && (await getLang()) === "zh";
+  const name = chinese ? game.chineseName : game.name;
   return (
     <main className="mx-auto w-full max-w-5xl flex-1 pb-[max(2rem,env(safe-area-inset-bottom))]">
       {cover ? (
@@ -32,7 +35,7 @@ export function GameView({ game, member }: { game: Game; member: Member }) {
             sizes="(min-width: 1024px) 1024px, 100vw"
             className="object-cover object-bottom"
           />
-          <AllGames />
+          <AllGames chinese={chinese} />
           <h1 className="sr-only">{name}</h1>
         </div>
       ) : (
@@ -41,7 +44,7 @@ export function GameView({ game, member }: { game: Game; member: Member }) {
             game={game}
             icon="top-5 right-5 size-24 min-[380px]:size-32 sm:top-8 sm:right-8 sm:size-52"
           />
-          <AllGames />
+          <AllGames chinese={chinese} />
           <h1 className="display relative text-[clamp(2rem,9vw,4rem)]">{name}</h1>
         </div>
       )}

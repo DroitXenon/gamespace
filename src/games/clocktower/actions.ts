@@ -4,15 +4,19 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireMember } from "@/lib/auth";
+import { getLang } from "@/lib/lang";
 import { createUserClient } from "@/lib/supabase/server";
 import { isNotebookId } from "./data";
 import { LIMITS, parseNotebook } from "./notebook";
 import { clip } from "./script";
+import { clocktowerText } from "./t";
+
+const failed = async (text: string) => ({ error: clocktowerText(await getLang())(text) });
 
 export async function createNotebook(title: unknown, input: unknown): Promise<{ error: string }> {
   const member = await requireMember();
   const book = parseNotebook(input);
-  if (!book) return { error: "Check the players and script, then try again." };
+  if (!book) return failed("Check the players and script, then try again.");
   const supabase = await createUserClient();
   const { data, error } = await supabase
     .from("clocktower_notebooks")
@@ -23,7 +27,7 @@ export async function createNotebook(title: unknown, input: unknown): Promise<{ 
     })
     .select("id")
     .single();
-  if (error) return { error: "Could not start the notebook. Try again in a moment." };
+  if (error) return failed("Could not start the notebook. Try again in a moment.");
   revalidatePath("/games/clocktower", "layout");
   redirect(`/games/clocktower/${data.id}`);
 }
@@ -59,7 +63,7 @@ export async function deleteNotebook(id: string): Promise<{ error: string }> {
   const { error } = isNotebookId(id)
     ? await supabase.from("clocktower_notebooks").delete().eq("id", id)
     : { error: true };
-  if (error) return { error: "Could not delete it. Try again in a moment." };
+  if (error) return failed("Could not delete it. Try again in a moment.");
   revalidatePath("/games/clocktower", "layout");
   redirect("/games/clocktower");
 }

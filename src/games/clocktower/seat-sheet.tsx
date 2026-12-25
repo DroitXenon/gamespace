@@ -5,6 +5,7 @@ import { CHARACTERS, TEAMS, type Character } from "./characters";
 import { LIMITS, leanOf, seatName, type Notebook, type Seat } from "./notebook";
 import { choiceClass, inputClass, quietButtonClass, textareaClass } from "./parts";
 import { charactersOf } from "./script";
+import { characterName, useClocktowerText } from "./t";
 
 function choicesFor(book: Notebook, seat: Seat): Character[] {
   const onScript = charactersOf(book.script).filter((c) => c.team !== "other");
@@ -31,6 +32,7 @@ export function SeatSheet({
   onRemove: () => void;
   onClose: () => void;
 }) {
+  const t = useClocktowerText();
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     dialog.current?.showModal();
@@ -52,7 +54,7 @@ export function SeatSheet({
   return (
     <dialog
       ref={dialog}
-      aria-label={seatName(book, seat)}
+      aria-label={seatName(t, book, seat)}
       onClose={onClose}
       onClick={(event) => {
         if (event.target === event.currentTarget) event.currentTarget.close();
@@ -61,9 +63,12 @@ export function SeatSheet({
     >
       <div className="gutter flex flex-col gap-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
         <div className="sticky top-0 z-10 flex items-center justify-between gap-3 bg-ground py-3">
-          <h2 className="min-w-0 truncate text-2xl font-bold">{seatName(book, seat)}</h2>
-          <button onClick={() => dialog.current?.close()} className={`${quietButtonClass} shrink-0`}>
-            Done
+          <h2 className="min-w-0 truncate text-2xl font-bold">{seatName(t, book, seat)}</h2>
+          <button
+            onClick={() => dialog.current?.close()}
+            className={`${quietButtonClass} shrink-0`}
+          >
+            {t("Done")}
           </button>
         </div>
 
@@ -73,7 +78,7 @@ export function SeatSheet({
             onClick={() => onChange({ dead: !seat.dead, ghostVoteUsed: false })}
             className={choiceClass(seat.dead)}
           >
-            Dead
+            {t("Dead")}
           </button>
           {seat.dead && (
             <button
@@ -81,7 +86,7 @@ export function SeatSheet({
               onClick={() => onChange({ ghostVoteUsed: !seat.ghostVoteUsed })}
               className={choiceClass(seat.ghostVoteUsed)}
             >
-              Ghost vote used
+              {t("Ghost vote used")}
             </button>
           )}
           {(["good", "evil"] as const).map((lean) => (
@@ -91,31 +96,39 @@ export function SeatSheet({
               onClick={() => onChange({ lean: seat.lean === lean ? null : lean })}
               className={choiceClass(seat.lean === lean)}
             >
-              {isMe ? (lean === "good" ? "Good" : "Evil") : lean === "good" ? "Seems good" : "Seems evil"}
+              {isMe
+                ? lean === "good"
+                  ? t("Good")
+                  : t("Evil")
+                : lean === "good"
+                  ? t("Seems good")
+                  : t("Seems evil")}
             </button>
           ))}
         </div>
 
         <label className="flex flex-col gap-1.5 font-medium">
-          Notes
+          {t("Notes")}
           <textarea
             rows={3}
             value={seat.note}
             maxLength={LIMITS.seatNote}
-            placeholder={isMe ? "What you've told people" : "Claims, votes, who they talked to"}
+            placeholder={
+              isMe ? t("What you've told people") : t("Claims, votes, who they talked to")
+            }
             onChange={(event) => onChange({ note: event.target.value })}
             className={`${textareaClass} font-normal`}
           />
         </label>
 
         <section className="flex flex-col gap-4">
-          <h3 className="text-xl font-bold">{isMe ? "Your character" : "Could be"}</h3>
+          <h3 className="text-xl font-bold">{isMe ? t("Your character") : t("Could be")}</h3>
           {TEAMS.map(({ id: team, label }) => {
             const members = choices.filter((c) => c.team === team);
             return (
               members.length > 0 && (
-                <div key={team} role="group" aria-label={label}>
-                  <h4 className="mb-2 text-sm font-semibold text-muted">{label}</h4>
+                <div key={team} role="group" aria-label={t(label)}>
+                  <h4 className="mb-2 text-sm font-semibold text-muted">{t(label)}</h4>
                   <div className="flex flex-wrap gap-2">
                     {members.map((character) => {
                       const picked = seat.characters.includes(character.id);
@@ -126,7 +139,7 @@ export function SeatSheet({
                           onClick={() => toggle(character)}
                           className={choiceClass(picked)}
                         >
-                          {character.name}
+                          {characterName(t, character)}
                         </button>
                       );
                     })}
@@ -138,9 +151,9 @@ export function SeatSheet({
         </section>
 
         <section className="flex flex-col gap-3">
-          <h3 className="text-xl font-bold">Seat</h3>
+          <h3 className="text-xl font-bold">{t("Seat")}</h3>
           <label className="flex flex-col gap-1.5 font-medium">
-            Name
+            {t("Name")}
             <input
               value={seat.name}
               maxLength={LIMITS.name}
@@ -152,7 +165,7 @@ export function SeatSheet({
           <div className="flex flex-wrap gap-2">
             {!isMe && (
               <button onClick={onMe} className={quietButtonClass}>
-                This is me
+                {t("This is me")}
               </button>
             )}
             <button
@@ -160,22 +173,27 @@ export function SeatSheet({
               onClick={() => onChange({ traveller: !seat.traveller, characters: [] })}
               className={choiceClass(seat.traveller)}
             >
-              Traveller
+              {t("Traveller")}
             </button>
             <button onClick={() => onMove(1)} className={quietButtonClass}>
-              Move clockwise
+              {t("Move clockwise")}
             </button>
             <button onClick={() => onMove(-1)} className={quietButtonClass}>
-              Move anticlockwise
+              {t("Move anticlockwise")}
             </button>
             {book.seats.length > 1 && (
               <button
                 onClick={() => {
-                  if (window.confirm(`Remove ${seatName(book, seat)} and your notes on them?`)) onRemove();
+                  if (
+                    window.confirm(
+                      t("Remove {name} and your notes on them?", { name: seatName(t, book, seat) }),
+                    )
+                  )
+                    onRemove();
                 }}
                 className={`${quietButtonClass} text-danger`}
               >
-                Remove
+                {t("Remove")}
               </button>
             )}
           </div>

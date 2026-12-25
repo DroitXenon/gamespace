@@ -1,3 +1,5 @@
+import { fill, type Message, type Values } from "@/lib/i18n";
+
 /** The rules of Avalon. Pure: no database, no clock, and randomness is passed in. */
 
 export const ROLES = {
@@ -85,11 +87,18 @@ export type Move =
   | { type: "vote"; approve: boolean }
   | { type: "card"; success: boolean };
 
-/** A move the rules do not allow. The message is safe to show to the player. */
-export class MoveError extends Error {}
+/** A move the rules do not allow. The message is safe to show, translated, to the player. */
+export class MoveError extends Error {
+  constructor(
+    readonly text: string,
+    readonly values?: Values,
+  ) {
+    super(fill(text, values));
+  }
+}
 
-function check(ok: unknown, message: string): asserts ok {
-  if (!ok) throw new MoveError(message);
+function check(ok: unknown, text: string, values?: Values): asserts ok {
+  if (!ok) throw new MoveError(text, values);
 }
 
 /** A whole number from 0 up to, not including, max. */
@@ -139,14 +148,20 @@ export const failsNeeded = (players: number, quest: number) =>
   players >= 7 && quest === 3 ? 2 : 1;
 
 /** Why the game cannot start yet, or null if it can. */
-export function startProblem(players: number, options: OptionalRole[]): string | null {
+export function startProblem(players: number, options: OptionalRole[]): Message | null {
   if (players < MIN_PLAYERS) {
     const missing = MIN_PLAYERS - players;
-    return `Needs ${missing} more ${missing === 1 ? "player" : "players"}.`;
+    return {
+      text: missing === 1 ? "Needs 1 more player." : "Needs {missing} more players.",
+      values: { missing },
+    };
   }
   const spare = evilCount(players) - 1;
   if (options.filter(isEvil).length > spare) {
-    return `With ${players} players, pick at most ${spare} of Morgana, Mordred and Oberon.`;
+    return {
+      text: "With {players} players, pick at most {spare} of Morgana, Mordred and Oberon.",
+      values: { players, spare },
+    };
   }
   return null;
 }
@@ -265,7 +280,7 @@ export function applyMove(state: State, actor: Player, move: Move, random: Rando
       inPhase("lobby");
       check(isHost, "Only the host can do that.");
       const problem = startProblem(players.length, state.options);
-      check(!problem, problem ?? "");
+      if (problem) throw new MoveError(problem.text, problem.values);
       const deck = shuffle(dealtRoles(players.length, state.options), random);
       return enter(state, "reveal", {
         roles: Object.fromEntries(players.map((p, i) => [p.id, deck[i]])),
@@ -289,7 +304,7 @@ export function applyMove(state: State, actor: Player, move: Move, random: Rando
       check(players[state.leader].id === actor.id, "Only the leader picks the team.");
       const team = players.map((p) => p.id).filter((id) => move.team.includes(id));
       const size = teamSizes(players.length)[state.quests.length];
-      check(team.length === size, `Pick ${size} players.`);
+      check(team.length === size, "Pick {size} players.", { size });
       return enter(state, "vote", { team, votes: {} });
     }
     case "vote": {

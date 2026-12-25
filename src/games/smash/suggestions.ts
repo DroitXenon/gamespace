@@ -1,5 +1,7 @@
+import type { Lang } from "@/lib/i18n";
 import { facts, type Stats } from "./facts";
 import { fighters } from "./roster";
+import { zhIntros } from "./zh-intros";
 
 export const STYLES = ["Fast", "Heavy", "Sword", "Projectiles", "Easy to learn"] as const;
 export type Style = (typeof STYLES)[number];
@@ -33,8 +35,8 @@ export function stylesOf(id: string): Style[] {
 
 export type Suggestion = {
   id: string;
-  name: string;
-  intro: string;
+  /** In both languages, so switching doesn't reshuffle the cards. */
+  intro: Record<Lang, string>;
   tier: string;
   styles: Style[];
 };
@@ -42,12 +44,11 @@ export type Suggestion = {
 /** The whole roster in a random order. */
 export function shuffledSuggestions(): Suggestion[] {
   return fighters
-    .map(({ id, name }) => ({ order: Math.random(), id, name }))
+    .map(({ id }) => ({ order: Math.random(), id }))
     .sort((a, b) => a.order - b.order)
-    .map(({ id, name }) => ({
+    .map(({ id }) => ({
       id,
-      name,
-      intro: facts[id].intro,
+      intro: { en: facts[id].intro, zh: zhIntros[id] },
       tier: facts[id].tier,
       styles: stylesOf(id),
     }));

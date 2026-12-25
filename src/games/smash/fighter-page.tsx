@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { BackLink } from "@/components/back-link";
 import type { Member } from "@/lib/auth";
+import { getLang } from "@/lib/lang";
 import { getCombos, getGuides, getMatchupVotes, getPlayers, type Player } from "./data";
 import { combos as knownCombos } from "./combos";
 import { AddEntry, RemoveEntry } from "./entry-forms";
@@ -11,11 +12,12 @@ import { KeyStats, TierBadge } from "./fighter-facts";
 import { MatchupVote } from "./matchup-vote";
 import { chart } from "./matchups";
 import { bodyUrl } from "./portraits";
-import { findFighter, frameDataLinks, winRatesUrl, type Fighter } from "./roster";
+import { frameDataLinks, winRatesUrl, type Fighter } from "./roster";
+import { fighterName, smashText } from "./t";
 import { VideoList } from "./video-list";
 import { videos } from "./videos";
-
-const namesOf = (players: Player[]) => players.map((player) => player.name).join(", ");
+import { chineseCombo } from "./zh-combos";
+import { zhIntros } from "./zh-intros";
 
 const SECTIONS = ["Stats", "Tutorials", "Combos", "Matchups", "Guides", "Links"];
 
@@ -71,7 +73,11 @@ function Foldout({ label, children }: { label: string; children: React.ReactNode
 }
 
 export async function FighterPage({ fighter, member }: { fighter: Fighter; member: Member }) {
-  const { id, name } = fighter;
+  const { id } = fighter;
+  const t = smashText(await getLang());
+  const chinese = t.lang === "zh";
+  const name = fighterName(t, id);
+  const namesOf = (list: Player[]) => t.list(list.map((player) => player.name));
   const [players, guides, combos, votes] = await Promise.all([
     getPlayers(),
     getGuides(id),
@@ -80,7 +86,7 @@ export async function FighterPage({ fighter, member }: { fighter: Fighter; membe
   ]);
   const about = facts[id];
   const authors = new Map(players.map((player) => [player.id, player.name]));
-  const authorOf = (profileId: string) => authors.get(profileId) ?? "a member";
+  const authorOf = (profileId: string) => authors.get(profileId) ?? t("a member");
   const mains = players.filter(({ picks }) => picks?.main === id);
   const secondaries = players.filter(({ picks }) => picks?.secondaries.includes(id));
   const tutorials = videos[id] ?? [];
@@ -88,13 +94,13 @@ export async function FighterPage({ fighter, member }: { fighter: Fighter; membe
     votes.filter((vote) => vote.profileId === member.id).map((vote) => [vote.opponent, vote.score]),
   );
   const youtube = `https://www.youtube.com/results?${new URLSearchParams({
-    search_query: `Smash Ultimate ${name} guide`,
+    search_query: chinese ? `任天堂明星大乱斗 ${name} 教学` : `Smash Ultimate ${name} guide`,
   })}`;
 
   return (
     <main className="gutter mx-auto flex w-full max-w-2xl flex-1 flex-col gap-12 pt-2 pb-[max(2rem,env(safe-area-inset-bottom))]">
       <header>
-        <BackLink href="/games/smash">Smash Ultimate</BackLink>
+        <BackLink href="/games/smash">{t("Back to Smash Ultimate")}</BackLink>
         <div className="relative mt-3 h-72 overflow-hidden rounded-2xl bg-linear-to-b from-smash-deep to-smash sm:h-96">
           <Image
             decoding="sync"
@@ -111,16 +117,18 @@ export async function FighterPage({ fighter, member }: { fighter: Fighter; membe
         </h1>
         <div className="mt-4 flex items-start justify-between gap-5">
           <div>
-            <p className="text-lg leading-snug">{about.intro}</p>
+            <p className="text-lg leading-snug">{chinese ? zhIntros[id] : about.intro}</p>
             <p className="mt-3 text-muted">
-              From {about.series}. {mains.length > 0 && <>Mained by {namesOf(mains)}. </>}
-              {secondaries.length > 0 && <>Secondary for {namesOf(secondaries)}.</>}
-              {mains.length + secondaries.length === 0 && <>Nobody here plays them yet.</>}
+              {t("From {series}.", { series: t(about.series) })}
+              {mains.length > 0 && t(" Mained by {names}.", { names: namesOf(mains) })}
+              {secondaries.length > 0 &&
+                t(" Secondary for {names}.", { names: namesOf(secondaries) })}
+              {mains.length + secondaries.length === 0 && t(" Nobody here plays them yet.")}
             </p>
           </div>
-          <TierBadge tier={about.tier} />
+          <TierBadge t={t} tier={about.tier} />
         </div>
-        <nav aria-label="On this page" className="-mx-4 mt-5 overflow-x-auto px-4">
+        <nav aria-label={t("On this page")} className="-mx-4 mt-5 overflow-x-auto px-4">
           <ul className="flex w-max gap-2">
             {SECTIONS.map((section) => (
               <li key={section}>
@@ -128,7 +136,7 @@ export async function FighterPage({ fighter, member }: { fighter: Fighter; membe
                   href={`#${section.toLowerCase()}`}
                   className="flex min-h-11 items-center rounded-full bg-surface px-4 font-semibold"
                 >
-                  {section}
+                  {t(section)}
                 </a>
               </li>
             ))}
@@ -136,58 +144,66 @@ export async function FighterPage({ fighter, member }: { fighter: Fighter; membe
         </nav>
       </header>
 
-      <Section id="stats" title="Key stats">
-        <KeyStats facts={about} />
+      <Section id="stats" title={t("Key stats")}>
+        <KeyStats t={t} facts={about} />
         <p className="mt-3 text-sm text-muted">
-          Tier from LumiRank, February 2025. Stats from{" "}
+          {t("Tier from LumiRank, February 2025. Stats from ")}
           <a href={`https://www.ssbwiki.com/${about.wiki}`} className="underline">
             SmashWiki
           </a>
-          , shared under{" "}
+          {t(", shared under ")}
           <a href="https://creativecommons.org/licenses/by-sa/4.0/" className="underline">
             CC BY-SA 4.0
           </a>
-          .
+          {t(".")}
         </p>
       </Section>
 
-      <Section id="tutorials" title="Tutorials">
+      <Section id="tutorials" title={t("Tutorials")}>
         {tutorials.length > 0 ? (
           <VideoList videos={tutorials} />
         ) : (
-          <p className="text-muted">IzAwSmash has no Ultimate tutorial for {name}.</p>
+          <p className="text-muted">
+            {t("IzAwSmash has no Ultimate tutorial for {name}.", { name })}
+          </p>
         )}
         <div className="mt-4 flex border-y border-rule">
-          <LinkRow href={youtube} title="Find more videos" detail="Search YouTube" />
+          <LinkRow href={youtube} title={t("Find more videos")} detail={t("Search YouTube")} />
         </div>
       </Section>
 
-      <Section id="combos" title="Combos">
+      <Section id="combos" title={t("Combos")}>
         <ul className="border-t border-rule">
-          {knownCombos[id].map(({ moves, when }) => (
-            <li key={moves} className="border-b border-rule py-3">
-              <p className="text-lg leading-snug font-semibold">{moves}</p>
-              {when && <p className="text-smash">{when}</p>}
-            </li>
-          ))}
+          {(chinese ? knownCombos[id].map(chineseCombo) : knownCombos[id]).map(
+            ({ moves, when }) => (
+              <li key={moves} className="border-b border-rule py-3">
+                <p className="text-lg leading-snug font-semibold">{moves}</p>
+                {when && <p className="text-smash">{when}</p>}
+              </li>
+            ),
+          )}
           {combos.map((combo) => (
             <li key={combo.id} className="flex items-center gap-2 border-b border-rule py-3">
               <div className="min-w-0 flex-1">
                 <p className="text-lg leading-snug font-semibold break-words">{combo.inputs}</p>
-                {combo.percent && <p className="text-smash">Works at {combo.percent}</p>}
+                {combo.percent && (
+                  <p className="text-smash">
+                    {t("Works at {percent}", { percent: combo.percent })}
+                  </p>
+                )}
                 {combo.note && <p className="break-words">{combo.note}</p>}
                 <p className="text-sm text-muted">
-                  Added by {authorOf(combo.addedBy)}
+                  {t("Added by {name}", { name: authorOf(combo.addedBy) })}
                   {combo.url && (
                     <>
-                      .{" "}
+                      {t(".")}{" "}
                       <a
                         href={combo.url}
                         target="_blank"
                         rel="noreferrer"
                         className="-my-3 inline-block py-3 underline underline-offset-4"
                       >
-                        Watch clip
+                        {t("Watch clip")}
                       </a>
                     </>
                   )}
@@ -199,35 +215,37 @@ export async function FighterPage({ fighter, member }: { fighter: Fighter; membe
             </li>
           ))}
         </ul>
-        <Foldout label="Add a combo">
+        <Foldout label={t("Add a combo")}>
           <AddEntry kind="combo" fighter={id} />
         </Foldout>
         <p className="mt-3 text-sm text-muted">
-          Shortened from{" "}
+          {t("Shortened from ")}
           <a href={`https://www.ssbwiki.com/${about.wiki}`} className="underline">
             SmashWiki
-          </a>{" "}
-          (CC BY-SA 4.0). Weight and how they steer away can break a combo.
+          </a>
+          {t(" (CC BY-SA 4.0). Weight and how they steer away can break a combo.")}
         </p>
       </Section>
 
-      <Section id="matchups" title="Matchup chart">
+      <Section id="matchups" title={t("Matchup chart")}>
         <div className="mb-4 flex border-y border-rule">
           <LinkRow
             href={winRatesUrl(id)}
-            title={`${name} tournament win rates`}
-            detail="Every matchup, on Smash Matchup"
+            title={t("{name} tournament win rates", { name })}
+            detail={t("Every matchup, on Smash Matchup")}
           />
         </div>
         <p className="mb-4 text-muted">
           {votes.length > 0
-            ? `How ${name} does against each fighter, averaged from your group's ratings.`
-            : "Your group hasn't rated any matchups yet. Add the first one below."}
+            ? t("How {name} does against each fighter, averaged from your group's ratings.", {
+                name,
+              })
+            : t("Your group hasn't rated any matchups yet. Add the first one below.")}
         </p>
         <div className="border-t border-rule">
           {chart(votes).map(({ label, opponents }) => (
             <div key={label} className="border-b border-rule py-4">
-              <h3 className="mb-2 font-semibold">{label}</h3>
+              <h3 className="mb-2 font-semibold">{t(label)}</h3>
               <ul className="grid grid-cols-4 gap-2 sm:grid-cols-6">
                 {opponents.map(({ opponent, votes: count }) => (
                   <li key={opponent}>
@@ -238,10 +256,10 @@ export async function FighterPage({ fighter, member }: { fighter: Fighter; membe
                     >
                       <Face id={opponent} />
                       <span className="mt-1 block text-sm leading-tight">
-                        {findFighter(opponent)?.name}
+                        {fighterName(t, opponent)}
                       </span>
                       <span className="block text-sm text-muted">
-                        {count} {count === 1 ? "vote" : "votes"}
+                        {t(count === 1 ? "{n} vote" : "{n} votes", { n: count })}
                       </span>
                     </Link>
                   </li>
@@ -249,21 +267,26 @@ export async function FighterPage({ fighter, member }: { fighter: Fighter; membe
               </ul>
             </div>
           ))}
-          <Foldout label="Rate a matchup">
+          <Foldout label={t("Rate a matchup")}>
             <MatchupVote fighter={fighter} mine={mine} />
           </Foldout>
         </div>
       </Section>
 
-      <Section id="guides" title="Guides from friends">
-        {guides.length === 0 && <p className="mb-3 text-muted">Nobody has shared one yet.</p>}
+      <Section id="guides" title={t("Guides from friends")}>
+        {guides.length === 0 && (
+          <p className="mb-3 text-muted">{t("Nobody has shared one yet.")}</p>
+        )}
         <ul className="border-t border-rule">
           {guides.map((guide) => (
             <li key={guide.id} className="flex items-center gap-2 border-b border-rule">
               <LinkRow
                 href={guide.url}
                 title={guide.title}
-                detail={`${new URL(guide.url).hostname.replace(/^www\./, "")}, added by ${authorOf(guide.addedBy)}`}
+                detail={t("{site}, added by {name}", {
+                  site: new URL(guide.url).hostname.replace(/^www\./, ""),
+                  name: authorOf(guide.addedBy),
+                })}
               />
               {guide.addedBy === member.id && (
                 <RemoveEntry kind="guide" fighter={id} id={guide.id} title={guide.title} />
@@ -271,23 +294,27 @@ export async function FighterPage({ fighter, member }: { fighter: Fighter; membe
             </li>
           ))}
         </ul>
-        <Foldout label="Add a guide">
+        <Foldout label={t("Add a guide")}>
           <AddEntry kind="guide" fighter={id} />
         </Foldout>
       </Section>
 
-      <Section id="links" title="Look it up">
+      <Section id="links" title={t("Look it up")}>
         <ul className="border-t border-rule">
           {frameDataLinks(fighter).map(({ label, url }) => (
             <li key={url} className="flex border-b border-rule">
-              <LinkRow href={url} title={`${label} frame data`} detail="Ultimate Frame Data" />
+              <LinkRow
+                href={url}
+                title={t("{name} frame data", { name: label === fighter.name ? name : t(label) })}
+                detail={t("Ultimate Frame Data")}
+              />
             </li>
           ))}
           <li className="flex border-b border-rule">
             <LinkRow
               href={`https://www.ssbwiki.com/${about.wiki}`}
-              title={`${name} on SmashWiki`}
-              detail="Moves, history and changes"
+              title={t("{name} on SmashWiki", { name })}
+              detail={t("Moves, history and changes")}
             />
           </li>
         </ul>

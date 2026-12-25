@@ -12,6 +12,7 @@ import {
   teamCounts,
 } from "./notebook";
 import { baseScript, charactersOf, cleanScript, nightOrder, parseScriptFile } from "./script";
+import { clocktowerText } from "./t";
 
 const seats = (count: number) => Array.from({ length: count }, (_, i) => newSeat(`s${i + 1}`));
 const book = (changes = {}) => ({
@@ -87,7 +88,7 @@ describe("notebook", () => {
   });
 
   it("labels nights and days in turn", () => {
-    expect([0, 1, 2, 3].map(phaseLabel)).toEqual(["Night 1", "Day 1", "Night 2", "Day 2"]);
+    expect([0, 1, 2, 3].map((n) => phaseLabel(clocktowerText("en"), n))).toEqual(["Night 1", "Day 1", "Night 2", "Day 2"]);
   });
 
   it("counts votes from the living", () => {

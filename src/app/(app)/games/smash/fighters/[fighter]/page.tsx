@@ -2,12 +2,15 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { FighterPage } from "@/games/smash/fighter-page";
 import { findFighter } from "@/games/smash/roster";
+import { fighterName, smashText } from "@/games/smash/t";
 import { requireMember } from "@/lib/auth";
+import { getLang } from "@/lib/lang";
 
 type Props = { params: Promise<{ fighter: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  return { title: findFighter((await params).fighter)?.name };
+  const fighter = findFighter((await params).fighter);
+  return { title: fighter && fighterName(smashText(await getLang()), fighter.id) };
 }
 
 export default async function Page({ params }: Props) {

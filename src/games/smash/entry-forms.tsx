@@ -2,6 +2,7 @@
 
 import { startTransition, useActionState, useTransition } from "react";
 import { addCombo, addGuide, removeCombo, removeGuide, type ActionState } from "./actions";
+import { useSmashText } from "./t";
 
 type Field = {
   name: string;
@@ -39,25 +40,27 @@ type Kind = keyof typeof kinds;
 
 export function RemoveEntry(props: { kind: Kind; fighter: string; id: string; title: string }) {
   const { kind, fighter, id, title } = props;
+  const t = useSmashText();
   const [removing, startRemoving] = useTransition();
   return (
     <button
       type="button"
       disabled={removing}
-      aria-label={`Remove ${title}`}
+      aria-label={t("Remove {title}", { title })}
       onClick={() => {
-        if (window.confirm(`Remove "${title}"?`)) {
+        if (window.confirm(t('Remove "{title}"?', { title }))) {
           startRemoving(() => kinds[kind].remove(fighter, id));
         }
       }}
       className="min-h-11 pl-3 text-muted underline underline-offset-4 disabled:opacity-60"
     >
-      {removing ? "Removing..." : "Remove"}
+      {removing ? t("Removing...") : t("Remove")}
     </button>
   );
 }
 
 export function AddEntry({ kind, fighter }: { kind: Kind; fighter: string }) {
+  const t = useSmashText();
   const { add, fields, submit } = kinds[kind];
   const [state, action, pending] = useActionState<ActionState, FormData>(
     add.bind(null, fighter),
@@ -74,10 +77,11 @@ export function AddEntry({ kind, fighter }: { kind: Kind; fighter: string }) {
       }}
       className="flex flex-col gap-4"
     >
-      {fields.map(({ name, label, optional, ...rest }) => (
+      {fields.map(({ name, label, optional, placeholder, ...rest }) => (
         <div key={name} className="flex flex-col gap-1.5">
           <label htmlFor={`${kind}-${name}`} className="font-medium">
-            {label} {optional && <span className="font-normal text-muted">(optional)</span>}
+            {t(label)}{" "}
+            {optional && <span className="font-normal text-muted">{t("(optional)")}</span>}
           </label>
           <input
             id={`${kind}-${name}`}
@@ -85,6 +89,7 @@ export function AddEntry({ kind, fighter }: { kind: Kind; fighter: string }) {
             required={!optional}
             autoComplete="off"
             className="h-14 w-full rounded-xl border border-line bg-surface px-4 text-lg placeholder:text-muted"
+            placeholder={placeholder && t(placeholder)}
             {...rest}
           />
         </div>
@@ -96,7 +101,7 @@ export function AddEntry({ kind, fighter }: { kind: Kind; fighter: string }) {
         disabled={pending}
         className="h-14 rounded-full bg-ink px-6 text-lg font-bold text-ground disabled:opacity-60"
       >
-        {pending ? "Adding..." : submit}
+        {pending ? t("Adding...") : t(submit)}
       </button>
     </form>
   );

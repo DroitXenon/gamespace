@@ -5,6 +5,8 @@ export type Game = {
   /** Used in the URL: /games/<slug> */
   slug: string;
   name: string;
+  /** Shown on the game's own pages in Chinese. */
+  chineseName?: string;
   summary: string;
   /** Decorative icon that fills a 100x100 viewBox, for a dark grey background. No shadow of its own. */
   Art: ComponentType<{ className?: string }>;

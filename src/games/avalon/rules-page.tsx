@@ -7,18 +7,12 @@ import {
   teamSizes,
   type Role,
 } from "./engine";
-import { headingClass, rowsClass, SubPage } from "./parts";
-
-const ROLE_RULES: Record<Role, string> = {
-  merlin: "Sees who is evil, except Mordred. Must hint without being found out.",
-  percival: "Sees Merlin. If Morgana is in, sees both but not which is which.",
-  servant: "Knows nothing. Works it out from votes, quests and talk.",
-  assassin: "Gets one guess at Merlin if good wins three quests.",
-  morgana: "Looks like Merlin to Percival.",
-  mordred: "Stays hidden from Merlin.",
-  oberon: "Doesn't know the other evil players, and they don't know him. Merlin sees him.",
-  minion: "Has no special power, but knows the other evil players.",
-};
+import { getLang } from "@/lib/lang";
+import type { Translate } from "@/lib/i18n";
+import { headingClass, rowsClass } from "./parts";
+import { SubPage } from "./sub-page";
+import { avalonText } from "./t";
+import { ROLE_RULES } from "./text";
 
 const COUNTS = Array.from({ length: MAX_PLAYERS - MIN_PLAYERS + 1 }, (_, i) => MIN_PLAYERS + i);
 
@@ -31,90 +25,109 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-function Roles({ evil }: { evil: boolean }) {
+function Roles({ t, evil }: { t: Translate; evil: boolean }) {
   return (
     <dl className={rowsClass}>
       {(Object.keys(ROLES) as Role[])
         .filter((role) => ROLES[role].evil === evil)
         .map((role) => (
           <div key={role} className="py-3">
-            <dt className={`text-lg font-semibold ${evil ? "text-evil" : "text-avalon"}`}>{ROLES[role].name}</dt>
-            <dd>{ROLE_RULES[role]}</dd>
+            <dt className={`text-lg font-semibold ${evil ? "text-evil" : "text-avalon"}`}>
+              {t(ROLES[role].name)}
+            </dt>
+            <dd>{t(ROLE_RULES[role])}</dd>
           </div>
         ))}
     </dl>
   );
 }
 
-export function RulesPage() {
+export async function RulesPage() {
+  const t = avalonText(await getLang());
   return (
-    <SubPage title="How to play">
+    <SubPage title={t("How to play")}>
       <p className="text-lg">
-        Everyone is secretly good or evil. Good tries to complete three of five quests. Evil hides
-        among them and tries to make three fail. Lying is allowed.
+        {t(
+          "Everyone is secretly good or evil. Good tries to complete three of five quests. Evil hides among them and tries to make three fail. Lying is allowed.",
+        )}
       </p>
 
-      <Section title="Each round">
+      <Section title={t("Each round")}>
         <ol className="flex list-decimal flex-col gap-4 pl-7 marker:font-bold marker:text-avalon">
           <li>
-            <strong>Pick a team.</strong> The leader chooses who goes on the quest. Talk it over out
-            loud first.
+            <strong>{t("Pick a team.")}</strong>
+            {t(" The leader chooses who goes on the quest. Talk it over out loud first.")}
           </li>
           <li>
-            <strong>Vote.</strong> Everyone approves or rejects the team, and all votes are then
-            shown. It needs more than half to approve, so a tie is a rejection.
+            <strong>{t("Vote.")}</strong>
+            {t(
+              " Everyone approves or rejects the team, and all votes are then shown. It needs more than half to approve, so a tie is a rejection.",
+            )}
           </li>
           <li>
-            <strong>If it&apos;s rejected,</strong> the next player leads and picks a new team.{" "}
-            {MAX_REJECTIONS} rejections in a row and evil wins the game.
+            <strong>{t("If it's rejected,")}</strong>
+            {t(
+              " the next player leads and picks a new team. {max} rejections in a row and evil wins the game.",
+              { max: MAX_REJECTIONS },
+            )}
           </li>
           <li>
-            <strong>If it&apos;s approved,</strong> each person on the team secretly plays Success or
-            Fail. Good players can only play Success. Evil players may play either.
+            <strong>{t("If it's approved,")}</strong>
+            {t(
+              " each person on the team secretly plays Success or Fail. Good players can only play Success. Evil players may play either.",
+            )}
           </li>
           <li>
-            <strong>See the result.</strong> One Fail sinks the quest. You see how many Fails there
-            were, never who played them. Then the next player leads.
+            <strong>{t("See the result.")}</strong>
+            {t(
+              " One Fail sinks the quest. You see how many Fails there were, never who played them. Then the next player leads.",
+            )}
           </li>
         </ol>
       </Section>
 
-      <Section title="Who wins">
+      <Section title={t("Who wins")}>
         <p>
-          <strong>Evil wins</strong> if three quests fail, or if {MAX_REJECTIONS} teams in a row are
-          rejected.
+          <strong>{t("Evil wins")}</strong>
+          {t(" if three quests fail, or if {max} teams in a row are rejected.", {
+            max: MAX_REJECTIONS,
+          })}
         </p>
         <p>
-          <strong>If three quests succeed,</strong> the Assassin names who they think is Merlin. If
-          they are right, evil wins after all. If not, good wins.
+          <strong>{t("If three quests succeed,")}</strong>
+          {t(
+            " the Assassin names who they think is Merlin. If they are right, evil wins after all. If not, good wins.",
+          )}
         </p>
       </Section>
 
-      <Section title="Roles">
+      <Section title={t("Roles")}>
         <p>
-          Merlin and the Assassin are in every game. The host can add Percival, Morgana, Mordred and
-          Oberon. Everyone else is a Loyal servant or a Minion. Evil players know each other, apart
-          from Oberon.
+          {t(
+            "Merlin and the Assassin are in every game. The host can add Percival, Morgana, Mordred and Oberon. Everyone else is a Loyal servant or a Minion. Evil players know each other, apart from Oberon.",
+          )}
         </p>
-        <h3 className="mt-2 text-muted">Good</h3>
-        <Roles evil={false} />
-        <h3 className="mt-2 text-muted">Evil</h3>
-        <Roles evil />
+        <h3 className="mt-2 text-muted">{t("Good")}</h3>
+        <Roles t={t} evil={false} />
+        <h3 className="mt-2 text-muted">{t("Evil")}</h3>
+        <Roles t={t} evil />
       </Section>
 
-      <Section title="Team sizes">
+      <Section title={t("Team sizes")}>
         <table className="w-full text-center tabular-nums">
           <caption className="pb-3 text-left text-muted">
-            How many are evil, and how many go on each quest.
+            {t("How many are evil, and how many go on each quest.")}
           </caption>
           <thead>
             <tr className="text-sm">
-              <th scope="col" className="py-2 text-left">Players</th>
-              <th scope="col">Evil</th>
+              <th scope="col" className="py-2 text-left">
+                {t("Players")}
+              </th>
+              <th scope="col">{t("Evil")}</th>
               {[1, 2, 3, 4, 5].map((quest) => (
                 <th key={quest} scope="col">
                   <span aria-hidden>Q{quest}</span>
-                  <span className="sr-only">Quest {quest}</span>
+                  <span className="sr-only">{t("Quest {n}", { n: quest })}</span>
                 </th>
               ))}
             </tr>
@@ -122,7 +135,9 @@ export function RulesPage() {
           <tbody>
             {COUNTS.map((count) => (
               <tr key={count} className="border-t border-white/10">
-                <th scope="row" className="py-2.5 text-left">{count}</th>
+                <th scope="row" className="py-2.5 text-left">
+                  {count}
+                </th>
                 <td className="font-bold text-evil">{evilCount(count)}</td>
                 {teamSizes(count).map((size, quest) => (
                   <td key={quest}>{size}</td>
@@ -131,13 +146,14 @@ export function RulesPage() {
             ))}
           </tbody>
         </table>
-        <p>With 7 or more players, quest 4 only fails if there are two Fails.</p>
+        <p>{t("With 7 or more players, quest 4 only fails if there are two Fails.")}</p>
       </Section>
 
-      <Section title="On your phones">
+      <Section title={t("On your phones")}>
         <p>
-          Your phone deals your role, collects votes and cards, and counts them. Talking, bluffing
-          and accusing happen around the table. Keep your role to yourself until the game is over.
+          {t(
+            "Your phone deals your role, collects votes and cards, and counts them. Talking, bluffing and accusing happen around the table. Keep your role to yourself until the game is over.",
+          )}
         </p>
       </Section>
     </SubPage>

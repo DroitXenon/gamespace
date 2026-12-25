@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Player } from "./engine";
 import { quietButtonClass } from "./parts";
+import { useAvalonText } from "./t";
 
 type Drag = { players: Player[]; from: number; startY: number; dy: number; tops: number[]; step: number };
 
@@ -32,6 +33,7 @@ export function SeatList({
   onOrder: (order: string[]) => void;
   onRemove: (id: string) => void;
 }) {
+  const t = useAvalonText();
   const list = useRef<HTMLOListElement>(null);
   const refocus = useRef<string | null>(null);
   const [drag, setDrag] = useState<Drag | null>(null);
@@ -79,7 +81,11 @@ export function SeatList({
           >
             <button
               data-handle={player.id}
-              aria-label={`Move ${player.name}, seat ${i + 1} of ${shown.length}. Use the up and down arrow keys.`}
+              aria-label={t("Move {name}, seat {n} of {total}. Use the up and down arrow keys.", {
+                name: player.name,
+                n: i + 1,
+                total: shown.length,
+              })}
               onBlur={() => {
                 if (refocus.current === player.id && !pending) refocus.current = null;
               }}
@@ -122,16 +128,16 @@ export function SeatList({
             </button>
             <span className="min-w-0 flex-1 text-lg font-semibold break-words select-none">
               {player.name}
-              {player.id === me && <span className="font-normal text-muted"> (host)</span>}
+              {player.id === me && <span className="font-normal text-muted">{t(" (host)")}</span>}
             </span>
             {player.id !== me && (
               <button
                 disabled={pending}
-                aria-label={`Remove ${player.name}`}
+                aria-label={t("Remove {name}", { name: player.name })}
                 onClick={() => onRemove(player.id)}
                 className={`${quietButtonClass} shrink-0`}
               >
-                Remove
+                {t("Remove")}
               </button>
             )}
           </li>

@@ -5,8 +5,11 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { play, rematch } from "./actions";
 import type { Move } from "./engine";
-import { BackToAvalon, buttonClass, History, QuestTrack, quietButtonClass } from "./parts";
+import type { Translate } from "@/lib/i18n";
+import { buttonClass, History, QuestTrack, quietButtonClass } from "./parts";
 import { Assassin, Lobby, PickTeam, Quest, Result, Reveal, RoleCard, Vote } from "./phases";
+import { BackToAvalon } from "./sub-page";
+import { useAvalonText } from "./t";
 import type { Snapshot, View } from "./view";
 
 const POLL_MS = 2000;
@@ -55,28 +58,46 @@ function useSnapshot(id: string, initial: Snapshot) {
   return { snapshot, accept, offline };
 }
 
-function title(view: View) {
+function title(t: Translate, view: View) {
   switch (view.phase) {
     case "lobby":
-      return "Gather the table";
+      return t("Gather the table");
     case "reveal":
-      return "Your role";
+      return t("Your role");
     case "team":
-      return `Quest ${view.quests.length + 1}: the team`;
+      return t("Quest {n}: the team", { n: view.quests.length + 1 });
     case "vote":
-      return "Vote on the team";
+      return t("Vote on the team");
     case "quest":
-      return `Quest ${view.quests.length + 1}`;
+      return t("Quest {n}", { n: view.quests.length + 1 });
     case "assassin":
-      return "Find Merlin";
+      return t("Find Merlin");
     case "done":
-      return view.outcome?.winner ? `${view.outcome.winner} wins` : "Game over";
+      if (!view.outcome?.winner) return t("Game over");
+      return view.outcome.winner === "good" ? t("Good wins") : t("Evil wins");
   }
 }
 
-const PHASES = { lobby: Lobby, reveal: Reveal, team: PickTeam, vote: Vote, quest: Quest, assassin: Assassin, done: Result };
+const PHASES = {
+  lobby: Lobby,
+  reveal: Reveal,
+  team: PickTeam,
+  vote: Vote,
+  quest: Quest,
+  assassin: Assassin,
+  done: Result,
+};
 
-export function Room({ id, initial, canOpen }: { id: string; initial: Snapshot; canOpen: boolean }) {
+export function Room({
+  id,
+  initial,
+  canOpen,
+}: {
+  id: string;
+  initial: Snapshot;
+  canOpen: boolean;
+}) {
+  const t = useAvalonText();
   const { snapshot, accept, offline } = useSnapshot(id, initial);
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
@@ -86,7 +107,10 @@ export function Room({ id, initial, canOpen }: { id: string; initial: Snapshot; 
   const Phase = PHASES[phase];
   const underway = phase !== "lobby" && phase !== "done";
 
-  function run<T extends object>(task: () => Promise<T | { error: string }>, done: (reply: T) => void) {
+  function run<T extends object>(
+    task: () => Promise<T | { error: string }>,
+    done: (reply: T) => void,
+  ) {
     startTransition(async () => {
       setError(null);
       try {
@@ -94,28 +118,37 @@ export function Room({ id, initial, canOpen }: { id: string; initial: Snapshot; 
         if ("error" in reply) setError(String(reply.error));
         else done(reply);
       } catch {
-        setError("Could not reach the server. Try again.");
+        setError(t("Could not reach the server. Try again."));
       }
     });
   }
   const send = (move: Move) =>
-    run<{ snapshot: Snapshot }>(() => play(id, turn, move), (reply) => accept(reply.snapshot));
+    run<{ snapshot: Snapshot }>(
+      () => play(id, turn, move),
+      (reply) => accept(reply.snapshot),
+    );
   const playAgain = () =>
-    run<{ next: string }>(() => rematch(id), (reply) => router.push(`/games/avalon/${reply.next}`));
+    run<{ next: string }>(
+      () => rematch(id),
+      (reply) => router.push(`/games/avalon/${reply.next}`),
+    );
 
   return (
     <main className="gutter mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 pt-2 pb-[max(2rem,env(safe-area-inset-bottom))]">
       <BackToAvalon />
-      <h1 aria-live="polite" className={`display text-[clamp(1.75rem,8.5vw,2.75rem)] ${view.outcome?.winner === "evil" ? "text-evil" : "text-avalon"}`}>
-        {title(view)}
+      <h1
+        aria-live="polite"
+        className={`display text-[clamp(1.75rem,8.5vw,2.75rem)] ${view.outcome?.winner === "evil" ? "text-evil" : "text-avalon"}`}
+      >
+        {title(t, view)}
       </h1>
       {offline && (
         <p role="status" className="font-semibold text-evil">
-          Connection lost. Trying again.
+          {t("Connection lost. Trying again.")}
         </p>
       )}
       {phase !== "lobby" && phase !== "reveal" && view.leader && <QuestTrack view={view} />}
-      {underway && !me.seated && <p className="text-muted">You are watching this game.</p>}
+      {underway && !me.seated && <p className="text-muted">{t("You are watching this game.")}</p>}
 
       {/* The key clears half-made choices whenever the game moves on. */}
       <Phase key={`${phase}-${turn}`} view={view} pending={pending} send={send} />
@@ -125,16 +158,21 @@ export function Room({ id, initial, canOpen }: { id: string; initial: Snapshot; 
       </p>
 
       {phase === "done" && view.next && (
-        <Link href={`/games/avalon/${view.next}`} className={`${buttonClass} flex items-center justify-center`}>
-          Go to the next game
+        <Link
+          href={`/games/avalon/${view.next}`}
+          className={`${buttonClass} flex items-center justify-center`}
+        >
+          {t("Go to the next game")}
         </Link>
       )}
       {phase === "done" && !view.next && me.seated && !canOpen && (
-        <p className="text-muted">If the host opens another game, a link to it appears here.</p>
+        <p className="text-muted">
+          {t("If the host opens another game, a link to it appears here.")}
+        </p>
       )}
       {phase === "done" && !view.next && me.seated && canOpen && (
         <button disabled={pending} onClick={playAgain} className={buttonClass}>
-          Play again
+          {t("Play again")}
         </button>
       )}
 
@@ -144,11 +182,12 @@ export function Room({ id, initial, canOpen }: { id: string; initial: Snapshot; 
         <button
           disabled={pending}
           onClick={() => {
-            if (window.confirm("End the game for everyone and show all roles?")) send({ type: "end" });
+            if (window.confirm(t("End the game for everyone and show all roles?")))
+              send({ type: "end" });
           }}
           className={`${quietButtonClass} self-start`}
         >
-          End the game early
+          {t("End the game early")}
         </button>
       )}
     </main>

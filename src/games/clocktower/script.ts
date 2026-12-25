@@ -1,3 +1,4 @@
+import type { Message } from "@/lib/i18n";
 import {
   BASE_SCRIPTS,
   CHARACTERS,
@@ -21,7 +22,11 @@ export const MAX_SCRIPT_NAME = 60;
 
 /** Cuts by code point and drops the characters Postgres refuses to store. */
 export const clip = (value: unknown, max: number) =>
-  typeof value === "string" ? Array.from(value.replace(/\0|\p{Surrogate}/gu, "")).slice(0, max).join("") : "";
+  typeof value === "string"
+    ? Array.from(value.replace(/\0|\p{Surrogate}/gu, ""))
+        .slice(0, max)
+        .join("")
+    : "";
 
 function cleanTeam(value: unknown): Team {
   const team = value === "traveler" ? "traveller" : value;
@@ -54,24 +59,33 @@ export function cleanScript(name: unknown, characters: unknown): Script | null {
     if (character) byId.set(typeof character === "string" ? character : character.id, character);
   }
   if (byId.size === 0) return null;
-  return { name: clip(name, MAX_SCRIPT_NAME).trim() || "Custom script", characters: [...byId.values()] };
+  return {
+    name: clip(name, MAX_SCRIPT_NAME).trim() || "Custom script",
+    characters: [...byId.values()],
+  };
 }
 
 /** Reads the JSON file that the official script tool exports. */
-export function parseScriptFile(text: string): { script?: Script; error?: string } {
+export function parseScriptFile(text: string): { script?: Script; error?: Message } {
   let json: unknown;
   try {
     json = JSON.parse(text);
   } catch {
-    return { error: "That isn't valid JSON. Paste the whole script file." };
+    return { error: { text: "That isn't valid JSON. Paste the whole script file." } };
   }
-  if (!Array.isArray(json)) return { error: "A script file should be a list of characters." };
+  if (!Array.isArray(json))
+    return { error: { text: "A script file should be a list of characters." } };
   if (json.length > MAX_SCRIPT_CHARACTERS) {
-    return { error: `A script can have at most ${MAX_SCRIPT_CHARACTERS} characters.` };
+    return {
+      error: {
+        text: "A script can have at most {max} characters.",
+        values: { max: MAX_SCRIPT_CHARACTERS },
+      },
+    };
   }
   const meta = json.find((entry) => entry && typeof entry === "object" && entry.id === "_meta");
   const script = cleanScript(meta?.name, json);
-  return script ? { script } : { error: "No characters were found in that script." };
+  return script ? { script } : { error: { text: "No characters were found in that script." } };
 }
 
 export function baseScript(id: BaseScript): Script {

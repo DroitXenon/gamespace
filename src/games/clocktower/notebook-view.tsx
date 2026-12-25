@@ -20,25 +20,27 @@ import { charactersOf } from "./script";
 import { ScriptReference } from "./script-reference";
 import { SeatCircle } from "./seat-circle";
 import { SeatSheet } from "./seat-sheet";
+import { characterName, scriptName, useClocktowerText } from "./t";
 import { useNotebook, type SaveStatus } from "./use-notebook";
 
 type Update = (change: (book: Notebook) => Notebook) => void;
 const TABS = ["Players", "Notes", "Script"] as const;
 
 function SaveLine(props: { status: SaveStatus; retry: () => void; overwrite: () => void }) {
+  const t = useClocktowerText();
   const { status, retry, overwrite } = props;
   if (status === "conflict") {
     return (
       <div role="alert" className="flex flex-col gap-3 rounded-2xl bg-surface p-4">
         <p className="font-semibold">
-          This notebook was changed somewhere else. Changes here aren&apos;t being saved.
+          {t("This notebook was changed somewhere else. Changes here aren't being saved.")}
         </p>
         <div className="flex flex-wrap gap-2">
           <button onClick={() => window.location.reload()} className={quietButtonClass}>
-            Load the other copy
+            {t("Load the other copy")}
           </button>
           <button onClick={overwrite} className={quietButtonClass}>
-            Keep this copy
+            {t("Keep this copy")}
           </button>
         </div>
       </div>
@@ -47,17 +49,18 @@ function SaveLine(props: { status: SaveStatus; retry: () => void; overwrite: () 
   if (status === "error") {
     return (
       <div role="alert" className="flex items-center justify-between gap-3 text-danger">
-        <p>Not saved. Check your connection.</p>
+        <p>{t("Not saved. Check your connection.")}</p>
         <button onClick={retry} className={`${quietButtonClass} shrink-0`}>
-          Try again
+          {t("Try again")}
         </button>
       </div>
     );
   }
-  return <p className="text-sm text-muted">{status === "saving" ? "Saving..." : "Saved"}</p>;
+  return <p className="text-sm text-muted">{status === "saving" ? t("Saving...") : t("Saved")}</p>;
 }
 
 function Players({ book, update }: { book: Notebook; update: Update }) {
+  const t = useClocktowerText();
   const [openId, setOpenId] = useState<string | null>(null);
   const open = book.seats.find((seat) => seat.id === openId);
   const setups = charactersOf(book.script).filter((c) => c.setup);
@@ -77,14 +80,20 @@ function Players({ book, update }: { book: Notebook; update: Update }) {
         }
         className={`${quietButtonClass} self-center`}
       >
-        Add a Traveller
+        {t("Add a Traveller")}
       </button>
       <section className="flex flex-col gap-2">
-        <h2 className="text-xl font-bold">Starting teams</h2>
+        <h2 className="text-xl font-bold">{t("Starting teams")}</h2>
         <TeamCounts players={book.seats.filter((seat) => !seat.traveller).length} />
         {setups.length > 0 && (
           <p className="text-sm text-muted">
-            May change it: {setups.map((c) => `${c.name} (${c.setup})`).join(", ")}.
+            {t("May change it: {list}.", {
+              list: t.list(
+                setups.map((c) =>
+                  t("{name} ({setup})", { name: characterName(t, c), setup: t(c.setup!) }),
+                ),
+              ),
+            })}
           </p>
         )}
       </section>
@@ -112,17 +121,22 @@ function Players({ book, update }: { book: Notebook; update: Update }) {
 }
 
 function Notes({ book, update }: { book: Notebook; update: Update }) {
-  const next = phaseLabel(book.log.length);
+  const t = useClocktowerText();
+  const next = phaseLabel(t, book.log.length);
   return (
     <div className="flex flex-col gap-5">
       {book.log.map((entry, i) => (
         <label key={i} className="flex flex-col gap-1.5 text-lg font-bold">
-          {phaseLabel(i)}
+          {phaseLabel(t, i)}
           <textarea
             rows={3}
             value={entry}
             maxLength={LIMITS.log}
-            placeholder={i % 2 === 0 ? "Who you chose, what you learned" : "Claims, nominations, votes, executions"}
+            placeholder={
+              i % 2 === 0
+                ? t("Who you chose, what you learned")
+                : t("Claims, nominations, votes, executions")
+            }
             onChange={(event) => {
               const text = event.target.value;
               update((b) => ({ ...b, log: b.log.map((old, n) => (n === i ? text : old)) }));
@@ -133,8 +147,11 @@ function Notes({ book, update }: { book: Notebook; update: Update }) {
       ))}
       <div className="flex flex-wrap gap-2">
         {book.log.length < MAX_LOG && (
-          <button onClick={() => update((b) => ({ ...b, log: [...b.log, ""] }))} className={quietButtonClass}>
-            Add {next}
+          <button
+            onClick={() => update((b) => ({ ...b, log: [...b.log, ""] }))}
+            className={quietButtonClass}
+          >
+            {t("Add {phase}", { phase: next })}
           </button>
         )}
         {book.log.length > 1 && !book.log.at(-1)?.trim() && (
@@ -142,17 +159,17 @@ function Notes({ book, update }: { book: Notebook; update: Update }) {
             onClick={() => update((b) => ({ ...b, log: b.log.slice(0, -1) }))}
             className={quietButtonClass}
           >
-            Remove {phaseLabel(book.log.length - 1)}
+            {t("Remove {phase}", { phase: phaseLabel(t, book.log.length - 1) })}
           </button>
         )}
       </div>
       <label className="flex flex-col gap-1.5 text-lg font-bold">
-        Anything else
+        {t("Anything else")}
         <textarea
           rows={5}
           value={book.notes}
           maxLength={LIMITS.notes}
-          placeholder="Theories, bluffs, plans"
+          placeholder={t("Theories, bluffs, plans")}
           onChange={(event) => {
             const notes = event.target.value;
             update((b) => ({ ...b, notes }));
@@ -165,6 +182,7 @@ function Notes({ book, update }: { book: Notebook; update: Update }) {
 }
 
 function DeleteNotebook({ id }: { id: string }) {
+  const t = useClocktowerText();
   const [error, setError] = useState<string>();
   const [pending, start] = useTransition();
   return (
@@ -172,18 +190,18 @@ function DeleteNotebook({ id }: { id: string }) {
       <button
         disabled={pending}
         onClick={() => {
-          if (!window.confirm("Delete this notebook for good?")) return;
+          if (!window.confirm(t("Delete this notebook for good?"))) return;
           start(async () => {
             try {
               setError((await deleteNotebook(id))?.error);
             } catch {
-              setError("Could not delete it. Check your connection.");
+              setError(t("Could not delete it. Check your connection."));
             }
           });
         }}
         className={`${quietButtonClass} text-danger`}
       >
-        {pending ? "Deleting..." : "Delete notebook"}
+        {pending ? t("Deleting...") : t("Delete notebook")}
       </button>
       <p role="alert" className="mt-2 text-danger empty:hidden">
         {error}
@@ -193,20 +211,26 @@ function DeleteNotebook({ id }: { id: string }) {
 }
 
 export function NotebookView({ id, initial, rev }: { id: string; initial: Notebook; rev: string }) {
+  const t = useClocktowerText();
   const { book, status, update, retry, overwrite } = useNotebook(id, initial, rev);
   const [tab, setTab] = useState<(typeof TABS)[number]>("Players");
   const suspects: Record<string, string[]> = {};
   for (const seat of book.seats) {
     for (const character of seat.characters) {
-      (suspects[character] ??= []).push(seat.id === book.me ? "you" : seatName(book, seat));
+      (suspects[character] ??= []).push(seat.id === book.me ? t("you") : seatName(t, book, seat));
     }
   }
   return (
     <div className="flex flex-col gap-5">
       <div className="grid grid-cols-3 gap-2">
         {TABS.map((name) => (
-          <button key={name} aria-pressed={tab === name} onClick={() => setTab(name)} className={choiceClass(tab === name)}>
-            {name}
+          <button
+            key={name}
+            aria-pressed={tab === name}
+            onClick={() => setTab(name)}
+            className={choiceClass(tab === name)}
+          >
+            {t(name)}
           </button>
         ))}
       </div>
@@ -215,7 +239,7 @@ export function NotebookView({ id, initial, rev }: { id: string; initial: Notebo
       {tab === "Notes" && <Notes book={book} update={update} />}
       {tab === "Script" && (
         <>
-          <p className="font-semibold break-words">{book.script.name}</p>
+          <p className="font-semibold break-words">{scriptName(t, book.script.name)}</p>
           <ScriptReference script={book.script} suspects={suspects} />
         </>
       )}

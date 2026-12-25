@@ -6,10 +6,12 @@ import { savePicks } from "./actions";
 import { Face } from "./face";
 // Types and names only: the facts themselves arrive as props, not in the browser bundle.
 import type { Style, Suggestion } from "./suggestions";
+import { fighterName, useSmashText } from "./t";
 
 const SHOWN = 3;
 
 export function FindMain({ all, styles }: { all: Suggestion[]; styles: readonly Style[] }) {
+  const t = useSmashText();
   // Kept from the first render, so a refresh doesn't reshuffle the cards under someone's thumb.
   const [order] = useState(all);
   const [style, setStyle] = useState<Style | null>(null);
@@ -35,9 +37,11 @@ export function FindMain({ all, styles }: { all: Suggestion[]; styles: readonly 
 
   return (
     <section>
-      <h2 className="text-2xl font-bold">Find your main</h2>
-      <p className="mt-1 text-muted">Three to try. Narrow it down by how you like to play.</p>
-      <div role="group" aria-label="Playstyle" className="mt-4 flex flex-wrap gap-2">
+      <h2 className="text-2xl font-bold">{t("Find your main")}</h2>
+      <p className="mt-1 text-muted">
+        {t("Three to try. Narrow it down by how you like to play.")}
+      </p>
+      <div role="group" aria-label={t("Playstyle")} className="mt-4 flex flex-wrap gap-2">
         {styles.map((option) => (
           <button
             key={option}
@@ -49,12 +53,12 @@ export function FindMain({ all, styles }: { all: Suggestion[]; styles: readonly 
             }}
             className="min-h-11 rounded-full bg-surface px-4 font-semibold aria-pressed:bg-ink aria-pressed:text-ground"
           >
-            {option}
+            {t(option)}
           </button>
         ))}
       </div>
       <ul aria-live="polite" className="mt-4 border-t border-rule">
-        {shown.map(({ id, name, intro, tier }) => (
+        {shown.map(({ id, intro, tier }) => (
           <li key={id} className="border-b border-rule py-4">
             <Link
               href={`/games/smash/fighters/${id}`}
@@ -63,19 +67,21 @@ export function FindMain({ all, styles }: { all: Suggestion[]; styles: readonly 
             >
               <Face id={id} />
               <span>
-                <span className="block text-xl leading-tight font-bold text-smash">{name}</span>
-                <span className="block text-sm text-muted">{tier} tier</span>
-                <span className="mt-1 block leading-snug">{intro}</span>
+                <span className="block text-xl leading-tight font-bold text-smash">
+                  {fighterName(t, id)}
+                </span>
+                <span className="block text-sm text-muted">{t("{tier} tier", { tier })}</span>
+                <span className="mt-1 block leading-snug">{intro[t.lang]}</span>
               </span>
             </Link>
             <button
               type="button"
               disabled={saving}
-              aria-label={`Make ${name} my main`}
+              aria-label={t("Make {name} my main", { name: fighterName(t, id) })}
               onClick={() => choose(id)}
               className="mt-3 min-h-11 w-full rounded-full border border-line px-5 font-semibold disabled:opacity-60 sm:ml-36 sm:w-auto"
             >
-              {saving && choice === id ? "Saving..." : "Make this my main"}
+              {saving && choice === id ? t("Saving...") : t("Make this my main")}
             </button>
           </li>
         ))}
@@ -89,13 +95,13 @@ export function FindMain({ all, styles }: { all: Suggestion[]; styles: readonly 
           onClick={() => setStart((start + SHOWN) % matching.length)}
           className="min-h-14 rounded-full bg-surface px-6 text-lg font-bold"
         >
-          Show me three more
+          {t("Show me three more")}
         </button>
         <Link
           href="/games/smash/pick"
           className="flex min-h-14 items-center justify-center rounded-full bg-ink px-6 text-lg font-bold text-ground"
         >
-          Pick your main
+          {t("Pick your main")}
         </Link>
       </div>
     </section>

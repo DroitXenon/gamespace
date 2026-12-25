@@ -3,16 +3,10 @@
 import { useState, useTransition } from "react";
 import { createNotebook } from "./actions";
 import { BASE_SCRIPTS, TEAMS, type BaseScript } from "./characters";
-import {
-  LIMITS,
-  MAX_PLAYERS,
-  MAX_TRAVELLERS,
-  MIN_PLAYERS,
-  newSeat,
-  teamCounts,
-} from "./notebook";
+import { LIMITS, MAX_PLAYERS, MAX_TRAVELLERS, MIN_PLAYERS, newSeat, teamCounts } from "./notebook";
 import { buttonClass, choiceClass, inputClass, quietButtonClass, textareaClass } from "./parts";
 import { baseScript, charactersOf, parseScriptFile } from "./script";
+import { scriptName, useClocktowerText } from "./t";
 
 function Stepper(props: {
   label: string;
@@ -21,17 +15,30 @@ function Stepper(props: {
   max: number;
   onChange: (value: number) => void;
 }) {
+  const t = useClocktowerText();
   const { label, value, min, max, onChange } = props;
   const button = `${quietButtonClass} w-12 px-0 text-xl`;
   return (
     <div role="group" aria-label={label} className="flex items-center justify-between gap-3">
       <span className="text-lg font-semibold">{label}</span>
       <div className="flex items-center gap-2">
-        <button type="button" aria-label={`Fewer ${label}`} disabled={value <= min} onClick={() => onChange(value - 1)} className={button}>
+        <button
+          type="button"
+          aria-label={t("Fewer {label}", { label })}
+          disabled={value <= min}
+          onClick={() => onChange(value - 1)}
+          className={button}
+        >
           -
         </button>
         <output className="w-9 text-center text-2xl font-extrabold">{value}</output>
-        <button type="button" aria-label={`More ${label}`} disabled={value >= max} onClick={() => onChange(value + 1)} className={button}>
+        <button
+          type="button"
+          aria-label={t("More {label}", { label })}
+          disabled={value >= max}
+          onClick={() => onChange(value + 1)}
+          className={button}
+        >
           +
         </button>
       </div>
@@ -40,6 +47,7 @@ function Stepper(props: {
 }
 
 export function TeamCounts({ players }: { players: number }) {
+  const t = useClocktowerText();
   const counts = teamCounts(players);
   if (!counts) return null;
   return (
@@ -49,7 +57,7 @@ export function TeamCounts({ players }: { players: number }) {
         return (
           count !== undefined && (
             <div key={id} className="flex flex-col-reverse rounded-xl bg-surface py-2">
-              <dt className="text-xs font-semibold">{label}</dt>
+              <dt className="text-xs font-semibold">{t(label)}</dt>
               <dd
                 className={`text-2xl font-extrabold ${
                   id === "minion" || id === "demon" ? "text-ct-evil" : "text-ct-good"
@@ -66,6 +74,7 @@ export function TeamCounts({ players }: { players: number }) {
 }
 
 export function NewForm({ myName }: { myName: string }) {
+  const t = useClocktowerText();
   const [players, setPlayers] = useState(7);
   const [travellers, setTravellers] = useState(0);
   // Longer than the number shown, so lowering the count and raising it keeps the names.
@@ -77,10 +86,12 @@ export function NewForm({ myName }: { myName: string }) {
   const [pending, start] = useTransition();
   const parsed = choice === "custom" && custom.trim() ? parseScriptFile(custom) : null;
 
+  const parseError = parsed?.error && t(parsed.error.text, parsed.error.values);
+
   function submit() {
     const script = choice === "custom" ? parsed?.script : baseScript(choice);
     if (!script) {
-      setError(parsed?.error ?? "Paste or choose a script file first.");
+      setError(parseError ?? t("Paste or choose a script file first."));
       return;
     }
     const seats = Array.from({ length: players + travellers }, (_, i) =>
@@ -89,10 +100,16 @@ export function NewForm({ myName }: { myName: string }) {
     setError(undefined);
     start(async () => {
       try {
-        const result = await createNotebook(title, { script, seats, me: "s1", notes: "", log: [""] });
+        const result = await createNotebook(title, {
+          script,
+          seats,
+          me: "s1",
+          notes: "",
+          log: [""],
+        });
         setError(result?.error);
       } catch {
-        setError("Could not reach the server. Check your connection and try again.");
+        setError(t("Could not reach the server. Check your connection and try again."));
       }
     });
   }
@@ -106,18 +123,24 @@ export function NewForm({ myName }: { myName: string }) {
       className="flex flex-col gap-10"
     >
       <section className="flex flex-col gap-4">
-        <h2 className="text-2xl font-bold">Script</h2>
+        <h2 className="text-2xl font-bold">{t("Script")}</h2>
         <div className="flex flex-wrap gap-2">
           {[...BASE_SCRIPTS, { id: "custom" as const, name: "Custom" }].map(({ id, name }) => (
-            <button key={id} type="button" aria-pressed={choice === id} onClick={() => setChoice(id)} className={choiceClass(choice === id)}>
-              {name}
+            <button
+              key={id}
+              type="button"
+              aria-pressed={choice === id}
+              onClick={() => setChoice(id)}
+              className={choiceClass(choice === id)}
+            >
+              {t(name)}
             </button>
           ))}
         </div>
         {choice === "custom" && (
           <div className="flex flex-col gap-3">
             <label htmlFor="script-file" className="font-medium">
-              Choose the script&apos;s JSON file
+              {t("Choose the script's JSON file")}
             </label>
             <input
               id="script-file"
@@ -126,18 +149,18 @@ export function NewForm({ myName }: { myName: string }) {
               onChange={async (event) => {
                 const file = event.target.files?.[0];
                 if (!file) return;
-                if (file.size > 500_000) return setError("That file is too big to be a script.");
+                if (file.size > 500_000) return setError(t("That file is too big to be a script."));
                 try {
                   setCustom(await file.text());
                   setError(undefined);
                 } catch {
-                  setError("Could not read that file.");
+                  setError(t("Could not read that file."));
                 }
               }}
               className="min-h-11 w-full text-base file:mr-3 file:min-h-11 file:rounded-full file:border-0 file:bg-surface file:px-4 file:font-semibold file:text-ink"
             />
             <label htmlFor="script-json" className="font-medium">
-              Or paste it
+              {t("Or paste it")}
             </label>
             <textarea
               id="script-json"
@@ -149,26 +172,43 @@ export function NewForm({ myName }: { myName: string }) {
               placeholder='[{"id":"_meta","name":"..."}, "chef", ...]'
               className={textareaClass}
             />
-            <p role="status" className={parsed?.error ? "text-danger" : "break-words text-muted"}>
-              {parsed?.error ??
+            <p role="status" className={parseError ? "text-danger" : "break-words text-muted"}>
+              {parseError ??
                 (parsed?.script &&
-                  `${parsed.script.name}: ${charactersOf(parsed.script).length} characters`)}
+                  t("{name}: {n} characters", {
+                    name: scriptName(t, parsed.script.name),
+                    n: charactersOf(parsed.script).length,
+                  }))}
             </p>
           </div>
         )}
       </section>
 
       <section className="flex flex-col gap-4">
-        <h2 className="text-2xl font-bold">Players</h2>
-        <Stepper label="Players" value={players} min={MIN_PLAYERS} max={MAX_PLAYERS} onChange={setPlayers} />
-        <Stepper label="Travellers" value={travellers} min={0} max={MAX_TRAVELLERS} onChange={setTravellers} />
+        <h2 className="text-2xl font-bold">{t("Players")}</h2>
+        <Stepper
+          label={t("Players")}
+          value={players}
+          min={MIN_PLAYERS}
+          max={MAX_PLAYERS}
+          onChange={setPlayers}
+        />
+        <Stepper
+          label={t("Travellers")}
+          value={travellers}
+          min={0}
+          max={MAX_TRAVELLERS}
+          onChange={setTravellers}
+        />
         <TeamCounts players={players} />
-        <p className="text-muted">Some characters change these numbers.</p>
+        <p className="text-muted">{t("Some characters change these numbers.")}</p>
       </section>
 
       <section className="flex flex-col gap-3">
-        <h2 className="text-2xl font-bold">Seats</h2>
-        <p className="text-muted">Start with yourself and go clockwise. You can fill these in later.</p>
+        <h2 className="text-2xl font-bold">{t("Seats")}</h2>
+        <p className="text-muted">
+          {t("Start with yourself and go clockwise. You can fill these in later.")}
+        </p>
         <ol className="flex flex-col gap-2">
           {Array.from({ length: players + travellers }, (_, i) => (
             <li key={i} className="flex items-center gap-3">
@@ -176,13 +216,16 @@ export function NewForm({ myName }: { myName: string }) {
                 {i + 1}
               </span>
               <input
-                aria-label={i === 0 ? "Your name" : `Seat ${i + 1} name`}
+                aria-label={i === 0 ? t("Your name") : t("Seat {n} name", { n: i + 1 })}
                 value={names[i] ?? ""}
                 maxLength={LIMITS.name}
                 autoComplete="off"
-                placeholder={i === 0 ? "You" : i >= players ? "Traveller" : "Name"}
+                placeholder={i === 0 ? t("You") : i >= players ? t("Traveller") : t("Name")}
                 onChange={(event) => {
-                  const next = Array.from({ length: Math.max(names.length, i + 1) }, (_, n) => names[n] ?? "");
+                  const next = Array.from(
+                    { length: Math.max(names.length, i + 1) },
+                    (_, n) => names[n] ?? "",
+                  );
                   next[i] = event.target.value;
                   setNames(next);
                 }}
@@ -195,7 +238,7 @@ export function NewForm({ myName }: { myName: string }) {
 
       <section className="flex flex-col gap-3">
         <label htmlFor="title" className="font-medium">
-          Notebook name <span className="font-normal text-muted">(optional)</span>
+          {t("Notebook name")} <span className="font-normal text-muted">{t("(optional)")}</span>
         </label>
         <input
           id="title"
@@ -209,7 +252,7 @@ export function NewForm({ myName }: { myName: string }) {
           {error}
         </p>
         <button disabled={pending} className={buttonClass}>
-          {pending ? "Starting..." : "Start notebook"}
+          {pending ? t("Starting...") : t("Start notebook")}
         </button>
       </section>
     </form>

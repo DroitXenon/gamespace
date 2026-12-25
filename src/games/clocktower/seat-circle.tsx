@@ -1,41 +1,51 @@
+"use client";
+
+import type { Translate } from "@/lib/i18n";
 import { CHARACTERS } from "./characters";
 import { SEAT, seatLayout } from "./circle";
 import { seatName, tally, type Notebook, type Seat } from "./notebook";
+import { characterName, useClocktowerText } from "./t";
 
 const leanColour = { good: "bg-ct-good text-on-art", evil: "bg-ct-evil text-on-art" };
 
-function describe(book: Notebook, seat: Seat, characters: string) {
+function describe(t: Translate, book: Notebook, seat: Seat, characters: string) {
   return [
-    seatName(book, seat),
-    seat.id === book.me && "you",
-    seat.traveller && "Traveller",
-    seat.dead && (seat.ghostVoteUsed ? "dead, ghost vote used" : "dead, ghost vote left"),
-    seat.lean && `probably ${seat.lean}`,
-    characters && `maybe ${characters}`,
-    seat.note.trim() && "has a note",
+    seatName(t, book, seat),
+    seat.id === book.me && t("you"),
+    seat.traveller && t("Traveller"),
+    seat.dead && (seat.ghostVoteUsed ? t("dead, ghost vote used") : t("dead, ghost vote left")),
+    seat.lean && (seat.lean === "good" ? t("probably good") : t("probably evil")),
+    characters && t("maybe {names}", { names: characters }),
+    seat.note.trim() && t("has a note"),
   ]
     .filter(Boolean)
-    .join(", ");
+    .join(t(", "));
 }
 
 export function SeatCircle({ book, onPick }: { book: Notebook; onPick: (id: string) => void }) {
+  const t = useClocktowerText();
   const { height, seats } = seatLayout(book.seats.length);
   const { alive, votesNeeded, ghostVotes } = tally(book.seats);
   const nameOf = (id: string) =>
-    CHARACTERS.get(id)?.name ??
-    book.script.characters.flatMap((c) => (typeof c !== "string" && c.id === id ? c.name : []))[0] ??
+    (CHARACTERS.has(id) ? characterName(t, CHARACTERS.get(id)!) : undefined) ??
+    book.script.characters.flatMap((c) =>
+      typeof c !== "string" && c.id === id ? c.name : [],
+    )[0] ??
     id;
   return (
     <div className="relative mx-auto w-full max-w-md" style={{ height }}>
       <div className="absolute inset-0 m-auto flex h-fit w-32 flex-col text-center">
         <p>
-          <span className="text-3xl font-extrabold">{alive}</span> alive
+          <span className="text-3xl font-extrabold">{alive}</span>
+          {t(" alive")}
         </p>
         <p className="text-sm text-muted">
-          {votesNeeded} {votesNeeded === 1 ? "vote" : "votes"} to execute
+          {t(votesNeeded === 1 ? "{n} vote to execute" : "{n} votes to execute", {
+            n: votesNeeded,
+          })}
         </p>
         <p className="text-sm text-muted">
-          {ghostVotes} ghost {ghostVotes === 1 ? "vote" : "votes"} left
+          {t(ghostVotes === 1 ? "{n} ghost vote left" : "{n} ghost votes left", { n: ghostVotes })}
         </p>
       </div>
       <ol>
@@ -54,7 +64,7 @@ export function SeatCircle({ book, onPick }: { book: Notebook; onPick: (id: stri
               }}
             >
               <button
-                aria-label={describe(book, seat, names.join(" or "))}
+                aria-label={describe(t, book, seat, names.join(t(" or ")))}
                 onClick={() => onPick(seat.id)}
                 className="flex size-full flex-col items-center"
               >
@@ -63,18 +73,31 @@ export function SeatCircle({ book, onPick }: { book: Notebook; onPick: (id: stri
                     seat.id === book.me ? "border-ink" : "border-line"
                   } ${seat.lean ? leanColour[seat.lean] : "bg-surface"} ${seat.dead ? "opacity-60" : ""}`}
                 >
-                  {Array.from(seatName(book, seat).replace(/^Seat /, "")).slice(0, 2).join("")}
+                  {Array.from(seat.name.trim() || String(i + 1))
+                    .slice(0, 2)
+                    .join("")}
                   {seat.dead && (
-                    <svg viewBox="0 0 44 44" className="absolute inset-0" stroke="currentColor" strokeWidth="3">
+                    <svg
+                      viewBox="0 0 44 44"
+                      className="absolute inset-0"
+                      stroke="currentColor"
+                      strokeWidth="3"
+                    >
                       <path d="M7 37L37 7" />
                     </svg>
                   )}
                 </span>
-                <span className={`w-full truncate text-sm leading-5 font-semibold ${seat.dead ? "line-through" : ""}`}>
-                  {seat.id === book.me ? "You" : seatName(book, seat)}
+                <span
+                  className={`w-full truncate text-sm leading-5 font-semibold ${seat.dead ? "line-through" : ""}`}
+                >
+                  {seat.id === book.me ? t("You") : seatName(t, book, seat)}
                 </span>
                 <span className="w-full truncate text-xs text-muted">
-                  {names[0] ? `${names[0]}${names.length > 1 ? ` +${names.length - 1}` : ""}` : seat.traveller ? "Traveller" : ""}
+                  {names[0]
+                    ? `${names[0]}${names.length > 1 ? ` +${names.length - 1}` : ""}`
+                    : seat.traveller
+                      ? t("Traveller")
+                      : ""}
                 </span>
               </button>
             </li>

@@ -40,6 +40,12 @@ body {
   text-transform: uppercase;
 }
 
+/* Chinese has no wide face and fills its line, so it needs normal spacing. */
+:lang(zh) .display {
+  letter-spacing: 0;
+  line-height: 1.2;
+}
+
 /* Clocktower: its poster red, then blue for good and orange for evil. */
 @theme {
   --color-clocktower: #ff8577;
