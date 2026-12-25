@@ -20,7 +20,7 @@ export function FighterList() {
               prefetch={false}
               className="block active:text-smash"
             >
-              <Face id={id} />
+              <Face id={id} early />
               <span className="mt-1.5 block text-sm leading-tight font-medium">{name}</span>
             </Link>
           </li>

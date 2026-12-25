@@ -101,7 +101,7 @@ export async function FighterPage({ fighter, member }: { fighter: Fighter; membe
             alt=""
             fill
             priority
-            sizes="(min-width: 640px) 640px, 100vw"
+            sizes="(min-width: 640px) 360px, 264px"
             className="object-contain p-3"
           />
         </div>

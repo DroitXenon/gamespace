@@ -1,7 +1,6 @@
 import Image from "next/image";
+import { tierListUrl } from "./portraits";
 
-const IMAGE =
-  "https://cdn.prod.website-files.com/6480b362218da6dfefb3b670/67b38158a5ea0778a59a3f66_OfficialTierList.png";
 const SOURCE = "https://www.luminosity.gg/news/smash-ultimates-3rd-official-tier-list";
 
 export function TierList() {
@@ -9,9 +8,9 @@ export function TierList() {
     <section>
       <h2 className="text-2xl font-bold">Tier list</h2>
       <p className="mt-1 mb-4 text-muted">LumiRank&apos;s third official list, February 2025.</p>
-      <a href={IMAGE} target="_blank" rel="noreferrer" className="block max-w-2xl">
+      <a href={tierListUrl} target="_blank" rel="noreferrer" className="block max-w-2xl">
         <Image
-          src={IMAGE}
+          src={tierListUrl}
           alt="LumiRank tier list. Steve, Sonic and Snake are at the top in S plus; Little Mac and Ganondorf are at the bottom in E. Opens full size."
           width={1000}
           height={1060}
