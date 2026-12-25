@@ -13,7 +13,7 @@ export function viewFor(state: State, viewer: string) {
     host: state.host,
     players: state.players,
     options: state.options,
-    leader: state.phase === "lobby" ? null : state.players[state.leader].id,
+    leader: Object.keys(state.roles).length === 0 ? null : state.players[state.leader].id,
     rejections: state.rejections,
     team: state.team,
     proposals: state.proposals,

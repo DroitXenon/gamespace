@@ -14,7 +14,7 @@ type Row = { id: string; state: State; version: number };
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 /** Every failed write means another one landed, so a full table needs about ten. */
 const ATTEMPTS = 15;
-const RECENT_MS = 12 * 60 * 60 * 1000;
+const UNIQUE_VIOLATION = "23505";
 
 const asPlayer = (member: Member): Player => ({ id: member.id, name: member.displayName });
 
@@ -29,14 +29,29 @@ async function load(id: string): Promise<Row | null> {
   return data;
 }
 
-async function insert(state: State): Promise<string> {
+/** The one unfinished game, if there is one. The database allows no more. */
+async function loadOpen(): Promise<Row | null> {
+  const { data, error } = await createAdminClient()
+    .from("avalon_games")
+    .select("id, state, version")
+    .neq("state->>phase", "done")
+    .maybeSingle();
+  if (error) throw new Error(`Could not load the open game: ${error.message}`);
+  return data;
+}
+
+/** Opens a game, or finds the one that is already open. */
+async function open(state: State): Promise<{ id: string; created: boolean }> {
   const { data, error } = await createAdminClient()
     .from("avalon_games")
     .insert({ state })
     .select("id")
     .single();
-  if (error) throw new Error(`Could not create the game: ${error.message}`);
-  return data.id;
+  if (!error) return { id: data.id, created: true };
+  if (error.code !== UNIQUE_VIOLATION) throw new Error(`Could not create the game: ${error.message}`);
+  const current = await loadOpen();
+  if (!current) throw new MoveError("Another game just finished. Try again.");
+  return { id: current.id, created: false };
 }
 
 /** Saves only if nobody else has moved since `row` was read. */
@@ -58,7 +73,7 @@ export async function getSnapshot(id: string, member: Member): Promise<Snapshot 
   return row && { version: row.version, view: viewFor(row.state, member.id) };
 }
 
-export const openGame = (member: Member) => insert(createGame([asPlayer(member)]));
+export const openGame = async (member: Member) => (await open(createGame([asPlayer(member)]))).id;
 
 export async function makeMove(
   id: string,
@@ -80,44 +95,30 @@ export async function makeMove(
   throw new MoveError("The table is busy. Try again.");
 }
 
-/** Opens a lobby with the same table. Everyone who asks gets the same one. */
+/** Opens a lobby with the same table, or finds the game that is already open. */
 export async function openRematch(id: string, member: Member): Promise<string> {
-  for (let i = 0; i < ATTEMPTS; i++) {
-    const row = await load(id);
-    if (!row?.state.players.some((p) => p.id === member.id) || row.state.phase !== "done") {
-      throw new MoveError("This game has not finished.");
-    }
-    if (row.state.next) return row.state.next;
-    const { players, options } = row.state;
-    const next = await insert({ ...createGame(players, options), host: member.id });
-    if (await save(row, { ...row.state, next })) return next;
-    // Someone else got there first: drop ours and use theirs.
-    await createAdminClient().from("avalon_games").delete().eq("id", next);
-    await pause();
+  const row = await load(id);
+  if (!row || row.state.phase !== "done" || row.state.host !== member.id) {
+    throw new MoveError("Only the host can do that, once the game is over.");
   }
-  throw new MoveError("The table is busy. Try again.");
+  if (row.state.next) return row.state.next;
+  const next = await open(createGame(row.state.players, row.state.options, member.id));
+  // Points the other phones at the new game. Nothing else changes a finished one.
+  if (next.created) await save(row, { ...row.state, next: next.id });
+  return next.id;
 }
 
-export type Listing = { id: string; host: string; players: number; started: boolean; mine: boolean };
+export type OpenGame = { id: string; host: string; players: number; started: boolean; mine: boolean };
 
-/** Recent games this member can go back to, and lobbies they can join. */
-export async function listGames(member: Member): Promise<Listing[]> {
-  const { data, error } = await createAdminClient()
-    .from("avalon_games")
-    .select("id, state")
-    .gte("updated_at", new Date(Date.now() - RECENT_MS).toISOString())
-    .neq("state->>phase", "done")
-    .order("updated_at", { ascending: false })
-    .limit(50);
-  if (error) throw new Error(`Could not load games: ${error.message}`);
-  return (data as Pick<Row, "id" | "state">[])
-    .map(({ id, state }) => ({
-      id,
-      host: state.players.find((p) => p.id === state.host)?.name ?? "",
-      players: state.players.length,
-      started: state.phase !== "lobby",
-      mine: state.players.some((p) => p.id === member.id),
-    }))
-    .filter((game) => game.players > 0 && (game.mine || !game.started))
-    .sort((a, b) => Number(b.mine) - Number(a.mine));
+export async function getOpenGame(member: Member): Promise<OpenGame | null> {
+  const row = await loadOpen();
+  if (!row) return null;
+  const { players, host, phase } = row.state;
+  return {
+    id: row.id,
+    host: players.find((p) => p.id === host)?.name ?? "",
+    players: players.length,
+    started: phase !== "lobby",
+    mine: players.some((p) => p.id === member.id),
+  };
 }

@@ -52,6 +52,7 @@ export type State = {
   phase: Phase;
   /** Goes up at every phase change, so a late tap cannot count towards the next vote. */
   turn: number;
+  /** Whoever opened the game. Never changes. */
   host: string;
   /** In seating order; the leader passes along this list. */
   players: Player[];
@@ -103,11 +104,15 @@ export function shuffle<T>(items: readonly T[], random: Random): T[] {
   return out;
 }
 
-export function createGame(players: Player[], options: OptionalRole[] = []): State {
+export function createGame(
+  players: Player[],
+  options: OptionalRole[] = [],
+  host = players[0].id,
+): State {
   return {
     phase: "lobby",
     turn: 0,
-    host: players[0].id,
+    host,
     players,
     options,
     roles: {},
@@ -242,8 +247,8 @@ export function applyMove(state: State, actor: Player, move: Move, random: Rando
       inPhase("lobby");
       const id = move.type === "remove" ? move.player : actor.id;
       check(id === actor.id || isHost, "Only the host can do that.");
-      const left = players.filter((p) => p.id !== id);
-      return { ...state, players: left, host: id === state.host ? (left[0]?.id ?? "") : state.host };
+      check(id !== state.host, "The host can't leave the game.");
+      return { ...state, players: players.filter((p) => p.id !== id) };
     }
     case "seats": {
       inPhase("lobby");
@@ -269,7 +274,7 @@ export function applyMove(state: State, actor: Player, move: Move, random: Rando
     }
     case "end":
       check(isHost, "Only the host can do that.");
-      check(phase !== "lobby" && phase !== "done", "There is no game to end.");
+      check(phase !== "done", "This game is already over.");
       return finish(state, { winner: null, reason: "ended" });
     case "ready": {
       inPhase("reveal");

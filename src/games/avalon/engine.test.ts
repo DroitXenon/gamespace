@@ -59,10 +59,16 @@ describe("lobby", () => {
     expect(startProblem(7, ["morgana", "mordred"])).toBeNull();
     expect(startProblem(10, ["percival", "morgana", "mordred", "oberon"])).toBeNull();
   });
-  it("is run by the host, and passes on when the host leaves", () => {
+  it("is run by the host, who never changes", () => {
     expect(() => act(lobby(5), "b", { type: "start" })).toThrow(/host/);
     expect(() => act(lobby(5), "b", { type: "remove", player: "c" })).toThrow(/host/);
-    expect(act(lobby(5), "a", { type: "leave" }).host).toBe("b");
+    expect(() => act(lobby(5), "a", { type: "leave" })).toThrow(/can't leave/);
+    expect(() => act(lobby(5), "a", { type: "remove", player: "a" })).toThrow(/can't leave/);
+    expect(ids(act(lobby(3), "b", { type: "leave" }))).toEqual(["a", "c"]);
+  });
+  it("can be closed by the host only", () => {
+    expect(() => act(lobby(2), "b", { type: "end" })).toThrow(/host/);
+    expect(act(lobby(2), "a", { type: "end" })).toMatchObject({ phase: "done", roles: {} });
   });
   it("lets only the host set the seating order", () => {
     const seats = (order: string[]): Move => ({ type: "seats", order });

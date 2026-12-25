@@ -119,7 +119,7 @@ export function Room({ id, initial, canOpen }: { id: string; initial: Snapshot; 
           Connection lost. Trying again.
         </p>
       )}
-      {phase !== "lobby" && phase !== "reveal" && <QuestTrack view={view} />}
+      {phase !== "lobby" && phase !== "reveal" && view.leader && <QuestTrack view={view} />}
       {underway && !me.seated && <p className="text-muted">You are watching this game.</p>}
 
       {/* The key clears half-made choices whenever the game moves on. */}

@@ -167,9 +167,21 @@ export function Lobby({ view, pending, send }: PhaseProps) {
           ) : (
             <p className="text-muted">Waiting for {nameOf(players, host)} to start the game.</p>
           )}
-          <button disabled={pending} onClick={() => send({ type: "leave" })} className={quietButtonClass}>
-            Leave this game
-          </button>
+          {isHost ? (
+            <button
+              disabled={pending}
+              onClick={() => {
+                if (window.confirm("Close this game for everyone?")) send({ type: "end" });
+              }}
+              className={quietButtonClass}
+            >
+              Close this game
+            </button>
+          ) : (
+            <button disabled={pending} onClick={() => send({ type: "leave" })} className={quietButtonClass}>
+              Leave this game
+            </button>
+          )}
         </div>
       )}
     </>
@@ -376,6 +388,8 @@ export function Assassin({ view, pending, send }: PhaseProps) {
 export function Result({ view }: { view: View }) {
   const { outcome, roles, players } = view;
   if (!outcome || !roles) return null;
+  // Closed from the lobby, so no roles were ever dealt.
+  if (Object.keys(roles).length === 0) return <p className="text-lg">The host closed this game.</p>;
   const target = outcome.target ? nameOf(players, outcome.target) : "";
   const why = {
     quests: "Three quests failed.",

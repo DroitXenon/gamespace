@@ -9,7 +9,9 @@ create table public.avalon_games (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
-create index avalon_games_updated on public.avalon_games (updated_at desc);
+-- Only one game can be open at a time; finished ones are kept.
+create unique index avalon_games_one_open on public.avalon_games ((true))
+  where state ->> 'phase' <> 'done';
 
 alter table public.avalon_games enable row level security;
 
