@@ -108,7 +108,7 @@ export function Room(props: { id: string; initial: Snapshot; canOpen: boolean })
     );
 
   return (
-    <Page className="gutter mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 pt-2 pb-[max(2rem,env(safe-area-inset-bottom))]">
+    <Page className="gutter mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 pt-3 pb-[max(2rem,env(safe-area-inset-bottom))]">
       <BackToKingdoms />
       <h1
         aria-live="polite"
