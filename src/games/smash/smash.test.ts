@@ -1,3 +1,4 @@
+import { shuffledSuggestions, STYLES, stylesOf } from "./suggestions";
 import { combos } from "./combos";
 import { describe, expect, it } from "vitest";
 import { facts, rankOf } from "./facts";
@@ -152,5 +153,24 @@ describe("combos", () => {
       expect(new Set(list.map((combo) => combo.moves)).size).toBe(list.length);
       list.forEach((combo) => expect(combo.moves).toContain(" > "));
     }
+  });
+});
+
+describe("suggestions", () => {
+  it("offers the whole roster once, in some order", () => {
+    const ids = shuffledSuggestions().map((suggestion) => suggestion.id);
+    expect(ids.toSorted()).toEqual(fighters.map((f) => f.id).toSorted());
+  });
+  it("has enough fighters in every style to show three more", () => {
+    for (const style of STYLES) {
+      const count = fighters.filter((f) => stylesOf(f.id).includes(style)).length;
+      expect(count, style).toBeGreaterThanOrEqual(6);
+    }
+  });
+  it("tags speed and weight from the stats, for every form", () => {
+    expect(stylesOf("sonic")).toContain("Fast");
+    expect(stylesOf("bowser")).toContain("Heavy");
+    expect(stylesOf("pyra_mythra")).not.toContain("Fast");
+    expect(stylesOf("pokemon_trainer")).not.toContain("Heavy");
   });
 });
