@@ -204,14 +204,20 @@ details[open] > :not(summary) {
     transform: rotate(360deg);
   }
 }
-@keyframes rumble {
-  15%,
-  55% {
-    transform: rotate(-5deg);
+@keyframes press {
+  50% {
+    transform: scale(0.72);
   }
-  35%,
-  75% {
-    transform: rotate(5deg);
+}
+@keyframes stick {
+  20% {
+    transform: translate(calc(var(--reach) * -1), 0);
+  }
+  45% {
+    transform: translate(calc(var(--reach) * 0.8), calc(var(--reach) * -0.6));
+  }
+  70% {
+    transform: translate(calc(var(--reach) * 0.5), calc(var(--reach) * 0.85));
   }
 }
 @keyframes sway {
@@ -230,8 +236,18 @@ details[open] > :not(summary) {
 .art-turn {
   animation: turn 1.6s cubic-bezier(0.6, 0, 0.2, 1) 500ms;
 }
-.art-rumble {
-  animation: rumble 480ms ease-in-out 500ms;
+.art-press {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: press 220ms ease-in-out;
+}
+.art-stick {
+  --reach: 6px;
+  animation: stick 900ms ease-in-out 500ms;
+}
+.art-stick-small {
+  --reach: 3.5px;
+  animation-delay: 1300ms;
 }
 .art-sway {
   animation: sway 1.4s ease-in-out 700ms;
@@ -280,7 +296,7 @@ details[open] > :not(summary) {
   animation: none;
 }
 ::view-transition-old(.page-fade) {
-  animation: fade 200ms ease-in reverse both;
+  animation: fade 120ms ease-out reverse both;
 }
 ::view-transition-new(.page-fade) {
   animation: fade 200ms ease-out both;
@@ -296,7 +312,7 @@ details[open] > :not(summary) {
 ::view-transition-old(.nav-forward),
 ::view-transition-old(.nav-back) {
   animation:
-    fade 200ms ease-in reverse both,
+    fade 120ms ease-out reverse both,
     slide 200ms ease-in reverse both;
 }
 ::view-transition-new(.nav-forward),

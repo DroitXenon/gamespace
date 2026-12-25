@@ -48,12 +48,23 @@ export function NavLink({
   );
 }
 
+let arrivals = 0;
+
 const slide = { "nav-forward": "nav-forward", "nav-back": "nav-back", default: "page-fade" };
 
 /** Slides whatever a page shows. It belongs in the page, not a layout, which stays put. */
 export function PageTransition({ children }: { children: React.ReactNode }) {
+  // Safari won't fade a page out under the name it just came in with, and leaves it solid on top of
+  // the next one. So a page takes a new name as soon as it has arrived.
+  const [name, setName] = useState<string>();
   return (
-    <ViewTransition enter={slide} exit={slide} default="none">
+    <ViewTransition
+      name={name}
+      onEnter={() => setName(`page-${++arrivals}`)}
+      enter={slide}
+      exit={slide}
+      default="none"
+    >
       {children}
     </ViewTransition>
   );
