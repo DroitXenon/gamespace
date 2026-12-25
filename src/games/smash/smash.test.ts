@@ -1,4 +1,5 @@
-import { STYLES, stylesById, stylesOf } from "./styles";
+import { sortFighters, TIERS, type Sort } from "./sort";
+import { listDetails, STYLES, stylesOf } from "./styles";
 import { combos } from "./combos";
 import { describe, expect, it } from "vitest";
 import { facts, rankOf } from "./facts";
@@ -158,7 +159,7 @@ describe("combos", () => {
 
 describe("styles", () => {
   it("covers the whole roster", () => {
-    expect(Object.keys(stylesById()).toSorted()).toEqual(fighters.map((f) => f.id).toSorted());
+    expect(Object.keys(listDetails()).toSorted()).toEqual(fighters.map((f) => f.id).toSorted());
   });
   it("has a useful number of fighters in every style", () => {
     for (const style of STYLES) {
@@ -172,5 +173,34 @@ describe("styles", () => {
     expect(stylesOf("little_mac")).toContain("Fighting");
     expect(stylesOf("pyra_mythra")).not.toContain("Fast");
     expect(stylesOf("pokemon_trainer")).not.toContain("Heavy");
+  });
+});
+
+describe("sorting", () => {
+  const sorted = (sort: Sort) => sortFighters(fighters, sort, listDetails());
+  it("keeps the whole roster in every order", () => {
+    for (const sort of ["order", "rank", "name", "run", "air", "fall", "weight"] as const) {
+      expect(sorted(sort).flatMap((group) => group.entries), sort).toHaveLength(fighters.length);
+    }
+  });
+  it("groups by tier, best first", () => {
+    const groups = sorted("rank");
+    expect(groups.map((group) => group.tier)).toEqual(TIERS);
+    for (const { tier, entries } of groups) {
+      entries.forEach(({ id }) => expect(facts[id].tier, id).toBe(tier));
+    }
+  });
+  it("leaves out tiers nobody shown is in", () => {
+    const groups = sortFighters(searchFighters("bowser"), "rank", listDetails());
+    expect(groups.every((group) => group.entries.length > 0)).toBe(true);
+  });
+  it("puts the highest stat first, using a fighter's best form", () => {
+    expect(sorted("weight")[0].entries[0]).toMatchObject({ id: "bowser", value: "135" });
+    expect(sorted("run")[0].entries[0].id).toBe("sonic");
+    const pyra = sorted("run")[0].entries.find(({ id }) => id === "pyra_mythra");
+    expect(pyra?.value).toBe("2.41 Mythra");
+  });
+  it("sorts names alphabetically", () => {
+    expect(sorted("name")[0].entries[0].name).toBe("Banjo & Kazooie");
   });
 });

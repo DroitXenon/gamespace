@@ -4,7 +4,7 @@ import { getPlayers, type Player } from "./data";
 import { Face } from "./face";
 import { FighterList } from "./fighter-list";
 import { findFighter } from "./roster";
-import { STYLES, stylesById } from "./styles";
+import { listDetails, STYLES } from "./styles";
 import { TierList } from "./tier-list";
 
 const nameOf = (id: string) => findFighter(id)?.name ?? id;
@@ -82,7 +82,7 @@ export async function SmashHome({ member }: { member: Member }) {
 
       <section>
         <h2 className="mb-4 text-2xl font-bold">Fighters</h2>
-        <FighterList styles={STYLES} stylesById={stylesById()} />
+        <FighterList styles={STYLES} details={listDetails()} />
       </section>
 
       <TierList />

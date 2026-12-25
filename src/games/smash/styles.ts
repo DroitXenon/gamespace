@@ -1,5 +1,6 @@
 import { facts, type Stats } from "./facts";
 import { fighters } from "./roster";
+import type { Details } from "./sort";
 
 export const STYLES = ["Fast", "Heavy", "Sword", "Fighting", "Projectiles", "Easy to learn"] as const;
 export type Style = (typeof STYLES)[number];
@@ -36,6 +37,11 @@ export function stylesOf(id: string): Style[] {
   });
 }
 
-/** Every fighter's styles, for the filters. Worked out on the server, so the facts stay out of the browser bundle. */
-export const stylesById = (): Record<string, Style[]> =>
-  Object.fromEntries(fighters.map(({ id }) => [id, stylesOf(id)]));
+/** What the fighter list filters and sorts by. Sent as props, so the rest of the facts stay out of the browser. */
+export const listDetails = (): Record<string, Details> =>
+  Object.fromEntries(
+    fighters.map(({ id }) => [
+      id,
+      { tier: facts[id].tier, stats: facts[id].stats, styles: stylesOf(id) },
+    ]),
+  );
