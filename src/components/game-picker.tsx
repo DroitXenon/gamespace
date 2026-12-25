@@ -3,9 +3,9 @@ import { games } from "@/games/registry";
 import { upcoming } from "@/games/upcoming";
 import type { Member } from "@/lib/auth";
 import { Avatar } from "./avatar";
-import { PosterArt, PosterCard } from "./poster-art";
+import { PosterArt, posterGrey } from "./poster-art";
 
-const poster = "relative flex h-full flex-col justify-end overflow-hidden rounded-2xl";
+const poster = `relative flex h-full flex-col justify-end overflow-hidden rounded-2xl ${posterGrey}`;
 /** One size and place for every icon on the page. */
 const icon =
   "top-2 right-2 size-[clamp(4.75rem,24vw,6rem)] sm:top-3 sm:right-3 lg:top-5 lg:right-5 lg:size-36";
@@ -15,7 +15,7 @@ const tile = "min-h-52 sm:min-h-59 lg:min-h-44";
 const halfTitle =
   "display relative text-[clamp(1.05rem,5.4vw,1.75rem)] max-sm:[font-stretch:88%]! sm:max-w-68";
 
-/** The first game gets a full row; the rest sit in pairs, on phones too. */
+/** A game with a cover has no drawing on its page, so nothing flies there. The first game gets a full row; the rest sit in pairs, on phones too. */
 export function GamePicker({ member }: { member: Member }) {
   const [first, ...rest] = games;
   return (
@@ -24,11 +24,10 @@ export function GamePicker({ member }: { member: Member }) {
       <ul className="mt-5 grid flex-1 auto-rows-fr grid-cols-2 gap-3 sm:max-h-[46rem]">
         <li className={`col-span-2 ${tile}`}>
           <NavLink
-            data-hero={first.slug}
+            data-hero={first.cover ? undefined : first.slug}
             href={`/games/${first.slug}`}
             className={`${poster} p-4 sm:p-5`}
           >
-            <PosterCard />
             <PosterArt game={first} icon={icon} />
             <span className="display relative text-[clamp(1.35rem,6.8vw,2rem)] sm:text-[clamp(2rem,4.4vw,3rem)]">
               {first.name}
@@ -39,11 +38,10 @@ export function GamePicker({ member }: { member: Member }) {
         {rest.map((game) => (
           <li key={game.slug} className={tile}>
             <NavLink
-              data-hero={game.slug}
+              data-hero={game.cover ? undefined : game.slug}
               href={`/games/${game.slug}`}
               className={`${poster} p-3.5 sm:p-5`}
             >
-              <PosterCard />
               <PosterArt game={game} icon={icon} />
               <span className={halfTitle}>{game.name}</span>
               <span className="relative mt-1.5 max-w-60 leading-snug text-muted max-sm:hidden">
@@ -55,7 +53,6 @@ export function GamePicker({ member }: { member: Member }) {
         {upcoming.map((game) => (
           <li key={game.slug} className={tile}>
             <div className={`${poster} p-3.5 sm:p-5`}>
-              <PosterCard />
               <PosterArt game={game} icon={icon} />
               <span className={halfTitle}>{game.name}</span>
               <span className="relative mt-1.5 text-sm text-muted sm:text-base">Coming soon</span>

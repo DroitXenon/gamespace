@@ -1,7 +1,7 @@
 "use client";
 
 import { use, useState } from "react";
-import { clearFlight, inFlight, liftOff, setFlightLayer, setFrontLayer } from "./flight";
+import { clearFlight, inFlight, liftOff, setFlightLayer } from "./flight";
 
 /*
  * The bar under the header. Tapping a link starts it, the next page loads while the old one stays
@@ -126,8 +126,7 @@ export function HoldUntilFull() {
 export function ProgressBar() {
   return (
     <>
-      <div aria-hidden className="flight-layer -z-1" ref={setFlightLayer} />
-      <div aria-hidden className="flight-layer z-40" ref={setFrontLayer} />
+      <div aria-hidden className="flight-layer" ref={setFlightLayer} />
       <div
         aria-hidden
         className="progress-bar"

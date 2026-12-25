@@ -98,12 +98,8 @@ export async function FighterPage({ fighter, member }: { fighter: Fighter; membe
         <div
           data-hero={`fighter-${id}`}
           data-hero-main
-          className="relative mt-3 h-72 overflow-hidden rounded-2xl sm:h-96"
+          className="relative mt-3 h-72 overflow-hidden rounded-2xl bg-linear-to-b from-smash-deep to-smash sm:h-96"
         >
-          <div
-            data-hero-box
-            className="absolute inset-0 rounded-2xl bg-linear-to-b from-smash-deep to-smash"
-          />
           <Image
             data-hero-art
             decoding="sync"

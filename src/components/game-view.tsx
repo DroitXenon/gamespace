@@ -2,7 +2,7 @@ import { NavLink, Page } from "@/components/motion";
 import Image from "next/image";
 import type { Game } from "@/games/types";
 import type { Member } from "@/lib/auth";
-import { PosterArt, PosterCard } from "./poster-art";
+import { PosterArt, posterGrey } from "./poster-art";
 
 const banner = "relative flex flex-col justify-between overflow-hidden p-4 sm:rounded-2xl sm:p-6";
 
@@ -24,14 +24,8 @@ export async function GameView({ game, member }: { game: Game; member: Member })
   return (
     <Page className="mx-auto w-full max-w-5xl flex-1 pb-[max(2rem,env(safe-area-inset-bottom))]">
       {cover ? (
-        <div
-          data-hero={game.slug}
-          data-hero-main
-          className={`${banner} aspect-video sm:aspect-2/1`}
-        >
-          <PosterCard className="sm:rounded-2xl" />
+        <div className={`${banner} aspect-video sm:aspect-2/1`}>
           <Image
-            data-hero-art
             decoding="sync"
             src={cover}
             alt=""
@@ -44,8 +38,11 @@ export async function GameView({ game, member }: { game: Game; member: Member })
           <h1 className="sr-only">{game.name}</h1>
         </div>
       ) : (
-        <div data-hero={game.slug} data-hero-main className={`${banner} h-60 sm:h-80`}>
-          <PosterCard className="sm:rounded-2xl" />
+        <div
+          data-hero={game.slug}
+          data-hero-main
+          className={`${banner} ${posterGrey} h-60 sm:h-80`}
+        >
           <PosterArt
             game={game}
             icon="top-5 right-5 size-24 min-[380px]:size-32 sm:top-8 sm:right-8 sm:size-52"
