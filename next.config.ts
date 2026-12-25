@@ -5,7 +5,7 @@ const nextConfig: NextConfig = {
   images: {
     // Fighter art, character icons and the tier list load from their owners' sites, never stored in this repo.
     remotePatterns: [
-      new URL("https://assets.nintendo.com/image/upload/**"),
+      new URL("https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/Super_Smash_Bros_2018_logo.svg/**"),
       new URL("https://www.smashbros.com/assets_v2/img/fighter/**"),
       new URL("https://cdn.prod.website-files.com/6480b362218da6dfefb3b670/**"),
       new URL("https://oss.gstonegames.com/data_file/clocktower/**"),
