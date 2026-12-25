@@ -8,7 +8,7 @@ export function GamePicker() {
       <h1 className="display text-[clamp(2rem,9.5vw,4rem)]">What are we playing?</h1>
       <ul className="mt-5 grid flex-1 auto-rows-fr gap-3 sm:max-h-[32rem] sm:grid-cols-2">
         {games.map(({ slug, name, summary, color, Art }) => (
-          <li key={slug} className="min-h-56">
+          <li key={slug} className="min-h-56 sm:last:odd:col-span-2">
             <Link
               href={`/games/${slug}`}
               style={{ backgroundColor: color }}

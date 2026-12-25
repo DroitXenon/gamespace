@@ -34,6 +34,13 @@ body {
   text-transform: uppercase;
 }
 
+/* Clocktower: its poster red, then blue for good and orange for evil. */
+@theme {
+  --color-clocktower: #ff8577;
+  --color-ct-good: #9fd0ff;
+  --color-ct-evil: #f7b267;
+}
+
 /* Side gutters that also clear a phone's notch in landscape. */
 .gutter {
   padding-left: max(1rem, env(safe-area-inset-left));
