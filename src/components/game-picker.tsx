@@ -3,6 +3,7 @@ import { games } from "@/games/registry";
 import { upcoming } from "@/games/upcoming";
 import type { Member } from "@/lib/auth";
 import { Avatar } from "./avatar";
+import { LanguageSwitch } from "./language";
 import { PosterArt, posterGrey } from "./poster-art";
 
 const poster = `relative flex h-full flex-col justify-end overflow-hidden rounded-2xl ${posterGrey}`;
@@ -72,6 +73,7 @@ export function GamePicker({ member }: { member: Member }) {
           <span className="block text-muted">Change your name, PIN or picture</span>
         </span>
       </Link>
+      <LanguageSwitch />
     </main>
   );
 }

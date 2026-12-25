@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { logOut } from "@/app/(auth)/actions";
-import { LanguageButton, LogOutLabel } from "./language";
+import { LogOutLabel } from "./language";
 
 export function SiteHeader({ name }: { name: string }) {
   return (
@@ -9,9 +9,7 @@ export function SiteHeader({ name }: { name: string }) {
         Gamespace
       </Link>
       <div className="flex min-w-0 items-center gap-2 min-[360px]:gap-3">
-        <LanguageButton>
-          <span className="truncate font-semibold">{name}</span>
-        </LanguageButton>
+        <span className="truncate font-semibold">{name}</span>
         <form action={logOut}>
           <button className="min-h-11 rounded-full border border-line px-3 min-[360px]:px-4 whitespace-nowrap active:bg-surface">
             <LogOutLabel />

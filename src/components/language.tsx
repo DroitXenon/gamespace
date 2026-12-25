@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { createContext, useContext, useTransition } from "react";
+import { createContext, useContext, useOptimistic, useTransition } from "react";
 import { CHINESE_GAMES, LANG_COOKIE, type Lang } from "@/lib/i18n";
 
 const LangContext = createContext<Lang>("en");
@@ -33,26 +33,62 @@ export function LogOutLabel() {
   return useLang() === "zh" && chinese ? "退出登录" : "Log out";
 }
 
-/** On pages of games with a Chinese version, a button that switches language; elsewhere, `children`. */
-export function LanguageButton({ children }: { children: React.ReactNode }) {
+const CHOICES = [
+  { id: "en", label: "English", tag: "en" },
+  { id: "zh", label: "中文", tag: "zh-CN" },
+] as const;
+
+/** Each phone keeps its choice for a year. */
+function remember(lang: Lang) {
+  document.cookie = `${LANG_COOKIE}=${lang}; path=/; max-age=31536000; samesite=lax`;
+}
+
+/** Sits at the bottom of the main page and sets the language of every game's pages. */
+export function LanguageSwitch() {
   const lang = useLang();
   const router = useRouter();
-  const [pending, start] = useTransition();
-  if (!hasChinese(usePathname())) return children;
-  const other = lang === "zh" ? "en" : "zh";
+  const [, start] = useTransition();
+  // Slides at once, without waiting for the server.
+  const [shown, setShown] = useOptimistic(lang);
+
+  function choose(next: Lang) {
+    if (next === shown) return;
+    remember(next);
+    start(() => {
+      setShown(next);
+      router.refresh();
+    });
+  }
+
   return (
-    <button
-      type="button"
-      lang={other === "zh" ? "zh-CN" : "en"}
-      aria-label={other === "zh" ? "切换到中文" : "Switch to English"}
-      disabled={pending}
-      onClick={() => {
-        document.cookie = `${LANG_COOKIE}=${other}; path=/; max-age=31536000; samesite=lax`;
-        start(() => router.refresh());
-      }}
-      className="min-h-11 min-w-11 rounded-full border border-line px-3 font-semibold whitespace-nowrap active:bg-surface disabled:opacity-60 min-[360px]:px-4"
-    >
-      {other === "zh" ? "中文" : "EN"}
-    </button>
+    <div className="mt-6 flex flex-col items-center gap-2">
+      <p id="game-language" className="text-sm text-muted">
+        Game language / <span lang="zh-CN">游戏语言</span>
+      </p>
+      <div
+        role="group"
+        aria-labelledby="game-language"
+        className="relative grid w-full max-w-64 grid-cols-2 rounded-full bg-surface p-1"
+      >
+        <span
+          aria-hidden
+          className={`absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-full bg-ink transition-transform duration-200 motion-reduce:transition-none ${
+            shown === "zh" ? "translate-x-full" : ""
+          }`}
+        />
+        {CHOICES.map(({ id, label, tag }) => (
+          <button
+            key={id}
+            type="button"
+            lang={tag}
+            aria-pressed={shown === id}
+            onClick={() => choose(id)}
+            className="relative min-h-11 rounded-full font-semibold text-muted transition-colors aria-pressed:text-ground"
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }
