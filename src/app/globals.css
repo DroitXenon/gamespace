@@ -53,6 +53,15 @@ body {
   --color-ct-evil: #f7b267;
 }
 
+/* Three Kingdoms: the colours each kingdom has on its cards, light enough for dark text. */
+@theme {
+  --color-tk-wei: #7fb2ff;
+  --color-tk-shu: #ff8d7a;
+  --color-tk-wu: #6fd08c;
+  --color-tk-qun: #c3c3cc;
+  --color-tk-god: #f2c94f;
+}
+
 /* Side gutters that also clear a phone's notch in landscape. */
 .gutter {
   padding-left: max(1rem, env(safe-area-inset-left));

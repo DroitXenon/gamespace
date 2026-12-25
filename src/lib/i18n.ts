@@ -5,7 +5,7 @@ export type Values = Record<string, string | number>;
 export type Message = { text: string; values?: Values };
 
 /** Games whose pages are in Chinese. Everything else is in English. */
-export const CHINESE_GAMES = ["avalon", "clocktower"];
+export const CHINESE_GAMES = ["avalon", "clocktower", "three-kingdoms"];
 
 /** Puts values into text with `{name}` marks. */
 export const fill = (text: string, values: Values = {}) =>
