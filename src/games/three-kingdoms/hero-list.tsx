@@ -2,66 +2,33 @@
 
 import { useRemembered } from "@/components/motion";
 import { KINGDOMS, PACKS, searchHeroes, type Hero, type Kingdom, type Pack } from "./heroes";
+import { buttonClass, Card, KingdomBadge, Skills, skillNames } from "./parts";
 
-const badge: Record<Kingdom, string> = {
-  魏: "bg-tk-wei",
-  蜀: "bg-tk-shu",
-  吴: "bg-tk-wu",
-  群: "bg-tk-qun",
-  神: "bg-tk-god",
-};
+/** With `onPick`, each hero's card also has a button to choose them. */
+type Props = { onPick?: (hero: Hero) => void };
 
 /** With this few left, their skills are shown without another tap. */
 const FEW = 3;
 
-function HeroCard({ hero, open }: { hero: Hero; open: boolean }) {
-  const { name, kingdom, pack, hp, female, skills } = hero;
+function HeroCard({ hero, open, onPick }: { hero: Hero; open: boolean } & Pick<Props, "onPick">) {
   return (
-    <details open={open} className="group rounded-2xl bg-surface px-4">
-      <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 py-3 [&::-webkit-details-marker]:hidden">
-        <span
-          className={`flex size-10 shrink-0 items-center justify-center rounded-lg text-xl font-bold text-on-art ${badge[kingdom]}`}
-        >
-          {kingdom}
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block text-lg leading-tight font-bold">{name}</span>
-          <span className="mt-0.5 block text-muted">{skills.map((s) => s.name).join("、")}</span>
-        </span>
-        <span className="shrink-0 font-semibold tabular-nums">{hp} 体力</span>
-        <svg
-          viewBox="0 0 12 8"
-          aria-hidden
-          className="w-3 shrink-0 fill-none stroke-muted group-open:rotate-180"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <path d="M1 1.5l5 5 5-5" />
-        </svg>
-      </summary>
-      <div className="flex flex-col gap-3 border-t border-rule py-4">
-        {skills.map((skill) => (
-          <div key={skill.name}>
-            <h3 className="flex flex-wrap items-center gap-2 text-lg font-bold text-tk-god">
-              {skill.name}
-              {skill.kinds.map((kind) => (
-                <span
-                  key={kind}
-                  className="rounded-md border border-line px-1.5 text-sm font-semibold text-ink"
-                >
-                  {kind}
-                </span>
-              ))}
-            </h3>
-            <p className="mt-0.5 leading-relaxed">{skill.text}</p>
-          </div>
-        ))}
-        <p className="text-sm text-muted">
-          {female ? "女" : "男"} · {pack === "标准" ? "标准版" : `${pack}包`}
-        </p>
-      </div>
-    </details>
+    <Card
+      open={open}
+      badge={<KingdomBadge kingdom={hero.kingdom} />}
+      title={hero.name}
+      note={skillNames(hero)}
+      aside={`${hero.hp} 体力`}
+    >
+      <Skills hero={hero} />
+      <p className="text-sm text-muted">
+        {hero.female ? "女" : "男"} · {hero.pack === "标准" ? "标准版" : `${hero.pack}包`}
+      </p>
+      {onPick && (
+        <button type="button" onClick={() => onPick(hero)} className={buttonClass}>
+          选择{hero.name}
+        </button>
+      )}
+    </Card>
   );
 }
 
@@ -89,7 +56,7 @@ function Filter<Option extends string>(props: {
   );
 }
 
-export function HeroList() {
+export function HeroList({ onPick }: Props) {
   const [query, setQuery] = useRemembered("hero-search", "");
   const [kingdom, setKingdom] = useRemembered<Kingdom | null>("hero-kingdom", null);
   const [pack, setPack] = useRemembered<Pack | null>("hero-pack", null);
@@ -98,8 +65,7 @@ export function HeroList() {
   );
   const few = shown.length <= FEW;
   return (
-    <section className="flex max-w-xl flex-col gap-3">
-      <h2 className="text-2xl font-bold">武将</h2>
+    <section className="flex flex-col gap-3">
       <input
         type="search"
         value={query}
@@ -120,7 +86,7 @@ export function HeroList() {
         {shown.map((hero) => (
           // The key changes with `few`, so a card opened by a search closes again after it.
           <li key={`${hero.id}-${few}`}>
-            <HeroCard hero={hero} open={few} />
+            <HeroCard hero={hero} open={few} onPick={onPick} />
           </li>
         ))}
       </ul>
