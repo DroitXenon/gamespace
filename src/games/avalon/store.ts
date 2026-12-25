@@ -4,6 +4,7 @@ import type { Member } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/server";
 import { achievementsFor } from "./achievements";
 import { applyMove, createGame, MoveError, type Move, type Player, type State } from "./engine";
+import { startingRoles } from "./settings";
 import { statsFor, type FinishedGame } from "./stats";
 import { viewFor, type Snapshot } from "./view";
 
@@ -75,7 +76,8 @@ export async function getSnapshot(id: string, member: Member): Promise<Snapshot 
   return row && { version: row.version, view: viewFor(row.state, member.id) };
 }
 
-export const openGame = async (member: Member) => (await open(createGame([asPlayer(member)]))).id;
+export const openGame = async (member: Member) =>
+  (await open(createGame([asPlayer(member)], await startingRoles()))).id;
 
 export async function makeMove(
   id: string,
@@ -122,6 +124,65 @@ export async function getOpenGame(member: Member): Promise<OpenGame | null> {
     started: phase !== "lobby",
     mine: players.some((p) => p.id === member.id),
   };
+}
+
+/** What the admin may know of the open game. The admin plays too, so never a role or a card. */
+export async function getOpenTable() {
+  const row = await loadOpen();
+  if (!row) return null;
+  const { players, host, phase } = row.state;
+  return {
+    id: row.id,
+    host: players.find((p) => p.id === host)?.name ?? "someone",
+    players: players.map((p) => p.name),
+    started: phase !== "lobby",
+  };
+}
+
+/** Ends the open game as its host would. For the admin, who may not be at the table. */
+export async function endGame(id: string): Promise<void> {
+  for (let i = 0; i < ATTEMPTS; i++) {
+    const row = await load(id);
+    if (!row || row.state.phase === "done") return;
+    const host = row.state.players.find((p) => p.id === row.state.host);
+    if (!host) throw new Error("The open game has no host");
+    if (await save(row, applyMove(row.state, host, { type: "end" }, (max) => randomInt(max)))) return;
+    await pause();
+  }
+  throw new Error("Too many moves at once to end the game");
+}
+
+export type PastTable = {
+  id: string;
+  playedAt: string;
+  players: Player[];
+  winner: "good" | "evil" | null;
+};
+
+export async function getPastTables(limit: number): Promise<PastTable[]> {
+  const { data, error } = await createAdminClient()
+    .from("avalon_games")
+    .select("id, created_at, players:state->players, winner:state->outcome->>winner")
+    .eq("state->>phase", "done")
+    .order("created_at", { ascending: false })
+    .limit(limit);
+  if (error) throw new Error(`Could not load past games: ${error.message}`);
+  return data.map(({ id, created_at, players, winner }) => ({
+    id,
+    playedAt: created_at,
+    players: players as unknown as Player[],
+    winner: winner as unknown as PastTable["winner"],
+  }));
+}
+
+/** Finished games only: an open one has to be ended first. */
+export async function deletePastGame(id: string): Promise<void> {
+  const { error } = await createAdminClient()
+    .from("avalon_games")
+    .delete()
+    .eq("id", id)
+    .eq("state->>phase", "done");
+  if (error) throw new Error(`Could not delete the game: ${error.message}`);
 }
 
 /** This member's finished games, newest first. Never a game in progress, so no live secrets. */

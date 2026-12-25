@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { requireMember } from "@/lib/auth";
 import { AVATAR_BUCKET, AVATAR_MAX_BYTES, isJpeg } from "@/lib/avatar";
 import type { FormState } from "@/lib/form-state";
-import { memberPassword, signInWithPin, WRONG_PIN } from "@/lib/members";
+import { deleteAccount, memberPassword, setAvatar, signInWithPin, WRONG_PIN } from "@/lib/members";
 import { pinProblem } from "@/lib/pin";
 import { NAME_TAKEN, parseName } from "@/lib/signup";
 import { createAdminClient, createUserClient } from "@/lib/supabase/server";
@@ -46,22 +46,6 @@ export async function changePin(_: FormState, form: FormData): Promise<FormState
   return { saved: "PIN changed. Other devices will be logged out soon." };
 }
 
-/** Points the profile at a new picture, or none, and deletes the old file. */
-async function setAvatar(memberId: string, path: string | null) {
-  const admin = createAdminClient();
-  const { data: old, error: readError } = await admin
-    .from("profiles")
-    .select("avatar")
-    .eq("id", memberId)
-    .single();
-  if (readError) return false;
-  const { error } = await admin.from("profiles").update({ avatar: path }).eq("id", memberId);
-  if (error) return false;
-  if (old.avatar) await admin.storage.from(AVATAR_BUCKET).remove([old.avatar]);
-  revalidatePath("/", "layout");
-  return true;
-}
-
 export async function savePicture(picture: Blob): Promise<FormState> {
   const member = await requireMember();
   const failed = { error: "Could not save your picture. Try again." };
@@ -77,16 +61,21 @@ export async function savePicture(picture: Blob): Promise<FormState> {
     cacheControl: "31536000",
   });
   if (error) return failed;
-  if (await setAvatar(member.id, path)) return { saved: "Picture saved." };
+  if (await setAvatar(member.id, path)) {
+    revalidatePath("/", "layout");
+    return { saved: "Picture saved." };
+  }
   await bucket.remove([path]);
   return failed;
 }
 
 export async function removePicture(): Promise<FormState> {
   const member = await requireMember();
-  return (await setAvatar(member.id, null))
-    ? { saved: "Picture removed." }
-    : { error: "Could not remove your picture. Try again." };
+  if (!(await setAvatar(member.id, null))) {
+    return { error: "Could not remove your picture. Try again." };
+  }
+  revalidatePath("/", "layout");
+  return { saved: "Picture removed." };
 }
 
 /** Deletes the account. The database removes everything the member added along with it. */
@@ -95,17 +84,9 @@ export async function deleteProfile(_: FormState, form: FormData): Promise<FormS
   const wrong = await signInWithPin(member.id, String(form.get("deletePin") ?? ""));
   if (wrong) return { error: wrong };
 
-  const admin = createAdminClient();
-  const failed = { error: "Could not delete your profile. Try again." };
-  const { data: profile, error: readError } = await admin
-    .from("profiles")
-    .select("avatar")
-    .eq("id", member.id)
-    .single();
-  if (readError) return failed;
-  const { error } = await admin.auth.admin.deleteUser(member.id);
-  if (error) return failed;
-  if (profile.avatar) await admin.storage.from(AVATAR_BUCKET).remove([profile.avatar]);
+  if (!(await deleteAccount(member.id))) {
+    return { error: "Could not delete your profile. Try again." };
+  }
 
   const supabase = await createUserClient();
   await supabase.auth.signOut({ scope: "local" });
