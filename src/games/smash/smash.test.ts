@@ -1,3 +1,4 @@
+import { combos } from "./combos";
 import { describe, expect, it } from "vitest";
 import { facts, rankOf } from "./facts";
 import { parseCombo, parseGuide, parseMatchup, parsePicks } from "./input";
@@ -140,5 +141,16 @@ describe("matchups", () => {
       { label: "Slight advantage", opponents: [{ opponent: "fox", votes: 2, score: 1 }] },
     ]);
     expect(chart(votesFor("fox", rows))[0].label).toBe("Slight disadvantage");
+  });
+});
+
+describe("combos", () => {
+  it("gives every fighter at least two distinct combos", () => {
+    expect(Object.keys(combos).sort()).toEqual(fighters.map((f) => f.id).sort());
+    for (const list of Object.values(combos)) {
+      expect(list.length).toBeGreaterThanOrEqual(2);
+      expect(new Set(list.map((combo) => combo.moves)).size).toBe(list.length);
+      list.forEach((combo) => expect(combo.moves).toContain(" > "));
+    }
   });
 });

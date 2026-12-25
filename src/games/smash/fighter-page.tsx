@@ -3,6 +3,7 @@ import Link from "next/link";
 import { BackLink } from "@/components/back-link";
 import type { Member } from "@/lib/auth";
 import { getCombos, getGuides, getMatchupVotes, getPlayers, type Player } from "./data";
+import { combos as knownCombos } from "./combos";
 import { AddEntry, RemoveEntry } from "./entry-forms";
 import { Face } from "./face";
 import { facts } from "./facts";
@@ -10,7 +11,7 @@ import { KeyStats, TierBadge } from "./fighter-facts";
 import { MatchupVote } from "./matchup-vote";
 import { chart } from "./matchups";
 import { bodyUrl } from "./portraits";
-import { findFighter, frameDataLinks, type Fighter } from "./roster";
+import { findFighter, frameDataLinks, winRatesUrl, type Fighter } from "./roster";
 import { VideoList } from "./video-list";
 import { videos } from "./videos";
 
@@ -161,8 +162,13 @@ export async function FighterPage({ fighter, member }: { fighter: Fighter; membe
       </Section>
 
       <Section id="combos" title="Combos">
-        {combos.length === 0 && <p className="mb-3 text-muted">Nobody has added one yet.</p>}
         <ul className="border-t border-rule">
+          {knownCombos[id].map(({ moves, when }) => (
+            <li key={moves} className="border-b border-rule py-3">
+              <p className="text-lg leading-snug font-semibold">{moves}</p>
+              {when && <p className="text-smash">{when}</p>}
+            </li>
+          ))}
           {combos.map((combo) => (
             <li key={combo.id} className="flex items-center gap-2 border-b border-rule py-3">
               <div className="min-w-0 flex-1">
@@ -195,9 +201,23 @@ export async function FighterPage({ fighter, member }: { fighter: Fighter; membe
         <Foldout label="Add a combo">
           <AddEntry kind="combo" fighter={id} />
         </Foldout>
+        <p className="mt-3 text-sm text-muted">
+          Shortened from{" "}
+          <a href={`https://www.ssbwiki.com/${about.wiki}`} className="underline">
+            SmashWiki
+          </a>{" "}
+          (CC BY-SA 4.0). Weight and how they steer away can break a combo.
+        </p>
       </Section>
 
       <Section id="matchups" title="Matchup chart">
+        <div className="mb-4 flex border-y border-rule">
+          <LinkRow
+            href={winRatesUrl(id)}
+            title={`${name} tournament win rates`}
+            detail="Every matchup, on Smash Matchup"
+          />
+        </div>
         <p className="mb-4 text-muted">
           {votes.length > 0
             ? `How ${name} does against each fighter, averaged from your group's ratings.`

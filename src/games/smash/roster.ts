@@ -137,3 +137,15 @@ export function searchFighters(query: string) {
   const wanted = simplify(query);
   return fighters.filter((fighter) => simplify(fighter.name).includes(wanted));
 }
+
+/** Page names on smashmatchup.com that differ from our ids. */
+const MATCHUP_PAGES: Record<string, string> = {
+  banjo_and_kazooie: "banjo",
+  minmin: "min-min",
+  rosalina_and_luma: "rosalina",
+};
+
+/** Linked, not copied: the site's terms forbid reusing its numbers. */
+export function winRatesUrl(id: string) {
+  return `https://smashmatchup.com/m/${MATCHUP_PAGES[id] ?? id.replaceAll("_", "-")}`;
+}
