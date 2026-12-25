@@ -83,7 +83,7 @@ export async function SmashHome({ member }: { member: Member }) {
       <TierList />
 
       <p className="text-sm text-muted">
-        Fighter art belongs to Nintendo and the characters&apos; owners, shown from smashbros.com.
+        Cover and fighter art belong to Nintendo and the characters&apos; owners.
       </p>
     </div>
   );
