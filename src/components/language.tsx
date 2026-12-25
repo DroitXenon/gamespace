@@ -16,7 +16,3 @@ export function GameLanguage({ children }: { children: React.ReactNode }) {
     </div>
   );
 }
-
-export function LogOutLabel() {
-  return useChinese() ? "退出登录" : "Log out";
-}

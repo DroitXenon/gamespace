@@ -1,6 +1,5 @@
 import { NavLink } from "@/components/motion";
 import { logOut } from "@/app/(auth)/actions";
-import { LogOutLabel } from "./language";
 
 export function SiteHeader({ name }: { name: string }) {
   return (
@@ -15,7 +14,7 @@ export function SiteHeader({ name }: { name: string }) {
         <span className="truncate font-semibold">{name}</span>
         <form action={logOut}>
           <button className="min-h-11 rounded-full border border-line px-3 min-[360px]:px-4 whitespace-nowrap active:bg-surface">
-            <LogOutLabel />
+            Log out
           </button>
         </form>
       </div>

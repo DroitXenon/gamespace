@@ -49,12 +49,12 @@ export const zh: Dictionary = {
   "Merlin or Morgana": "梅林或莫甘娜",
 
   // Main page
-  "Back to Avalon": "返回阿瓦隆",
-  "My stats": "我的战绩",
+  "Back to Avalon": "返回 Avalon",
+  "My stats": "战绩",
   "{rate} won": "胜率 {rate}",
   Achievements: "成就",
   "{done} of {goal}": "{done} / {goal}",
-  "How to play": "游戏规则",
+  "How to play": "规则",
   Game: "对局",
   "{n} player": "{n} 名玩家",
   "{n} players": "{n} 名玩家",
@@ -62,10 +62,7 @@ export const zh: Dictionary = {
   Return: "返回对局",
   Join: "加入",
   "A game is in progress. You can join the next one.": "有一局正在进行，你可以加入下一局。",
-  "Start a new game": "开始新的一局",
   "No game is open yet. Ask the host to start one.": "还没有开放的对局，请让房主开一局。",
-  "For 5 to 10 people in the same room, each with their own phone. The host starts the game; everyone else opens this page and joins.":
-    "适合 5 到 10 人面对面游玩，每人用自己的手机。房主开局后，其他人打开本页加入。",
 
   // Lobby
   "Gather the table": "等待玩家",

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BASE_SCRIPTS } from "@/games/clocktower/characters";
-import { SubPage, Unofficial } from "@/games/clocktower/sub-page";
+import { SubPage } from "@/games/clocktower/sub-page";
 import { t } from "@/games/clocktower/t";
 import { baseScript } from "@/games/clocktower/script";
 import { ScriptReference } from "@/games/clocktower/script-reference";
@@ -26,7 +26,6 @@ export default async function ScriptPage({ params }: Props) {
   return (
     <SubPage title={t(script.name)}>
       <ScriptReference script={baseScript(script.id)} />
-      <Unofficial />
     </SubPage>
   );
 }

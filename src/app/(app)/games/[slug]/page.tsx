@@ -8,7 +8,7 @@ type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const game = findGame((await params).slug);
-  return { title: game?.chineseName ?? game?.name };
+  return { title: game?.name };
 }
 
 export default async function GamePage({ params }: Props) {

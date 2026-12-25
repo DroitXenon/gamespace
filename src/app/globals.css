@@ -41,7 +41,7 @@ body {
 }
 
 /* Chinese has no wide face and fills its line, so it needs normal spacing. */
-:lang(zh) .display {
+.display:lang(zh) {
   letter-spacing: 0;
   line-height: 1.2;
 }

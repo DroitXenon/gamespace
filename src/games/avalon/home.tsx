@@ -47,21 +47,14 @@ export async function AvalonHome({ member }: { member: Member }) {
       {game?.started && !game.mine && (
         <p className="text-lg">{t("A game is in progress. You can join the next one.")}</p>
       )}
-      <section className="flex flex-col gap-4">
-        {!game && canOpen && (
-          <form action={newGame}>
-            <button className={buttonClass}>{t("Start a new game")}</button>
-          </form>
-        )}
-        {!game && !canOpen && (
-          <p className="text-lg">{t("No game is open yet. Ask the host to start one.")}</p>
-        )}
-        <p className="text-muted">
-          {t(
-            "For 5 to 10 people in the same room, each with their own phone. The host starts the game; everyone else opens this page and joins.",
-          )}
-        </p>
-      </section>
+      {!game && canOpen && (
+        <form action={newGame}>
+          <button className={buttonClass}>Start Game</button>
+        </form>
+      )}
+      {!game && !canOpen && (
+        <p className="text-lg">{t("No game is open yet. Ask the host to start one.")}</p>
+      )}
       <nav aria-label="Avalon">
         <ul className={rowsClass}>
           {pages.map(({ path, label, note }) => (

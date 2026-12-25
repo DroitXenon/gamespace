@@ -352,17 +352,12 @@ export const zh: Dictionary = {
   Gnome: "侏儒",
 
   // Main page
-  "Back to Clocktower": "返回血染钟楼",
+  "Back to Clocktower": "返回 Blood on the Clocktower",
   "Start a notebook": "新建笔记",
   "Track who claims what while you play. Other members can't open your notebooks.":
     "边玩边记录每个人声称的身份。其他成员看不到你的笔记。",
   "Your notebooks": "你的笔记",
   Scripts: "剧本",
-  "Characters and night order.": "角色与夜间行动顺序。",
-  "Community-made and unofficial. Blood on the Clocktower belongs to The Pandemonium Institute. Summaries are our own words; the ":
-    "本页由玩家自制，非官方。《血染钟楼》版权归 The Pandemonium Institute 所有。角色简介为我们自己的概括，请以",
-  "official wiki": "官方百科（英文）",
-  " and your Storyteller have the final say.": "和说书人的说法为准。",
 
   // New notebook
   "New notebook": "新建笔记",

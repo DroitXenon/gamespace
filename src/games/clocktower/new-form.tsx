@@ -71,6 +71,9 @@ export function TeamCounts({ players }: { players: number }) {
   );
 }
 
+/** A notebook's name when none is typed, by this phone's clock. */
+const now = () => new Date().toLocaleString("zh-CN", { dateStyle: "medium", timeStyle: "short" });
+
 export function NewForm({ myName }: { myName: string }) {
   const [players, setPlayers] = useState(7);
   const [travellers, setTravellers] = useState(0);
@@ -97,7 +100,7 @@ export function NewForm({ myName }: { myName: string }) {
     setError(undefined);
     start(async () => {
       try {
-        const result = await createNotebook(title, {
+        const result = await createNotebook(title.trim() || now(), {
           script,
           seats,
           me: "s1",

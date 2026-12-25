@@ -22,22 +22,3 @@ export function SubPage({ title, children }: { title: string; children: React.Re
     </Page>
   );
 }
-
-export function Unofficial() {
-  return (
-    <p className="text-sm text-muted">
-      {t(
-        "Community-made and unofficial. Blood on the Clocktower belongs to The Pandemonium Institute. Summaries are our own words; the ",
-      )}
-      <a
-        href="https://wiki.bloodontheclocktower.com/"
-        target="_blank"
-        rel="noreferrer"
-        className="underline underline-offset-4"
-      >
-        {t("official wiki")}
-      </a>
-      {t(" and your Storyteller have the final say.")}
-    </p>
-  );
-}
