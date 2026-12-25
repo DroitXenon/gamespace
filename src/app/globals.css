@@ -110,11 +110,6 @@ body {
     opacity: 0;
   }
 }
-@keyframes slide {
-  from {
-    translate: var(--from);
-  }
-}
 @keyframes stamp {
   from {
     opacity: 0;
@@ -155,9 +150,8 @@ details[open] > :not(summary) {
   animation: fade 250ms backwards;
 }
 
-/* Lists come in one after another, and bars fill, only on a page reached by a link or with news. */
-:is([data-arrive], .rise) .stagger > *,
-[data-arrive] > .stagger-page > * > * {
+/* Lists come in one after another with news. Bars fill on a page reached by a link. */
+.rise .stagger > * {
   animation: rise 380ms var(--ease-out) backwards;
   animation-delay: calc(min(sibling-index(), 10) * 45ms + 60ms);
 }
@@ -262,83 +256,26 @@ details[open] > :not(summary) {
   z-index: 50;
   inset: 0 0 auto;
   height: 3px;
-  background: linear-gradient(90deg, var(--color-smash), var(--color-secondary));
+  background: var(--color-ink);
   transform: scaleX(0);
   transform-origin: left;
   opacity: 0;
   pointer-events: none;
 }
 
-/*
- * Between pages. The header stays still while the page under it slides. Old and new overlap, as a
- * gap between them would look like a black flash.
- */
-::view-transition {
-  pointer-events: none;
+/* Between pages. The new one takes over from the dimmed old one; see `leave` in `progress.tsx`. */
+@keyframes arrive {
+  from {
+    opacity: 0.25;
+    transform: translateX(var(--from));
+  }
 }
-.site-header {
-  view-transition-name: site-header;
+[data-arrive] {
+  --from: 20px;
+  animation: arrive 260ms var(--ease-out) backwards;
 }
-::view-transition-group(site-header) {
-  animation: none;
-  z-index: 10;
-}
-::view-transition-old(site-header) {
-  display: none;
-}
-::view-transition-new(site-header) {
-  animation: none;
-}
-::view-transition-old(.page-fade) {
-  animation: fade 120ms ease-out reverse both;
-}
-::view-transition-new(.page-fade) {
-  animation: fade 200ms ease-out both;
-}
-::view-transition-old(.nav-forward),
-::view-transition-new(.nav-back) {
-  --from: -28px;
-}
-::view-transition-new(.nav-forward),
-::view-transition-old(.nav-back) {
-  --from: 28px;
-}
-::view-transition-old(.nav-forward),
-::view-transition-old(.nav-back) {
-  animation:
-    fade 120ms ease-out reverse both,
-    slide 200ms ease-in reverse both;
-}
-::view-transition-new(.nav-forward),
-::view-transition-new(.nav-back) {
-  animation:
-    fade 200ms ease-out both,
-    slide 380ms var(--ease-out) both;
-}
-::view-transition-group(.morph),
-::view-transition-group(.morph-face),
-::view-transition-group(.morph-art) {
-  animation-duration: 380ms;
-  animation-timing-function: var(--ease-out);
-}
-::view-transition-group(.morph-art) {
-  z-index: 5;
-}
-::view-transition-image-pair(.morph),
-::view-transition-image-pair(.morph-face) {
-  overflow: clip;
-  border-radius: 1rem;
-}
-::view-transition-old(.morph),
-::view-transition-new(.morph),
-::view-transition-old(.morph-face),
-::view-transition-new(.morph-face) {
-  height: 100%;
-  object-fit: cover;
-}
-::view-transition-new(.morph-face),
-::view-transition-old(.morph-face) {
-  object-position: top;
+[data-arrive="back"] {
+  --from: -20px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -348,10 +285,5 @@ details[open] > :not(summary) {
   ::backdrop {
     animation: none !important;
     transition: none !important;
-  }
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation: none !important;
   }
 }

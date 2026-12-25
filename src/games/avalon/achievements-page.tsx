@@ -52,7 +52,7 @@ export async function AchievementsPage({ member }: { member: Member }) {
           {t("of {total} earned. Games ended early don't count.", { total: all.length })}
         </p>
       </div>
-      <ul className={`stagger ${rowsClass}`}>
+      <ul className={rowsClass}>
         {sorted.map((item) => (
           <li key={item.id} className="flex items-center gap-4 py-4">
             <Seal {...item} />

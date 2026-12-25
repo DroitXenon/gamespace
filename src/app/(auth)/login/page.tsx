@@ -1,4 +1,4 @@
-import { NavLink, PageTransition } from "@/components/motion";
+import { NavLink, Page } from "@/components/motion";
 import type { Metadata } from "next";
 import { listLoginChoices } from "@/lib/members";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Log in" };
 export default async function LoginPage() {
   const members = isSupabaseConfigured ? await listLoginChoices() : [];
   return (
-    <PageTransition>
+    <Page as="div" className="flex flex-col gap-6">
       <LoginForm members={members} />
       <p className="text-center text-muted">
         Have an invite code?{" "}
@@ -20,6 +20,6 @@ export default async function LoginPage() {
           Create an account
         </NavLink>
       </p>
-    </PageTransition>
+    </Page>
   );
 }

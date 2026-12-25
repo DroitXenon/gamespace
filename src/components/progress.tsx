@@ -13,10 +13,16 @@ const FILL = 150;
 /** Pictures get this long before the page opens without them. */
 const PICTURES = 2000;
 
-type Trip = { started: number; before: Set<Element>; ready?: Promise<void> };
+type Trip = {
+  way: "forward" | "back";
+  started: number;
+  before: Set<Element>;
+  ready?: Promise<void>;
+};
 
 let trip: Trip | undefined;
 let bar: HTMLElement | null = null;
+let leaving: Animation | undefined;
 
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 const preloads = () => [
@@ -34,8 +40,13 @@ function draw(to: number, ms: number, from?: number) {
   );
 }
 
-export function startProgress() {
-  trip = { started: performance.now(), before: new Set(preloads()) };
+export function startTrip(back: boolean) {
+  leaving?.cancel();
+  trip = {
+    way: back ? "back" : "forward",
+    started: performance.now(),
+    before: new Set(preloads()),
+  };
   if (!bar) return;
   // The header scrolls away on long pages; the bar then sits at the top of the screen.
   const header = document.querySelector(".site-header")?.getBoundingClientRect().bottom ?? 0;
@@ -48,9 +59,11 @@ export function startProgress() {
 export const currentTrip = () => trip;
 
 /** Given a trip, does nothing if another has started since. */
-export function endProgress(only = trip) {
+export function endTrip(only = trip) {
   if (only !== trip) return;
   trip = undefined;
+  // Only matters if the old page is staying after all.
+  leaving?.cancel();
   if (!bar) return;
   bar.style.transition = "opacity 200ms";
   bar.style.opacity = "0";
@@ -74,13 +87,27 @@ function pictures(before: Set<Element>) {
   );
 }
 
+/** The old page dims and starts to move. It never goes black, as the next one takes over from there. */
+function leave({ way }: Trip) {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  leaving = document
+    .querySelector("[data-page]")
+    ?.animate(
+      { opacity: 0.25, transform: `translateX(${way === "back" ? 12 : -12}px)` },
+      { duration: FILL, easing: "ease-in", fill: "forwards" },
+    );
+}
+
 async function fill(mine: Trip) {
   const { started, before } = mine;
   await wait(started + SHORTEST - performance.now());
   // By now every picture has been asked for, so none is missed.
   await Promise.race([pictures(before), wait(PICTURES)]);
   // Someone who tapped another link is watching that one's bar now.
-  if (mine === trip) draw(1, FILL);
+  if (mine === trip) {
+    draw(1, FILL);
+    leave(mine);
+  }
   await wait(FILL);
 }
 

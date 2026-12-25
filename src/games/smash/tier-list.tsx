@@ -11,6 +11,8 @@ export function TierList() {
       <a href={tierListUrl} target="_blank" rel="noreferrer" className="block max-w-2xl">
         <Image
           decoding="sync"
+          loading="eager"
+          fetchPriority="low"
           src={tierListUrl}
           alt="LumiRank tier list. Steve, Sonic and Snake are at the top in S plus; Little Mac and Ganondorf are at the bottom in E. Opens full size."
           width={1000}

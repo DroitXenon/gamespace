@@ -1,6 +1,6 @@
 "use client";
 
-import { NavLink } from "@/components/motion";
+import { NavLink, useRemembered } from "@/components/motion";
 import { useState, useTransition } from "react";
 import { savePicks } from "./actions";
 import { Face } from "./face";
@@ -11,9 +11,9 @@ const SHOWN = 3;
 
 export function FindMain({ all, styles }: { all: Suggestion[]; styles: readonly Style[] }) {
   // Kept from the first render, so a refresh doesn't reshuffle the cards under someone's thumb.
-  const [order] = useState(all);
-  const [style, setStyle] = useState<Style | null>(null);
-  const [start, setStart] = useState(0);
+  const [order] = useRemembered("find-main-order", all);
+  const [style, setStyle] = useRemembered<Style | null>("find-main-style", null);
+  const [start, setStart] = useRemembered("find-main-start", 0);
   const [moved, setMoved] = useState(false);
   const [choice, setChoice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);

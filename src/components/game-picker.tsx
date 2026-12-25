@@ -1,4 +1,4 @@
-import { Morph, NavLink, Page } from "@/components/motion";
+import { NavLink, Page } from "@/components/motion";
 import { games } from "@/games/registry";
 import { upcoming } from "@/games/upcoming";
 import type { Member } from "@/lib/auth";
@@ -23,27 +23,23 @@ export function GamePicker({ member }: { member: Member }) {
       <h1 className="display text-[clamp(2rem,9.5vw,4rem)]">What are we playing?</h1>
       <ul className="mt-5 grid flex-1 auto-rows-fr grid-cols-2 gap-3 sm:max-h-[46rem]">
         <li className={`col-span-2 ${tile}`}>
-          <Morph name={`poster-${first.slug}`}>
-            <NavLink href={`/games/${first.slug}`} className={`${poster} p-4 sm:p-5`}>
-              <PosterArt game={first} icon={icon} />
-              <span className="display relative text-[clamp(1.35rem,6.8vw,2rem)] sm:text-[clamp(2rem,4.4vw,3rem)]">
-                {first.name}
-              </span>
-              <span className="relative mt-1.5 text-muted max-sm:hidden">{first.summary}</span>
-            </NavLink>
-          </Morph>
+          <NavLink href={`/games/${first.slug}`} className={`${poster} p-4 sm:p-5`}>
+            <PosterArt game={first} icon={icon} />
+            <span className="display relative text-[clamp(1.35rem,6.8vw,2rem)] sm:text-[clamp(2rem,4.4vw,3rem)]">
+              {first.name}
+            </span>
+            <span className="relative mt-1.5 text-muted max-sm:hidden">{first.summary}</span>
+          </NavLink>
         </li>
         {rest.map((game) => (
           <li key={game.slug} className={tile}>
-            <Morph name={`poster-${game.slug}`}>
-              <NavLink href={`/games/${game.slug}`} className={`${poster} p-3.5 sm:p-5`}>
-                <PosterArt game={game} icon={icon} />
-                <span className={halfTitle}>{game.name}</span>
-                <span className="relative mt-1.5 max-w-60 leading-snug text-muted max-sm:hidden">
-                  {game.summary}
-                </span>
-              </NavLink>
-            </Morph>
+            <NavLink href={`/games/${game.slug}`} className={`${poster} p-3.5 sm:p-5`}>
+              <PosterArt game={game} icon={icon} />
+              <span className={halfTitle}>{game.name}</span>
+              <span className="relative mt-1.5 max-w-60 leading-snug text-muted max-sm:hidden">
+                {game.summary}
+              </span>
+            </NavLink>
           </li>
         ))}
         {upcoming.map((game) => (

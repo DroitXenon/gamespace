@@ -2,22 +2,29 @@
 
 import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, ViewTransition } from "react";
-import { currentTrip, endProgress, HoldUntilFull, startProgress } from "./progress";
+import { useEffect, useLayoutEffect, useState } from "react";
+import { currentTrip, endTrip, HoldUntilFull, startTrip } from "./progress";
 
 /**
  * How the site moves. One rule: swiping back must never replay an entrance, because the phone has
- * already shown the page and it would blink. React skips page transitions then, and anything else
- * that starts hidden waits for `data-arrive`, `useChanged` or a tap. The CSS is in `globals.css`.
+ * already shown the page and it would blink. So anything that starts hidden waits for a tapped
+ * link (`data-arrive`), `useChanged` or a tap. The CSS is in `globals.css`.
+ *
+ * Pages move with plain CSS. The browser's view transitions photograph the whole page and stop the
+ * screen while its pictures load, which lags on phones.
  */
-let cameByLink = false;
+
+/** Where each page was scrolled to, and what was typed or picked there. */
+const places = new Map<string, number>();
+const remembered = new Map<string, unknown>();
+let returning = false;
+
 if (typeof window !== "undefined") {
   window.addEventListener("popstate", () => {
-    cameByLink = false;
-    endProgress();
+    returning = true;
+    endTrip();
   });
 }
-const readCameByLink = () => cameByLink;
 
 const depth = (path: string) => path.split(/[?#]/)[0].split("/").filter(Boolean).length;
 
@@ -27,12 +34,12 @@ function Arrival() {
   useEffect(() => {
     if (!pending) return;
     const mine = currentTrip();
-    return () => endProgress(mine);
+    return () => endTrip(mine);
   }, [pending]);
   return null;
 }
 
-/** A link inside the site. Going deeper slides one way and coming back slides the other. */
+/** A link inside the site. Going back returns to where that page was scrolled to. */
 export function NavLink({
   href,
   children,
@@ -43,10 +50,12 @@ export function NavLink({
   return (
     <Link
       href={href}
-      transitionTypes={[back ? "nav-back" : "nav-forward"]}
+      scroll={!back}
       onNavigate={() => {
-        cameByLink = true;
-        if (href !== here) startProgress();
+        if (href === here) return;
+        places.set(here, window.scrollY);
+        returning = back;
+        startTrip(back);
       }}
       {...rest}
     >
@@ -56,57 +65,36 @@ export function NavLink({
   );
 }
 
-let arrivals = 0;
-
-const slide = { "nav-forward": "nav-forward", "nav-back": "nav-back", default: "page-fade" };
-
-/** Slides whatever a page shows. It belongs in the page, not a layout, which stays put. */
-export function PageTransition({ children }: { children: React.ReactNode }) {
-  // Safari won't fade a page out under the name it just came in with, and leaves it solid on top of
-  // the next one. So a page takes a new name as soon as it has arrived.
-  const [name, setName] = useState<string>();
-  return (
-    <ViewTransition
-      name={name}
-      onEnter={() => setName(`page-${++arrivals}`)}
-      enter={slide}
-      exit={slide}
-      default="none"
-    >
-      {children}
-    </ViewTransition>
-  );
-}
-
-/** Every page's `<main>`. */
-export function Page({ children, ...rest }: React.ComponentProps<"main">) {
-  const [arrived] = useState(readCameByLink);
-  return (
-    <PageTransition>
-      <main data-arrive={arrived ? "" : undefined} {...rest}>
-        {children}
-        <HoldUntilFull />
-      </main>
-    </PageTransition>
-  );
-}
-
-/** Something on two pages that turns into itself. A name may appear only once on each page. */
-export function Morph({
-  name,
-  shape = "morph",
+/** Every page's outer element: a `<main>`, unless its layout already has one. */
+export function Page({
+  as: Tag = "main",
   children,
-}: {
-  name: string;
-  /** `morph` crops to a rounded box, `morph-face` keeps the top; `morph-art` moves a drawing as it is. */
-  shape?: "morph" | "morph-face" | "morph-art";
-  children: React.ReactNode;
-}) {
+  ...rest
+}: React.HTMLAttributes<HTMLElement> & { as?: "main" | "div" }) {
+  const here = usePathname();
+  const [arrived] = useState(() => currentTrip()?.way);
+  // Before the page is first drawn, so it never shows its top on the way.
+  useLayoutEffect(() => {
+    if (arrived === "back") window.scrollTo(0, places.get(here) ?? 0);
+  }, [arrived, here]);
   return (
-    <ViewTransition name={name} share={shape} default="none">
+    <Tag data-page data-arrive={arrived} {...rest}>
       {children}
-    </ViewTransition>
+      <HoldUntilFull />
+    </Tag>
   );
+}
+
+const recall = <T,>(key: string, initial: T) =>
+  returning && remembered.has(key) ? (remembered.get(key) as T) : initial;
+
+/** State that is still there after going back to the page, but starts fresh otherwise. */
+export function useRemembered<T>(key: string, initial: T) {
+  const [value, setValue] = useState(() => recall(key, initial));
+  useEffect(() => {
+    remembered.set(key, value);
+  }, [key, value]);
+  return [value, setValue] as const;
 }
 
 /** Whether a value has changed since this was first shown, so only news animates. */

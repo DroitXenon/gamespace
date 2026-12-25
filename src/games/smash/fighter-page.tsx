@@ -1,4 +1,4 @@
-import { Morph, NavLink, Page } from "@/components/motion";
+import { NavLink, Page } from "@/components/motion";
 import Image from "next/image";
 import { BackLink } from "@/components/back-link";
 import type { Member } from "@/lib/auth";
@@ -95,19 +95,17 @@ export async function FighterPage({ fighter, member }: { fighter: Fighter; membe
     <Page className="gutter mx-auto flex w-full max-w-2xl flex-1 flex-col gap-12 pt-2 pb-[max(2rem,env(safe-area-inset-bottom))]">
       <header>
         <BackLink href="/games/smash">Smash Ultimate</BackLink>
-        <Morph name={`fighter-${id}`} shape="morph-face">
-          <div className="relative mt-3 h-72 overflow-hidden rounded-2xl bg-linear-to-b from-smash-deep to-smash sm:h-96">
-            <Image
-              decoding="sync"
-              src={bodyUrl(id)}
-              alt=""
-              fill
-              priority
-              sizes="(min-width: 640px) 360px, 264px"
-              className="object-contain p-3"
-            />
-          </div>
-        </Morph>
+        <div className="relative mt-3 h-72 overflow-hidden rounded-2xl bg-linear-to-b from-smash-deep to-smash sm:h-96">
+          <Image
+            decoding="sync"
+            src={bodyUrl(id)}
+            alt=""
+            fill
+            priority
+            sizes="(min-width: 640px) 360px, 264px"
+            className="object-contain p-3"
+          />
+        </div>
         <h1 className="display mt-5 text-[clamp(1.5rem,8.4vw,3.5rem)] break-words text-smash">
           {name}
         </h1>

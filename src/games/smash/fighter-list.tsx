@@ -1,13 +1,12 @@
 "use client";
 
-import { Morph, NavLink } from "@/components/motion";
-import { useState } from "react";
+import { NavLink, useRemembered } from "@/components/motion";
 import { Face } from "./face";
 import { FighterSearch } from "./fighter-search";
 import { searchFighters } from "./roster";
 
 export function FighterList() {
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useRemembered("fighter-search", "");
   const found = searchFighters(query);
   return (
     <>
@@ -20,9 +19,7 @@ export function FighterList() {
               prefetch={false}
               className="block active:text-smash"
             >
-              <Morph name={`fighter-${id}`} shape="morph-face">
-                <Face id={id} early />
-              </Morph>
+              <Face id={id} />
               <span className="mt-1.5 block text-sm leading-tight font-medium">{name}</span>
             </NavLink>
           </li>

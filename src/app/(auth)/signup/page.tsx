@@ -1,4 +1,4 @@
-import { NavLink, PageTransition } from "@/components/motion";
+import { NavLink, Page } from "@/components/motion";
 import type { Metadata } from "next";
 import { ActionForm, Field, PinField } from "@/components/form";
 import { signUp } from "../actions";
@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Create an account" };
 
 export default function SignupPage() {
   return (
-    <PageTransition>
+    <Page as="div" className="flex flex-col gap-6">
       <h1 className="display text-center text-4xl">Create an account</h1>
       <ActionForm action={signUp} submit="Create account" pendingLabel="Creating account...">
         <Field
@@ -29,6 +29,6 @@ export default function SignupPage() {
           Log in
         </NavLink>
       </p>
-    </PageTransition>
+    </Page>
   );
 }
