@@ -8,7 +8,7 @@ const AT_ONCE = 6;
 
 // Widths from next.config.ts that phones and laptops ask for.
 const wanted = [
-  ...[828, 1200, 1600].map((width) => [logoUrl, width]),
+  ...[828, 1200].map((width) => [logoUrl, width]),
   ...[828, 1200].map((width) => [tierListUrl, width]),
   ...fighters.map(({ id }) => [faceUrl(id), 384]),
   ...fighters.map(({ id }) => [bodyUrl(id), 828]),

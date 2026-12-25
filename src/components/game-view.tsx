@@ -24,16 +24,16 @@ export async function GameView({ game, member }: { game: Game; member: Member })
   return (
     <Page className="mx-auto w-full max-w-5xl flex-1 pb-[max(2rem,env(safe-area-inset-bottom))]">
       {logo ? (
-        <div className={`${banner} ${posterGrey} h-60 gap-4 sm:h-80`}>
+        <div className={`${banner} ${posterGrey} h-60 sm:h-80`}>
           <AllGames />
-          <div className="relative flex-1">
+          <div className="absolute inset-0 m-auto aspect-[1920/598] w-[64%] max-w-119">
             <Image
               decoding="sync"
               src={logo}
               alt=""
               fill
               priority
-              sizes="(min-width: 1024px) 1024px, 100vw"
+              sizes="(min-width: 744px) 476px, 64vw"
               className="object-contain invert"
             />
           </div>
