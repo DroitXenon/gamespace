@@ -64,8 +64,14 @@ describe("lobby", () => {
     expect(() => act(lobby(5), "b", { type: "remove", player: "c" })).toThrow(/host/);
     expect(act(lobby(5), "a", { type: "leave" }).host).toBe("b");
   });
-  it("lets the host match the seating order", () => {
-    expect(ids(act(lobby(3), "a", { type: "seatUp", player: "c" }))).toEqual(["a", "c", "b"]);
+  it("lets only the host set the seating order", () => {
+    const seats = (order: string[]): Move => ({ type: "seats", order });
+    expect(ids(act(lobby(3), "a", seats(["c", "a", "b"])))).toEqual(["c", "a", "b"]);
+    expect(() => act(lobby(3), "b", seats(["b", "a", "c"]))).toThrow(/host/);
+  });
+  it("never loses, repeats or invents players when reordering", () => {
+    const order = ["c", "stranger", "c", "a"];
+    expect(ids(act(lobby(4), "a", { type: "seats", order }))).toEqual(["c", "a", "b", "d"]);
   });
   it.each([[5, 2], [6, 2], [7, 3], [8, 3], [9, 3], [10, 4]])("deals %i players %i evil", (n, evil) => {
     const { roles } = act(lobby(n, ["percival", "morgana"]), "a", { type: "start" });

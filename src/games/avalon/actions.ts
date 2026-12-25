@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { requireMember } from "@/lib/auth";
+import { canOpenGames, requireMember } from "@/lib/auth";
 import { MoveError, parseMove } from "./engine";
 import { makeMove, openGame, openRematch } from "./store";
 import type { Snapshot } from "./view";
@@ -16,6 +16,7 @@ const failed = (error: unknown): { error: string } => {
 
 export async function newGame() {
   const member = await requireMember();
+  if (!(await canOpenGames())) redirect("/games/avalon");
   redirect(`/games/avalon/${await openGame(member)}`);
 }
 
@@ -32,6 +33,7 @@ export async function play(id: string, turn: number, input: unknown): Promise<Re
 
 export async function rematch(id: string): Promise<{ next: string } | { error: string }> {
   const member = await requireMember();
+  if (!(await canOpenGames())) return { error: "Only the site's host can open a game." };
   try {
     return { next: await openRematch(String(id), member) };
   } catch (error) {

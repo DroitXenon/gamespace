@@ -77,7 +77,7 @@ export type Move =
   | { type: "ready" }
   | { type: "end" }
   | { type: "remove"; player: string }
-  | { type: "seatUp"; player: string }
+  | { type: "seats"; order: string[] }
   | { type: "assassinate"; player: string }
   | { type: "options"; options: OptionalRole[] }
   | { type: "team"; team: string[] }
@@ -245,14 +245,12 @@ export function applyMove(state: State, actor: Player, move: Move, random: Rando
       const left = players.filter((p) => p.id !== id);
       return { ...state, players: left, host: id === state.host ? (left[0]?.id ?? "") : state.host };
     }
-    case "seatUp": {
+    case "seats": {
       inPhase("lobby");
       check(isHost, "Only the host can do that.");
-      const from = players.findIndex((p) => p.id === move.player);
-      if (from < 1) return state;
-      const order = [...players];
-      [order[from - 1], order[from]] = [order[from], order[from - 1]];
-      return { ...state, players: order };
+      // Anyone who joined while the host was dragging keeps a seat at the end.
+      const listed = [...new Set(move.order)].flatMap((id) => players.filter((p) => p.id === id));
+      return { ...state, players: [...listed, ...players.filter((p) => !listed.includes(p))] };
     }
     case "options":
       inPhase("lobby");
@@ -339,13 +337,14 @@ export function parseMove(input: unknown): Move | null {
     case "end":
       return { type: move.type };
     case "remove":
-    case "seatUp":
     case "assassinate":
       return typeof move.player === "string" ? { type: move.type, player: move.player } : null;
     case "options":
       return strings(move.options)
         ? { type: "options", options: OPTIONAL_ROLES.filter((r) => (move.options as string[]).includes(r)) }
         : null;
+    case "seats":
+      return strings(move.order) ? { type: "seats", order: move.order } : null;
     case "team":
       return strings(move.team) ? { type: "team", team: move.team } : null;
     case "vote":

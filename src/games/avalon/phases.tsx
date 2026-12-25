@@ -11,6 +11,7 @@ import {
   type Role,
 } from "./engine";
 import { buttonClass, choiceClass, LatestNews, nameOf, names, quietButtonClass, Waiting, type PhaseProps } from "./parts";
+import { SeatList } from "./seat-list";
 import type { View } from "./view";
 
 const OPTION_HINTS: Record<OptionalRole, string> = {
@@ -79,46 +80,32 @@ export function Lobby({ view, pending, send }: PhaseProps) {
         </h2>
         {isHost && (
           <p className="mt-1 text-muted">
-            Put people in the order they are sitting. The leader passes down this list.
+            Drag people into the order they are sitting. The leader passes down this list.
           </p>
         )}
-        <ol className="mt-3 flex flex-col gap-2">
-          {players.map((player, i) => (
-            <li
-              key={player.id}
-              className="flex min-h-14 flex-wrap items-center justify-between gap-2 rounded-2xl bg-surface px-4 py-1.5"
-            >
-              <span className="min-w-0 text-lg font-bold break-words">
-                {player.name}
-                {player.id === host && <span className="font-normal text-muted"> (host)</span>}
-              </span>
-              {isHost && (
-                <span className="flex gap-2">
-                  {i > 0 && (
-                    <button
-                      disabled={pending}
-                      aria-label={`Move ${player.name} up`}
-                      onClick={() => send({ type: "seatUp", player: player.id })}
-                      className={quietButtonClass}
-                    >
-                      Up
-                    </button>
-                  )}
-                  {player.id !== me.id && (
-                    <button
-                      disabled={pending}
-                      aria-label={`Remove ${player.name}`}
-                      onClick={() => send({ type: "remove", player: player.id })}
-                      className={quietButtonClass}
-                    >
-                      Remove
-                    </button>
-                  )}
+        {isHost ? (
+          <SeatList
+            players={players}
+            me={me.id}
+            pending={pending}
+            onOrder={(order) => send({ type: "seats", order })}
+            onRemove={(player) => send({ type: "remove", player })}
+          />
+        ) : (
+          <ol className="mt-3 flex flex-col gap-2">
+            {players.map((player) => (
+              <li
+                key={player.id}
+                className="flex min-h-14 items-center rounded-2xl bg-surface px-4 py-1.5 text-lg font-bold"
+              >
+                <span className="min-w-0 break-words">
+                  {player.name}
+                  {player.id === host && <span className="font-normal text-muted"> (host)</span>}
                 </span>
-              )}
-            </li>
-          ))}
-        </ol>
+              </li>
+            ))}
+          </ol>
+        )}
       </section>
 
       <section>

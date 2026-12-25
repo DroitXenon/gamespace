@@ -1,11 +1,11 @@
 import Link from "next/link";
-import type { Member } from "@/lib/auth";
+import { canOpenGames, type Member } from "@/lib/auth";
 import { newGame } from "./actions";
 import { buttonClass } from "./parts";
 import { listGames } from "./store";
 
 export async function AvalonHome({ member }: { member: Member }) {
-  const games = await listGames(member);
+  const [games, canOpen] = await Promise.all([listGames(member), canOpenGames()]);
   return (
     <div className="flex max-w-xl flex-col gap-8">
       {games.length > 0 && (
@@ -33,12 +33,16 @@ export async function AvalonHome({ member }: { member: Member }) {
         </section>
       )}
       <section className="flex flex-col gap-4">
-        <form action={newGame}>
-          <button className={buttonClass}>Start a new game</button>
-        </form>
+        {canOpen ? (
+          <form action={newGame}>
+            <button className={buttonClass}>Start a new game</button>
+          </form>
+        ) : (
+          games.length === 0 && <p className="text-lg">No game is open yet. Ask the host to start one.</p>
+        )}
         <p className="text-muted">
-          For 5 to 10 people in the same room, each with their own phone. One person starts the game;
-          the others open this page and join.
+          For 5 to 10 people in the same room, each with their own phone. The host starts the game;
+          everyone else opens this page and joins.
         </p>
       </section>
     </div>

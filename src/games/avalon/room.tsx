@@ -76,7 +76,7 @@ function title(view: View) {
 
 const PHASES = { lobby: Lobby, reveal: Reveal, team: PickTeam, vote: Vote, quest: Quest, assassin: Assassin, done: Result };
 
-export function Room({ id, initial }: { id: string; initial: Snapshot }) {
+export function Room({ id, initial, canOpen }: { id: string; initial: Snapshot; canOpen: boolean }) {
   const { snapshot, accept, offline } = useSnapshot(id, initial);
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
@@ -134,7 +134,10 @@ export function Room({ id, initial }: { id: string; initial: Snapshot }) {
           Go to the next game
         </Link>
       )}
-      {phase === "done" && !view.next && me.seated && (
+      {phase === "done" && !view.next && me.seated && !canOpen && (
+        <p className="text-muted">If the host opens another game, a link to it appears here.</p>
+      )}
+      {phase === "done" && !view.next && me.seated && canOpen && (
         <button disabled={pending} onClick={playAgain} className={buttonClass}>
           Play again
         </button>
