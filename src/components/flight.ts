@@ -33,10 +33,11 @@ const onScreen = ({ top, bottom, width }: DOMRect) =>
   width > 0 && bottom > 0 && top < window.innerHeight;
 
 /**
- * Where something will be once its page has finished sliding in. The slide is switched off to
- * measure, never worked out: phones disagree on how far along it is before the first frame.
+ * Where something on the arriving page will be once that page has finished sliding in. The slide is
+ * switched off to measure, never worked out: phones disagree on how far along it is before the
+ * first frame. Switching it back on starts it again, so never do this to a page already on screen.
  */
-function placeOf(original: Picture) {
+function restingPlace(original: Picture) {
   const page = original.closest<HTMLElement>("[data-page]");
   if (page) page.style.animation = "none";
   const at = original.getBoundingClientRect();
@@ -44,10 +45,9 @@ function placeOf(original: Picture) {
   return at;
 }
 
-/** Puts a copy exactly over `original`. */
-function copyOf(original: Picture): Copy {
+/** Puts a copy exactly over `original`, which is at `at`. */
+function copyOf(original: Picture, at = original.getBoundingClientRect()): Copy {
   const copy = original.cloneNode(true) as Picture;
-  const at = placeOf(original);
   Object.assign(copy.style, {
     position: "absolute",
     inset: "auto",
@@ -123,7 +123,7 @@ function landPill(back: boolean) {
     fade(mine.old, [1, 0], 150).finished.then(done, done);
     return;
   }
-  const next = copyOf(target);
+  const next = copyOf(target, restingPlace(target));
   mine.copies.push(next.copy);
   target.style.visibility = "hidden";
   mine.hidden.push(target);
@@ -179,7 +179,7 @@ function landDrawing() {
     fade(old, [1, 0], 150).finished.then(done, done);
     return;
   }
-  const next = copyOf(target);
+  const next = copyOf(target, restingPlace(target));
   mine.copies.push(next.copy);
   target.style.visibility = "hidden";
   mine.hidden = target;
