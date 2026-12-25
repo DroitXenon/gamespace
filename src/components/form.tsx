@@ -49,11 +49,14 @@ export function ActionForm({
   action,
   submit,
   pendingLabel,
+  danger,
   children,
 }: {
   action: (state: FormState, form: FormData) => Promise<FormState>;
   submit: string;
   pendingLabel: string;
+  /** For something that cannot be undone. */
+  danger?: boolean;
   children: React.ReactNode;
 }) {
   const [state, formAction, pending] = useActionState(action, null);
@@ -80,7 +83,7 @@ export function ActionForm({
       <p role="status" className="empty:hidden">
         {state?.saved}
       </p>
-      <button disabled={pending} className={primaryButton}>
+      <button disabled={pending} className={`${primaryButton} ${danger ? "bg-danger!" : ""}`}>
         {pending ? pendingLabel : submit}
       </button>
     </form>

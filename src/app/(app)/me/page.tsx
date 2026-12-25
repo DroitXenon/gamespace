@@ -3,6 +3,7 @@ import { BackLink } from "@/components/back-link";
 import { ActionForm, Field, PinField } from "@/components/form";
 import { requireMember } from "@/lib/auth";
 import { changeName, changePin } from "./actions";
+import { DeleteProfile } from "./delete-profile";
 import { PictureForm } from "./picture-form";
 
 export const metadata: Metadata = { title: "Your page" };
@@ -35,6 +36,10 @@ export default async function MePage() {
           <PinField name="currentPin" label="Current PIN" autoComplete="current-password" />
           <PinField name="newPin" label="New PIN" hint="6 digits." />
         </ActionForm>
+      </section>
+      <section className="flex flex-col gap-5">
+        <h2 className="text-2xl font-bold">Delete profile</h2>
+        <DeleteProfile />
       </section>
     </main>
   );

@@ -11,7 +11,7 @@ export default async function LoginPage() {
   return (
     <>
       <LoginForm members={members} />
-      <p className="text-muted">
+      <p className="text-center text-muted">
         Have an invite code?{" "}
         <Link href="/signup" className="inline-block py-3 font-semibold text-ink underline underline-offset-4">
           Create an account

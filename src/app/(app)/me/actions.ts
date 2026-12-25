@@ -2,6 +2,7 @@
 
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { requireMember } from "@/lib/auth";
 import { AVATAR_BUCKET, AVATAR_MAX_BYTES, isJpeg } from "@/lib/avatar";
 import type { FormState } from "@/lib/form-state";
@@ -86,4 +87,28 @@ export async function removePicture(): Promise<FormState> {
   return (await setAvatar(member.id, null))
     ? { saved: "Picture removed." }
     : { error: "Could not remove your picture. Try again." };
+}
+
+/** Deletes the account. The database removes everything the member added along with it. */
+export async function deleteProfile(_: FormState, form: FormData): Promise<FormState> {
+  const member = await requireMember();
+  const wrong = await signInWithPin(member.id, String(form.get("deletePin") ?? ""));
+  if (wrong) return { error: wrong };
+
+  const admin = createAdminClient();
+  const failed = { error: "Could not delete your profile. Try again." };
+  const { data: profile, error: readError } = await admin
+    .from("profiles")
+    .select("avatar")
+    .eq("id", member.id)
+    .single();
+  if (readError) return failed;
+  const { error } = await admin.auth.admin.deleteUser(member.id);
+  if (error) return failed;
+  if (profile.avatar) await admin.storage.from(AVATAR_BUCKET).remove([profile.avatar]);
+
+  const supabase = await createUserClient();
+  await supabase.auth.signOut({ scope: "local" });
+  revalidatePath("/", "layout");
+  redirect("/login");
 }
