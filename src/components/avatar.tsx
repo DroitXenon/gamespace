@@ -9,7 +9,7 @@ export function Avatar({ name, url, className }: { name: string; url: string | n
     >
       {url ? (
         // Pictures are already small squares, so there is nothing to resize.
-        <Image src={url} alt="" fill unoptimized className="object-cover" />
+        <Image decoding="sync" src={url} alt="" fill unoptimized className="object-cover" />
       ) : (
         [...name][0]?.toUpperCase()
       )}

@@ -1,7 +1,10 @@
 import Image from "next/image";
 import { faceUrl } from "./portraits";
 
-/** Decorative: always shown next to the fighter's name. */
+/**
+ * Decorative: always shown next to the fighter's name. Every picture on the site uses sync decoding,
+ * so it is drawn with its page: async ones can blink when an iPhone swipes back.
+ */
 export function Face({
   id,
   className = "",
@@ -14,6 +17,7 @@ export function Face({
 }) {
   return (
     <Image
+      decoding="sync"
       src={faceUrl(id)}
       alt=""
       width={135}

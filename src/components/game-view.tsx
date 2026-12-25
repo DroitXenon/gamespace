@@ -24,6 +24,7 @@ export function GameView({ game, member }: { game: Game; member: Member }) {
       {cover ? (
         <div className={`${banner} aspect-video sm:aspect-2/1`}>
           <Image
+            decoding="sync"
             src={cover}
             alt=""
             fill

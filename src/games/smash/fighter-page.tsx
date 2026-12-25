@@ -97,6 +97,7 @@ export async function FighterPage({ fighter, member }: { fighter: Fighter; membe
         <BackLink href="/games/smash">Smash Ultimate</BackLink>
         <div className="relative mt-3 h-72 overflow-hidden rounded-2xl bg-linear-to-b from-smash-deep to-smash sm:h-96">
           <Image
+            decoding="sync"
             src={bodyUrl(id)}
             alt=""
             fill

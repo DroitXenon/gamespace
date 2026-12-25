@@ -27,6 +27,7 @@ function VideoCard({ id, title }: Video) {
             className="group size-full"
           >
             <Image
+              decoding="sync"
               src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`}
               alt=""
               fill
