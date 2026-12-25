@@ -6,12 +6,10 @@ export const adminRows = "mt-3 divide-y divide-rule border-y border-rule";
 export function AdminPage(props: { title: string; back: string; children: React.ReactNode }) {
   return (
     <Page className="gutter mx-auto flex w-full max-w-xl flex-1 flex-col gap-10 pt-3 pb-[max(2rem,env(safe-area-inset-bottom))]">
-      <div className="flex flex-col items-start gap-6">
-        <BackLink href={props.back} />
-        <h1 className="display max-w-full text-[clamp(1.75rem,8.5vw,2.5rem)] break-words">
-          {props.title}
-        </h1>
-      </div>
+      <BackLink href={props.back} />
+      <h1 className="display -mt-4 text-[clamp(1.75rem,8.5vw,2.5rem)] break-words">
+        {props.title}
+      </h1>
       {props.children}
     </Page>
   );

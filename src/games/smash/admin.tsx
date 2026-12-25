@@ -1,4 +1,5 @@
 import { DangerButton } from "@/components/admin-controls";
+import { NavLink } from "@/components/motion";
 import { adminRows, AdminSection } from "@/components/admin-page";
 import { removeAsAdmin } from "./admin-actions";
 import { getEntries, getMemberRecords, type Entry } from "./data";
@@ -50,6 +51,13 @@ export async function SmashAdmin() {
                   {votes === 1 ? "matchup vote" : "matchup votes"}
                 </span>
               </p>
+              <NavLink
+                href={`/admin/games/smash/${id}`}
+                aria-label={`${main ? "Change" : "Pick"} ${name}'s main`}
+                className="inline-flex min-h-11 items-center self-start rounded-full border border-line px-4 font-semibold active:bg-surface"
+              >
+                {main ? "Change main" : "Pick a main"}
+              </NavLink>
               {main && (
                 <DangerButton
                   question={`Clear ${name}'s main and secondaries?`}

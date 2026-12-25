@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { savePicks } from "./actions";
 import { Face } from "./face";
 import { FighterSearch } from "./fighter-search";
 import { MAX_SECONDARIES, type Picks } from "./input";
@@ -9,7 +8,10 @@ import { findFighter, searchFighters } from "./roster";
 
 type Slot = "main" | "secondaries";
 
-export function Picker({ initial }: { initial: Picks | null }) {
+/** Goes to another page once saved, so it only comes back with a problem. */
+export type SavePicks = (picks: unknown) => Promise<{ error?: string } | null>;
+
+export function Picker({ initial, save }: { initial: Picks | null; save: SavePicks }) {
   const [slot, setSlot] = useState<Slot>("main");
   const [main, setMain] = useState(initial?.main ?? null);
   const [secondaries, setSecondaries] = useState(initial?.secondaries ?? []);
@@ -94,7 +96,7 @@ export function Picker({ initial }: { initial: Picks | null }) {
           disabled={!main || saving}
           onClick={() =>
             startSaving(async () => {
-              const result = await savePicks({ main, secondaries });
+              const result = await save({ main, secondaries });
               if (result?.error) setError(result.error);
             })
           }
