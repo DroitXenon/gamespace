@@ -1,38 +1,18 @@
 "use client";
 
-import { NavLink, Page } from "@/components/motion";
+import { BackLink } from "@/components/back-link";
+import { Page } from "@/components/motion";
 
-export function BackToAvalon() {
-  return (
-    <NavLink
-      href="/games/avalon"
-      className="flex min-h-11 items-center gap-2 self-start pr-4 font-semibold text-muted"
-    >
-      <svg
-        viewBox="0 0 20 20"
-        aria-hidden
-        className="size-4"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M12 4l-6 6 6 6" />
-      </svg>
-      Back
-    </NavLink>
-  );
-}
+export const BackToAvalon = ({ className }: { className?: string }) => (
+  <BackLink href="/games/avalon" className={className} />
+);
 
 /** `title` arrives already translated. */
 export function SubPage({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <Page className="gutter mx-auto flex w-full max-w-xl flex-1 flex-col gap-10 pt-2 pb-[max(2rem,env(safe-area-inset-bottom))]">
-      <div className="flex flex-col gap-5">
-        <BackToAvalon />
-        <h1 className="display text-[clamp(1.75rem,8.5vw,2.75rem)] text-avalon">{title}</h1>
-      </div>
+      <BackToAvalon className="-mb-5" />
+      <h1 className="display text-[clamp(1.75rem,8.5vw,2.75rem)] text-avalon">{title}</h1>
       {children}
     </Page>
   );

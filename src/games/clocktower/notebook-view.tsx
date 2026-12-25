@@ -1,5 +1,6 @@
 "use client";
 
+import { AskFirst } from "@/components/ask-first";
 import { useState, useTransition } from "react";
 import { deleteNotebook, renameNotebook } from "./actions";
 import { CharacterList } from "./character-list";
@@ -281,22 +282,23 @@ function DeleteNotebook({ id }: { id: string }) {
   const [pending, start] = useTransition();
   return (
     <div>
-      <button
+      <AskFirst
+        question={t("Delete this notebook for good?")}
+        cancel={t("Cancel")}
         disabled={pending}
-        onClick={() => {
-          if (!window.confirm(t("Delete this notebook for good?"))) return;
+        onYes={() =>
           start(async () => {
             try {
               setError((await deleteNotebook(id))?.error);
             } catch {
               setError(t("Could not delete it. Check your connection."));
             }
-          });
-        }}
+          })
+        }
         className={`${quietButtonClass} text-danger`}
       >
         {pending ? t("Deleting...") : t("Delete notebook")}
-      </button>
+      </AskFirst>
       <p role="alert" className="mt-2 text-danger empty:hidden">
         {error}
       </p>

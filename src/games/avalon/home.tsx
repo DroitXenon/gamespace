@@ -1,7 +1,8 @@
 import { NavLink } from "@/components/motion";
-import { canOpenGames, type Member } from "@/lib/auth";
+import type { Member } from "@/lib/auth";
 import { newGame } from "./actions";
 import { buttonClass, rowsClass } from "./parts";
+import { canOpenGames } from "./settings";
 import { winRate } from "./stats";
 import { getOpenGame, getRecord } from "./store";
 import { t } from "./t";

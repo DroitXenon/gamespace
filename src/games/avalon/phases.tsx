@@ -1,5 +1,6 @@
 "use client";
 
+import { AskFirst } from "@/components/ask-first";
 import { useState } from "react";
 import { MAX_PLAYERS, OPTIONAL_ROLES, ROLES, startProblem, teamSizes } from "./engine";
 import {
@@ -168,15 +169,15 @@ export function Lobby({ view, pending, send }: PhaseProps) {
             </p>
           )}
           {isHost ? (
-            <button
+            <AskFirst
+              question={t("Close this game for everyone?")}
+              cancel={t("Cancel")}
               disabled={pending}
-              onClick={() => {
-                if (window.confirm(t("Close this game for everyone?"))) send({ type: "end" });
-              }}
+              onYes={() => send({ type: "end" })}
               className={quietButtonClass}
             >
               {t("Close this game")}
-            </button>
+            </AskFirst>
           ) : (
             <button
               disabled={pending}

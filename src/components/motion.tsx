@@ -28,6 +28,14 @@ if (typeof window !== "undefined") {
   });
 }
 
+/** The profile opens from the name in the header, so on any page: "Back" there returns to that page. */
+const PROFILE = "/me";
+let beforeProfile = "/";
+export const useBeforeProfile = () => useState(() => beforeProfile)[0];
+
+const isBack = (here: string, href: string) =>
+  href !== PROFILE && (here === PROFILE || depth(href) < depth(here));
+
 const depth = (path: string) => path.split(/[?#]/)[0].split("/").filter(Boolean).length;
 
 /** Clears the bar once the link has done its work, whichever page it led to. */
@@ -49,7 +57,7 @@ export function NavLink({
 }: React.ComponentProps<typeof Link> & { href: string }) {
   const here = usePathname();
   const link = useRef<HTMLAnchorElement>(null);
-  const back = depth(href) < depth(here);
+  const back = isBack(here, href);
   return (
     <Link
       ref={link}
@@ -58,6 +66,7 @@ export function NavLink({
       onNavigate={() => {
         if (href === here) return;
         places.set(here, window.scrollY);
+        if (href === PROFILE) beforeProfile = here;
         returning = back;
         if (link.current) chooseHero(link.current, back);
         startTrip(back);
@@ -82,7 +91,7 @@ export function Page({
   // Before the page is first drawn, so it never shows its top on the way.
   useLayoutEffect(() => {
     if (arrived) window.scrollTo(0, arrived === "back" ? (places.get(here) ?? 0) : 0);
-    if (arrived) land();
+    if (arrived) land(arrived === "back");
   }, [arrived, here]);
   return (
     <Tag data-page data-arrive={arrived && carried ? "carried" : arrived} {...rest}>

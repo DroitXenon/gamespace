@@ -1,5 +1,6 @@
 import { NavLink, Page } from "@/components/motion";
 import { games } from "@/games/registry";
+import type { Game } from "@/games/types";
 import { upcoming } from "@/games/upcoming";
 import type { Member } from "@/lib/auth";
 import { Avatar } from "./avatar";
@@ -15,39 +16,69 @@ const tile = "min-h-52 sm:min-h-59 lg:min-h-44";
 const halfTitle =
   "display relative text-[clamp(1.05rem,5.4vw,1.75rem)] max-sm:[font-stretch:88%]! sm:max-w-68";
 
+const Closed = () => (
+  <span className="relative mt-1.5 text-sm text-muted sm:text-base">Closed for now</span>
+);
+
+/** A link to the game, or only its poster while it is closed to this member. */
+function Poster(props: {
+  game: Game;
+  locked: boolean;
+  className: string;
+  children: React.ReactNode;
+}) {
+  const { game, locked, children } = props;
+  const className = `${poster} ${props.className}`;
+  if (locked) return <div className={className}>{children}</div>;
+  return (
+    <NavLink
+      data-hero={game.logo ? undefined : game.slug}
+      href={`/games/${game.slug}`}
+      className={className}
+    >
+      {children}
+    </NavLink>
+  );
+}
+
 /** A game with a logo has no drawing on its page, so nothing flies there. The first game gets a full row; the rest sit in pairs, on phones too. */
-export function GamePicker({ member }: { member: Member }) {
+export function GamePicker(props: { member: Member; isAdmin: boolean; closed: string[] }) {
+  const { member, isAdmin, closed } = props;
   const [first, ...rest] = games;
   return (
     <Page className="gutter mx-auto flex w-full max-w-5xl flex-1 flex-col pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
       <h1 className="display text-[clamp(2rem,9.5vw,4rem)]">What are we playing?</h1>
       <ul className="mt-5 grid flex-1 auto-rows-fr grid-cols-2 gap-3 sm:max-h-[46rem]">
         <li className={`col-span-2 ${tile}`}>
-          <NavLink
-            data-hero={first.logo ? undefined : first.slug}
-            href={`/games/${first.slug}`}
-            className={`${poster} p-4 sm:p-5`}
-          >
+          <Poster game={first} locked={closed.includes(first.slug) && !isAdmin} className="p-4 sm:p-5">
             <PosterArt game={first} icon={icon} />
             <span className="display relative text-[clamp(1.35rem,6.8vw,2rem)] sm:text-[clamp(2rem,4.4vw,3rem)]">
               {first.name}
             </span>
-            <span className="relative mt-1.5 text-muted max-sm:hidden">{first.summary}</span>
-          </NavLink>
+            {closed.includes(first.slug) ? (
+              <Closed />
+            ) : (
+              <span className="relative mt-1.5 text-muted max-sm:hidden">{first.summary}</span>
+            )}
+          </Poster>
         </li>
         {rest.map((game) => (
           <li key={game.slug} className={tile}>
-            <NavLink
-              data-hero={game.logo ? undefined : game.slug}
-              href={`/games/${game.slug}`}
-              className={`${poster} p-3.5 sm:p-5`}
+            <Poster
+              game={game}
+              locked={closed.includes(game.slug) && !isAdmin}
+              className="p-3.5 sm:p-5"
             >
               <PosterArt game={game} icon={icon} />
               <span className={halfTitle}>{game.name}</span>
-              <span className="relative mt-1.5 max-w-60 leading-snug text-muted max-sm:hidden">
-                {game.summary}
-              </span>
-            </NavLink>
+              {closed.includes(game.slug) ? (
+                <Closed />
+              ) : (
+                <span className="relative mt-1.5 max-w-60 leading-snug text-muted max-sm:hidden">
+                  {game.summary}
+                </span>
+              )}
+            </Poster>
           </li>
         ))}
         {upcoming.map((game) => (
@@ -64,9 +95,34 @@ export function GamePicker({ member }: { member: Member }) {
         <Avatar name={member.displayName} url={member.avatarUrl} className="size-12 text-xl" />
         <span className="min-w-0">
           <span className="block truncate text-lg font-bold">{member.displayName}</span>
-          <span className="block text-muted">Change your name, PIN or picture</span>
+          <span className="block text-muted">Profile Setting</span>
         </span>
       </NavLink>
+      {isAdmin && (
+        <NavLink href="/admin" className="mt-3 flex items-center gap-3 rounded-2xl bg-surface p-3.5">
+          <span
+            aria-hidden
+            className="flex size-12 shrink-0 items-center justify-center rounded-full bg-smash text-on-art"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              className="size-6"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+            >
+              <path d="M4 8h7M17 8h3M4 16h3M13 16h7" />
+              <circle cx="14" cy="8" r="2.5" />
+              <circle cx="10" cy="16" r="2.5" />
+            </svg>
+          </span>
+          <span className="min-w-0">
+            <span className="block text-lg font-bold">Admin panel</span>
+            <span className="block text-muted">Games, members and sign-ups</span>
+          </span>
+        </NavLink>
+      )}
     </Page>
   );
 }

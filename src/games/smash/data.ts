@@ -70,3 +70,43 @@ export async function getMatchupVotes(fighter: string): Promise<Vote[]> {
   check(error, "matchups");
   return votesFor(fighter, data!);
 }
+
+export type Entry = { id: string; fighter: string; title: string; addedBy: string };
+
+/** Everything members added for any fighter, newest first. For the admin panel. */
+export async function getEntries(
+  table: "smash_guides" | "smash_combos",
+  titleColumn: "title" | "inputs",
+): Promise<Entry[]> {
+  const supabase = await createUserClient();
+  const [entries, profiles] = await Promise.all([
+    supabase
+      .from(table)
+      .select(`id, fighter, title:${titleColumn}, added_by`)
+      .order("created_at", { ascending: false }),
+    supabase.from("profiles").select("id, display_name"),
+  ]);
+  check(entries.error, "entries");
+  check(profiles.error, "members");
+  const names = new Map(profiles.data!.map((profile) => [profile.id, profile.display_name]));
+  const rows = entries.data as unknown as (Omit<Entry, "addedBy"> & { added_by: string })[];
+  return rows.map(({ added_by, ...entry }) => ({
+    ...entry,
+    addedBy: names.get(added_by) ?? "someone",
+  }));
+}
+
+/** Each member's main and how many matchups they voted on. For the admin panel. */
+export async function getMemberRecords() {
+  const supabase = await createUserClient();
+  return Promise.all(
+    (await getPlayers()).map(async ({ id, name, picks }) => {
+      const { count, error } = await supabase
+        .from("smash_matchups")
+        .select("*", { count: "exact", head: true })
+        .eq("profile_id", id);
+      check(error, "votes");
+      return { id, name, main: picks?.main ?? null, votes: count ?? 0 };
+    }),
+  );
+}

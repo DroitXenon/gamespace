@@ -12,4 +12,6 @@ export type Game = {
   logo?: string;
   /** Async, and awaited by the page, so the progress bar waits for its data. */
   Home: (props: { member: Member }) => Promise<ReactNode>;
+  /** The game's own part of its admin page. Only shown to the admin; its actions must check that too. */
+  Admin: () => Promise<ReactNode>;
 };

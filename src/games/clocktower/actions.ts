@@ -3,7 +3,7 @@
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireMember } from "@/lib/auth";
+import { requireGame, requireMember } from "@/lib/auth";
 import { createAdminClient, createUserClient } from "@/lib/supabase/server";
 import { isNotebookId } from "./data";
 import { LIMITS, parseNotebook } from "./notebook";
@@ -13,7 +13,7 @@ import { t } from "./t";
 const failed = (text: string) => ({ error: t(text) });
 
 export async function createNotebook(title: unknown, input: unknown): Promise<{ error: string }> {
-  const member = await requireMember();
+  const member = await requireGame("clocktower");
   const book = parseNotebook(input);
   if (!book) return failed("Check the players and script, then try again.");
   const supabase = await createUserClient();
