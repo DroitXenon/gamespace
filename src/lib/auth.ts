@@ -1,6 +1,7 @@
 import "server-only";
 import { redirect } from "next/navigation";
 import { cache } from "react";
+import { isHostEmail } from "./host";
 import { isSupabaseConfigured } from "./supabase/env";
 import { createUserClient } from "./supabase/server";
 
@@ -28,4 +29,12 @@ export async function requireMember(): Promise<Member> {
   const member = await getMember();
   if (!member) redirect("/login");
   return member;
+}
+
+/** Whether the signed-in account may open games. Set by HOST_EMAIL. */
+export async function canOpenGames(): Promise<boolean> {
+  if (!(await getMember())) return false;
+  const supabase = await createUserClient();
+  const { data } = await supabase.auth.getClaims();
+  return isHostEmail(data?.claims.email, process.env.HOST_EMAIL);
 }

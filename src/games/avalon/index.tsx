@@ -1,9 +1,6 @@
 import type { Game } from "../types";
 import { AvalonArt } from "./art";
-
-function AvalonHome() {
-  return <p className="max-w-prose text-lg text-muted">The phone host for in-person games comes after Smash.</p>;
-}
+import { AvalonHome } from "./home";
 
 export const avalon: Game = {
   slug: "avalon",
