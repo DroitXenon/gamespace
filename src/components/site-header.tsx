@@ -13,7 +13,13 @@ export function SiteHeader({ name }: { name: string }) {
           Gamespace
         </NavLink>
         <div className="flex min-w-0 items-center gap-2 min-[360px]:gap-3">
-          <span className="truncate font-semibold">{name}</span>
+          <NavLink
+            href="/me"
+            aria-label={`${name}, profile setting`}
+            className="min-w-11 truncate text-right leading-11 font-semibold active:text-muted"
+          >
+            {name}
+          </NavLink>
           <form action={logOut}>
             <button className="min-h-11 rounded-full border border-line px-3 min-[360px]:px-4 whitespace-nowrap active:bg-surface">
               Log out

@@ -6,6 +6,9 @@
  *
  * Mark both ends with `data-hero="<same name>"` and the picture inside with `data-hero-art`. Add
  * `data-hero-main` to the end that fills its page, which is the one that flies when going back.
+ *
+ * The button at the top of each page (`data-pill`) stays through the change as well: "All games"
+ * shrinks into "Back" and grows out of it again.
  */
 
 const TIME = 380;
@@ -13,11 +16,13 @@ const EASE = "cubic-bezier(0.3, 0.9, 0.25, 1)";
 
 type Picture = HTMLElement | SVGElement;
 type Copy = { copy: Picture; at: DOMRect };
-type Flight = { name: string; old: Copy; hidden?: Picture; landing: boolean };
+type Pill = { old: Copy; copies: Picture[]; hidden: HTMLElement[]; landing: boolean };
+type Flight = { name: string; old: Copy; copies: Picture[]; hidden?: Picture; landing: boolean };
 
 let layer: HTMLElement | null = null;
 let hero: HTMLElement | null | undefined;
 let flight: Flight | undefined;
+let pill: Pill | undefined;
 
 export const setFlightLayer = (element: HTMLElement | null) => {
   layer = element;
@@ -27,13 +32,22 @@ const pictureIn = (hero?: Element | null) => hero?.querySelector<Picture>("[data
 const onScreen = ({ top, bottom, width }: DOMRect) =>
   width > 0 && bottom > 0 && top < window.innerHeight;
 
+/** Where something will be once its page has finished sliding in. */
+function placeOf(original: Picture) {
+  const at = original.getBoundingClientRect();
+  const page = original.closest("[data-page]");
+  if (page) at.x -= new DOMMatrix(getComputedStyle(page).transform).m41;
+  return at;
+}
+
 /** Puts a copy exactly over `original`. */
 function copyOf(original: Picture): Copy {
   const copy = original.cloneNode(true) as Picture;
-  const at = original.getBoundingClientRect();
+  const at = placeOf(original);
   Object.assign(copy.style, {
     position: "absolute",
     inset: "auto",
+    margin: "0",
     left: `${at.left}px`,
     top: `${at.top}px`,
     width: `${at.width}px`,
@@ -69,23 +83,90 @@ export function chooseHero(link: HTMLElement, back: boolean) {
 
 /** Called as the old page starts to dim. The copy stays bright above it. */
 export function liftOff() {
+  if (!layer || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const button = document.querySelector<HTMLElement>("[data-page] [data-pill]");
+  if (button) {
+    const old = copyOf(button);
+    pill = { old, copies: [old.copy], hidden: [button], landing: false };
+    button.style.visibility = "hidden";
+  }
   const picture = pictureIn(hero);
-  if (!layer || !hero?.isConnected || !picture) return;
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (!hero?.isConnected || !picture) return;
   if (!onScreen(picture.getBoundingClientRect())) return;
-  flight = { name: hero.dataset.hero ?? "", old: copyOf(picture), landing: false };
+  const old = copyOf(picture);
+  flight = { name: hero.dataset.hero ?? "", old, copies: [old.copy], landing: false };
 }
 
 export const inFlight = () => flight !== undefined;
 
 /** Called once the new page is in place, before it is drawn. */
-export function land() {
+export function land(back: boolean) {
+  landPill(back);
+  landDrawing();
+}
+
+/** One button changes size, colour and place while its old words roll away and the new roll in. */
+function landPill(back: boolean) {
+  if (!pill || pill.landing) return;
+  const mine = pill;
+  const { copy, at } = mine.old;
+  mine.landing = true;
+  const done = () => {
+    if (pill === mine) clearPill();
+  };
+  const target = document.querySelector<HTMLElement>("[data-page] [data-pill]");
+  if (!target) {
+    fade(mine.old, [1, 0], 150).finished.then(done, done);
+    return;
+  }
+  const next = copyOf(target);
+  mine.copies.push(next.copy);
+  target.style.visibility = "hidden";
+  mine.hidden.push(target);
+
+  const roll = back ? -12 : 12;
+  const words = (from: Element, opacity: number[], y: [number, number]) => {
+    const text = document.createElement("span");
+    text.textContent = from.textContent;
+    text.style.gridArea = "1 / 1";
+    text.animate(
+      { opacity, transform: y.map((px) => `translateY(${px}px)`) },
+      { duration: TIME, easing: EASE, fill: "both" },
+    );
+    return text;
+  };
+  const same = copy.textContent === next.copy.textContent;
+  const box = next.copy;
+  Object.assign(box.style, {
+    display: "inline-grid",
+    alignContent: "center",
+    justifyContent: "start",
+    overflow: "hidden",
+    whiteSpace: "nowrap",
+  });
+  const colour = (element: Element) => getComputedStyle(element).backgroundColor;
+  const arriving = box.animate(
+    {
+      transform: [`translate(${at.left - next.at.left}px, ${at.top - next.at.top}px)`, "none"],
+      width: [`${at.width}px`, `${next.at.width}px`],
+      backgroundColor: [colour(copy), colour(box)],
+    },
+    { duration: TIME, easing: EASE, fill: "both" },
+  );
+  if (!same) {
+    box.replaceChildren(words(copy, [1, 0, 0], [0, -roll]), words(target, [0, 0.4, 1], [roll, 0]));
+  }
+  copy.remove();
+  arriving.finished.then(done, done);
+}
+
+function landDrawing() {
   if (!flight || flight.landing) return;
   const mine = flight;
   const { old } = mine;
   mine.landing = true;
   const done = () => {
-    if (flight === mine) clearFlight();
+    if (flight === mine) clearDrawing();
   };
   const target = pictureIn(
     document.querySelector(`[data-page] [data-hero="${CSS.escape(mine.name)}"]`),
@@ -95,6 +176,7 @@ export function land() {
     return;
   }
   const next = copyOf(target);
+  mine.copies.push(next.copy);
   target.style.visibility = "hidden";
   mine.hidden = target;
   // The copy that is already the right size for its new place, so it ends up sharp.
@@ -112,9 +194,19 @@ export function land() {
 
 /** Shows the real thing and drops the copies. Leaves a landing alone unless `force` is set. */
 export function clearFlight(force = true) {
-  if (!force && flight?.landing) return;
+  if (force || !flight?.landing) clearDrawing();
+  if (force || !pill?.landing) clearPill();
+}
+
+function clearDrawing() {
   flight?.hidden?.style.removeProperty("visibility");
+  flight?.copies.forEach((copy) => copy.remove());
   flight = undefined;
   hero = undefined;
-  layer?.replaceChildren();
+}
+
+function clearPill() {
+  pill?.hidden.forEach((button) => button.style.removeProperty("visibility"));
+  pill?.copies.forEach((copy) => copy.remove());
+  pill = undefined;
 }

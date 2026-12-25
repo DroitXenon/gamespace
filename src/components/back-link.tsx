@@ -8,6 +8,7 @@ import { NavLink } from "@/components/motion";
 export function BackLink({ href, className = "" }: { href: string; className?: string }) {
   return (
     <NavLink
+      data-pill
       href={href}
       className={`sticky top-[calc(var(--header)+0.5rem)] z-10 inline-flex min-h-11 items-center self-start rounded-full bg-surface px-4 font-semibold shadow-[0_0_0_4px_var(--color-ground)] ${className}`}
     >

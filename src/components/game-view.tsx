@@ -11,6 +11,7 @@ function AllGames() {
   return (
     <div className="sticky top-(--header) z-10 h-0 px-4 sm:px-6">
       <NavLink
+        data-pill
         lang="en"
         href="/"
         className="mt-4 inline-flex min-h-11 items-center rounded-full bg-on-art px-4 font-semibold text-ink sm:mt-6"

@@ -64,7 +64,7 @@ export function GamePicker({ member }: { member: Member }) {
         <Avatar name={member.displayName} url={member.avatarUrl} className="size-12 text-xl" />
         <span className="min-w-0">
           <span className="block truncate text-lg font-bold">{member.displayName}</span>
-          <span className="block text-muted">Change your name, PIN or picture</span>
+          <span className="block text-muted">Profile Setting</span>
         </span>
       </NavLink>
     </Page>
