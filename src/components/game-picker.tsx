@@ -4,6 +4,7 @@ import type { Game } from "@/games/types";
 import { upcoming } from "@/games/upcoming";
 import type { Member } from "@/lib/auth";
 import { Avatar } from "./avatar";
+import { InstallApp } from "./install-app";
 import { PosterArt, posterGrey } from "./poster-art";
 
 const poster = `relative flex h-full flex-col justify-end overflow-hidden rounded-2xl ${posterGrey}`;
@@ -123,6 +124,7 @@ export function GamePicker(props: { member: Member; isAdmin: boolean; closed: st
           </span>
         </NavLink>
       )}
+      <InstallApp />
     </Page>
   );
 }
