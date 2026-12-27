@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { deviceOf, STEPS, type Device } from "@/lib/install-steps";
+import { deviceOf, stepsFor, type Device } from "@/lib/install-steps";
 
 /** Chrome's own install question, which it hands over once and only some browsers have. */
 type InstallEvent = Event & { prompt: () => Promise<unknown> };
@@ -97,7 +97,7 @@ export function InstallApp() {
       </button>
       {open && way !== "ask" && (
         <ol ref={steps} className="rise scroll-mb-6 space-y-3 px-3.5 pt-1 pb-4">
-          {STEPS[way].map((step, index) => (
+          {stepsFor(way, navigator.userAgent).map((step, index) => (
             <li key={step} className="flex gap-3">
               <span
                 aria-hidden

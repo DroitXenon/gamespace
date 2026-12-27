@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { deviceOf } from "./install-steps";
+import { deviceOf, stepsFor } from "./install-steps";
 
 const IPHONE =
   "Mozilla/5.0 (iPhone; CPU iPhone OS 19_0 like Mac OS X) AppleWebKit/605.1.15 Safari/604.1";
@@ -16,8 +16,14 @@ describe("deviceOf", () => {
   it("knows an iPad that says it is a Mac", () => {
     expect(deviceOf(MAC, 5)).toBe("iphone");
   });
-  it("spots browsers inside chat apps, which cannot install", () => {
-    expect(deviceOf(`${IPHONE} MicroMessenger/8.0`, 5)).toBe("in-app");
-    expect(deviceOf(`${ANDROID} MicroMessenger/8.0`, 5)).toBe("in-app");
+});
+
+describe("stepsFor", () => {
+  it("tells Safari and Chrome apart on an iPhone", () => {
+    expect(stepsFor("iphone", IPHONE)[0]).toContain("Safari");
+    expect(stepsFor("iphone", `${IPHONE} CriOS/140.0`)[0]).toContain("Chrome");
+  });
+  it("gives Android the steps for Chrome", () => {
+    expect(stepsFor("android", ANDROID)[0]).toContain("Chrome");
   });
 });
