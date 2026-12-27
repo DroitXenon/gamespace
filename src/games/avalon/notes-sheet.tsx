@@ -4,9 +4,10 @@ import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 import { Avatar } from "@/components/avatar";
 import { Sheet } from "@/components/sheet";
 import { ROLES } from "./engine";
-import { EMPTY_NOTE, isEmpty, MAX_NOTE, parseNotes, writeNotes, type Note } from "./notes";
+import { EMPTY_NOTE, MAX_NOTE, parseNotes, writeNotes, type Note } from "./notes";
 import { nameOf } from "./parts";
 import { t } from "./t";
+import { ROLE_LETTERS } from "./text";
 import type { View } from "./view";
 
 const readers = new Set<() => void>();
@@ -61,6 +62,13 @@ const chip = (on: boolean, colour: string) =>
   `min-h-11 rounded-full border px-4 font-semibold ${on ? colour : "border-line active:bg-surface"}`;
 const BLUE = "border-avalon bg-avalon text-on-art";
 const ORANGE = "border-evil bg-evil text-on-art";
+/** The colour round a player. Only here: neighbours can see the table. */
+const ring = (lean: Note["lean"]) =>
+  `outline-3 outline-offset-2 transition-[outline-color] duration-300 ${
+    lean === "good" ? "outline-avalon" : lean === "evil" ? "outline-evil" : "outline-transparent"
+  }`;
+/** As many roles as fit on the corner of a number. */
+const SHOWN_ROLES = 2;
 
 /** Your own notes on each player. `first` is whose notes it opens on. */
 export function NotesSheet(props: {
@@ -78,35 +86,50 @@ export function NotesSheet(props: {
   const change = (part: Partial<Note>) => onChange(id, part);
   return (
     <Sheet title={t("Notes")} done={t("Close")} onClose={onClose}>
-      <div role="group" aria-label={t("Player")} className="flex flex-wrap gap-2 pt-2">
-        {players.map((player, i) => (
-          <button
-            key={player.id}
-            type="button"
-            aria-pressed={player.id === id}
-            aria-label={nameOf(players, player.id)}
-            onClick={() => setId(player.id)}
-            className={`relative grid size-11 place-items-center rounded-full font-bold tabular-nums ${
-              player.id === id ? "bg-ink text-ground" : "bg-rule text-ink"
-            }`}
-          >
-            {i + 1}
-            {!isEmpty(notes[player.id] ?? EMPTY_NOTE) && (
-              <span
-                aria-hidden
-                className="absolute top-0 right-0 size-3 rounded-full border-2 border-ground bg-ink"
-              />
-            )}
-          </button>
-        ))}
+      <div role="group" aria-label={t("Player")} className="flex flex-wrap gap-3 px-1 pt-3">
+        {players.map((player, i) => {
+          const { lean, roles, text } = notes[player.id] ?? EMPTY_NOTE;
+          return (
+            <button
+              key={player.id}
+              type="button"
+              aria-pressed={player.id === id}
+              aria-label={nameOf(players, player.id)}
+              onClick={() => setId(player.id)}
+              className={`relative grid size-11 place-items-center rounded-full font-bold tabular-nums ${ring(lean)} ${
+                player.id === id ? "bg-ink text-ground" : "bg-rule text-ink"
+              }`}
+            >
+              {i + 1}
+              {roles.length > 0 ? (
+                <span
+                  key={roles.join()}
+                  aria-hidden
+                  className="pop absolute -top-2 -right-2 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-ground bg-line px-0.5 text-xs leading-none text-ink"
+                >
+                  {roles.slice(0, SHOWN_ROLES).map((role) => t(ROLE_LETTERS[role]))}
+                </span>
+              ) : (
+                text.trim() !== "" && (
+                  <span
+                    aria-hidden
+                    className="absolute top-0 right-0 size-3 rounded-full border-2 border-ground bg-ink"
+                  />
+                )
+              )}
+            </button>
+          );
+        })}
       </div>
       <div key={id} className="rise mt-5 flex flex-col gap-6">
         <div className="flex items-center gap-3">
-          <Avatar
-            name={players.find((p) => p.id === id)?.name ?? ""}
-            url={faces[id] ?? null}
-            className="size-12 text-lg"
-          />
+          <span className={`m-1 rounded-full ${ring(note.lean)}`}>
+            <Avatar
+              name={players.find((p) => p.id === id)?.name ?? ""}
+              url={faces[id] ?? null}
+              className="size-12 text-lg"
+            />
+          </span>
           <h3 className="min-w-0 truncate text-xl font-bold">{nameOf(players, id)}</h3>
         </div>
         {id !== me.id && (
@@ -120,7 +143,7 @@ export function NotesSheet(props: {
                   onClick={() => change({ lean: note.lean === lean ? null : lean })}
                   className={chip(note.lean === lean, lean === "good" ? BLUE : ORANGE)}
                 >
-                  {lean === "good" ? t("Seems good") : t("Seems evil")}
+                  {lean === "good" ? t("Good (note)") : t("Evil (note)")}
                 </button>
               ))}
             </div>

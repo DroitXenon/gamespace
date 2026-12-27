@@ -23,3 +23,15 @@ export const ROLE_HINTS: Record<Role, string> = {
   oberon: "You are evil, but you and the others don't know each other.",
   minion: "Sink the quests without being caught.",
 };
+
+/** One character for each role, to fit on a corner. Morgana and Mordred share a first one. */
+export const ROLE_LETTERS: Record<Role, string> = {
+  merlin: "Merlin (one character)",
+  percival: "Percival (one character)",
+  servant: "Loyal servant (one character)",
+  assassin: "Assassin (one character)",
+  morgana: "Morgana (one character)",
+  mordred: "Mordred (one character)",
+  oberon: "Oberon (one character)",
+  minion: "Minion (one character)",
+};

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { ACHIEVEMENTS } from "./achievements";
 import { ROLES } from "./engine";
 import { t } from "./t";
-import { ROLE_HINTS, ROLE_RULES } from "./text";
+import { ROLE_HINTS, ROLE_LETTERS, ROLE_RULES } from "./text";
 import { zh } from "./zh";
 
 // The admin panel is in English.
@@ -22,7 +22,7 @@ const used = [
   ),
   ...literals.filter((s) => /^[A-Z{ ].* .*[.}]$/.test(s) || /\{\w+\}/.test(s)),
   ...Object.values(ROLES).map((r) => r.name),
-  ...[ROLE_RULES, ROLE_HINTS].flatMap((table) => Object.values(table)),
+  ...[ROLE_RULES, ROLE_HINTS, ROLE_LETTERS].flatMap((table) => Object.values(table)),
   ...ACHIEVEMENTS.flatMap((a) => [a.name, a.how]),
 ];
 const holes = (text: string) => (text.match(/\{\w+\}/g) ?? []).sort();
@@ -35,6 +35,11 @@ describe("Avalon in Chinese", () => {
   it("has no leftovers and keeps every value", () => {
     expect(Object.keys(zh).filter((text) => !source.includes(`"${text}"`))).toEqual([]);
     for (const [en, cn] of Object.entries(zh)) expect(holes(cn), en).toEqual(holes(en));
+  });
+  it("has a character of its own for every role", () => {
+    const letters = Object.values(ROLE_LETTERS).map((text) => t(text));
+    expect(letters.every((letter) => letter.length === 1)).toBe(true);
+    expect(new Set(letters).size).toBe(letters.length);
   });
   it("fills in values", () => {
     expect(t("Quest {n}", { n: 2 })).toBe("任务 2");
