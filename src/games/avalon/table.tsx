@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Avatar } from "@/components/avatar";
 import { Late, useChanged } from "@/components/motion";
 import { MIN_PLAYERS, ROLES, teamSizes, type Role } from "./engine";
+import { isEmpty, type Notes } from "./notes";
 import { nameOf } from "./parts";
 import { t } from "./t";
 import type { View } from "./view";
@@ -93,6 +94,12 @@ const Tick = () => (
   </svg>
 );
 
+const Pencil = () => (
+  <svg viewBox="0 0 24 24" aria-hidden className="size-3 fill-current">
+    <path d="M4 20l1.2-5L16.6 3.6a2 2 0 0 1 2.8 0l1 1a2 2 0 0 1 0 2.8L9 18.8z" />
+  </svg>
+);
+
 /** How long this person has been talking. Counts on from the server's clock. */
 function Clock({ since, now }: { since: number; now: number }) {
   const [passed, setPassed] = useState(now - since);
@@ -137,8 +144,11 @@ export function Table(props: {
   onPick: (picked: string[]) => void;
   /** The game was already on screen, so a table that comes back moves in. */
   arriving: boolean;
+  noted: Notes;
+  /** Opens this member's own notes on a player. Null before the game starts. */
+  onNote: ((id: string) => void) | null;
 }) {
-  const { view, faces, now, picked, onPick } = props;
+  const { view, faces, now, picked, onPick, noted, onNote } = props;
   const { players, me, phase, turn, leader, team, acted, talk } = view;
   const [late] = useState(props.arriving);
   // Whoever sits down after this was opened comes in with a movement.
@@ -245,6 +255,13 @@ export function Table(props: {
                         <span className="sr-only">{t("Leader")}</span>
                       </span>
                     )}
+                  {/* Says only that there is a note, since neighbours can see this screen. */}
+                  {noted[id] && !isEmpty(noted[id]) && (
+                    <span className={`${badge} -bottom-1 -left-1.5 bg-line text-ink`}>
+                      <Pencil />
+                      <span className="sr-only">{t("Has a note")}</span>
+                    </span>
+                  )}
                   {acted.includes(id) && (
                     <span
                       className={`${badge} -right-1.5 -bottom-1 bg-avalon text-on-art ${ticked ? "pop" : ""}`}
@@ -277,12 +294,15 @@ export function Table(props: {
             );
             return (
               <li key={id} className={seatClass} style={place(i)}>
-                {pick ? (
+                {pick || onNote ? (
                   <button
                     type="button"
-                    aria-pressed={going}
-                    disabled={barred || (!going && pick.size > 1 && picked.length >= pick.size)}
-                    onClick={() => toggle(id)}
+                    aria-pressed={pick ? going : undefined}
+                    disabled={
+                      pick !== null &&
+                      (barred || (!going && pick.size > 1 && picked.length >= pick.size))
+                    }
+                    onClick={() => (pick ? toggle(id) : onNote?.(id))}
                     className="flex w-full flex-col items-center transition-transform duration-150 active:scale-90"
                   >
                     {seat}

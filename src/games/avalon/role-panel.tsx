@@ -120,17 +120,20 @@ function MyRole({ view }: { view: View }) {
 }
 
 /** Opens the roles in this game, with your own behind another tap, or the rules. */
-export function GameButtons({ view }: { view: View }) {
+export function GameButtons({ view, onNotes }: { view: View; onNotes: () => void }) {
   const [panel, setPanel] = useState<"roles" | "rules" | null>(null);
   const close = () => setPanel(null);
   const side = (evil: boolean) => view.inPlay.filter((role) => ROLES[role].evil === evil);
   return (
-    <div className="grid grid-cols-2 gap-3">
+    <div className="grid grid-cols-3 gap-3">
       <button type="button" onClick={() => setPanel("roles")} className={quietButtonClass}>
         {t("Role")}
       </button>
       <button type="button" onClick={() => setPanel("rules")} className={quietButtonClass}>
         {t("How to play")}
+      </button>
+      <button type="button" onClick={onNotes} className={quietButtonClass}>
+        {t("Notes")}
       </button>
       {panel === "roles" && (
         <Sheet title={t("Role")} done={t("Close")} onClose={close}>

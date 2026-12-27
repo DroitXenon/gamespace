@@ -211,8 +211,8 @@ const partsOf = (box: Element): HTMLElement[] =>
     if (!(part instanceof HTMLElement)) return [];
     const { display, position } = getComputedStyle(part);
     if (display === "contents") return partsOf(part);
-    // Whatever sticks to an edge moves with scrolling, not with its neighbours.
-    return position === "sticky" || display === "none" ? [] : [part];
+    // Whatever sticks to an edge, or lies on top, does not move with its neighbours.
+    return ["sticky", "fixed"].includes(position) || display === "none" ? [] : [part];
   });
 
 const GLIDE_MS = 450;

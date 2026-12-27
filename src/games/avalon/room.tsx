@@ -14,6 +14,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
 import { play, rematch } from "./actions";
 import { teamSizes, type Move } from "./engine";
+import { NotesSheet, useNotes } from "./notes-sheet";
 import { buttonClass, History, QuestTrack, quietButtonClass } from "./parts";
 import { Assassin, Guide, Lobby, PickTeam, Quest, Result, Vote } from "./phases";
 import { Report } from "./report";
@@ -142,6 +143,10 @@ export function Room({
     `${step}-${talk?.speaker === me.id}-${view.team.length > 0}`,
   );
 
+  const { notes, change: changeNote } = useNotes(id, me.id);
+  /** Whose notes are open. */
+  const [noting, setNoting] = useState<string | null>(null);
+
   function run<T extends object>(
     task: () => Promise<T | { error: string }>,
     done: (reply: T) => void,
@@ -200,7 +205,16 @@ export function Room({
       {underway && !me.seated && <p className="text-muted">{t("You are watching this game.")}</p>}
 
       {phase !== "report" && !(phase === "done" && !view.roles?.[view.host]) && (
-        <Table view={view} faces={faces} now={now} picked={picked} onPick={pick} arriving={moved} />
+        <Table
+          view={view}
+          faces={faces}
+          now={now}
+          picked={picked}
+          onPick={pick}
+          arriving={moved}
+          noted={notes}
+          onNote={phase === "lobby" ? null : setNoting}
+        />
       )}
 
       {/* The key clears half-made choices whenever the game moves on. */}
@@ -233,7 +247,12 @@ export function Room({
         </button>
       )}
 
-      {atTable && phase !== "reveal" && <GameButtons view={view} />}
+      {atTable && phase !== "reveal" && (
+        <GameButtons
+          view={view}
+          onNotes={() => setNoting(view.players.find((p) => p.id !== me.id)?.id ?? me.id)}
+        />
+      )}
       {phase !== "report" && <History view={view} />}
       {underway && me.id === view.host && (
         <div className="flex flex-wrap gap-3">
@@ -257,6 +276,16 @@ export function Room({
             </button>
           )}
         </div>
+      )}
+      {noting && (
+        <NotesSheet
+          view={view}
+          faces={faces}
+          first={noting}
+          notes={notes}
+          onChange={changeNote}
+          onClose={() => setNoting(null)}
+        />
       )}
     </Page>
   );
