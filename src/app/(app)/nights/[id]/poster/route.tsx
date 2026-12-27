@@ -11,9 +11,8 @@ import { whenOf } from "@/lib/nights";
 const WIDTH = 1080;
 const EDGE = 72;
 const GAP = 24;
-/** The poster's own colour, chosen by the user. Too dark for small text, which uses the lighter one. */
-const MAIN = "#737373";
-const LIGHT = "#d4d4d4";
+/** The poster's own colour, chosen by the user. */
+const MAIN = "#7692ff";
 /** Tiles in each row, by how many games there are. */
 const ROWS: Record<number, number[]> = { 1: [1], 2: [2], 3: [3], 4: [2, 2], 5: [3, 2], 6: [3, 3] };
 const ROW_HEIGHT = 330;
@@ -60,12 +59,12 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
         padding: EDGE,
         color: "#ffffff",
         backgroundColor: "#050506",
-        backgroundImage: "linear-gradient(160deg, #333333 0%, #050506 45%)",
+        backgroundImage: "linear-gradient(160deg, #1a2552 0%, #050506 45%)",
         fontFamily: "Archivo",
       }}
     >
       <div style={{ display: "flex", flexDirection: "column" }}>
-        <div style={{ fontFamily: "Display", fontSize: 32, letterSpacing: -1, color: LIGHT }}>
+        <div style={{ fontFamily: "Display", fontSize: 32, letterSpacing: -1, color: MAIN }}>
           GAMESPACE
         </div>
         <div
@@ -95,7 +94,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
             alignItems: "center",
             justifyContent: "center",
             borderRadius: 40,
-            color: "#ffffff",
+            color: "#0b0b12",
             backgroundColor: MAIN,
           }}
         >
@@ -173,7 +172,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
           <span style={{ marginTop: 8, fontSize: 34, color: "#b0b0ba" }}>
             Or go to website in Safari or Chrome
           </span>
-          <span style={{ fontSize: 34, color: LIGHT }}>game.droitxenon.com</span>
+          <span style={{ fontSize: 34, color: MAIN }}>game.droitxenon.com</span>
         </div>
       </div>
     </div>,
