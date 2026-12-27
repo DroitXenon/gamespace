@@ -2,6 +2,7 @@ import "server-only";
 import { avatarUrl } from "./avatar";
 import { NIGHT_LASTS, type Answer, type Night, type NightDetails, type Person } from "./nights";
 import { createAdminClient, createUserClient } from "./supabase/server";
+import { isTestMember } from "./test-members";
 
 /** The tables from migration 0009 are not there yet, so nothing is planned. */
 const NO_TABLE = "PGRST205";
@@ -12,7 +13,7 @@ const toPerson = (row: { id: string; display_name: string; avatar: string | null
   avatarUrl: avatarUrl(row.avatar),
 });
 
-/** Every member, to choose guests from. */
+/** Every member but the test accounts, to choose guests from. */
 export async function listPeople(): Promise<Person[]> {
   const { data, error } = await (
     await createUserClient()
@@ -21,7 +22,7 @@ export async function listPeople(): Promise<Person[]> {
     .select("id, display_name, avatar")
     .order("display_name");
   if (error) throw new Error(`Could not load members: ${error.message}`);
-  return data.map(toPerson);
+  return data.filter(({ id }) => !isTestMember(id)).map(toPerson);
 }
 
 /**

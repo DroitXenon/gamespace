@@ -1,5 +1,6 @@
 import { NavLink } from "@/components/motion";
 import type { Member } from "@/lib/auth";
+import { isTestMember } from "@/lib/test-members";
 import { getPlayers, type Player } from "./data";
 import { Face } from "./face";
 import { FighterList } from "./fighter-list";
@@ -57,7 +58,8 @@ function PlayerRow({ player, isMe }: { player: Player; isMe: boolean }) {
 }
 
 export async function SmashHome({ member }: { member: Member }) {
-  const players = await getPlayers();
+  // A test account sees its own row, so picking a main can be tried out too.
+  const players = (await getPlayers()).filter(({ id }) => id === member.id || !isTestMember(id));
   const rank = (player: Player) => (player.id === member.id ? 0 : player.picks ? 1 : 2);
   const hasPicked = players.some((player) => player.id === member.id && player.picks);
   const listed = players.toSorted((a, b) => rank(a) - rank(b));

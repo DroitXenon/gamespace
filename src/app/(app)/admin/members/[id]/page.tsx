@@ -5,7 +5,7 @@ import { AdminLink, AdminPage, adminRows, AdminSection } from "@/components/admi
 import { ActionForm, Field, PinField } from "@/components/form";
 import { PictureForm } from "@/components/picture-form";
 import { requireAdmin } from "@/lib/auth";
-import { listLoginChoices } from "@/lib/members";
+import { listMembers } from "@/lib/members";
 import { FIXED_PIN, hasFixedPin } from "@/lib/pin";
 import {
   deleteMember,
@@ -20,7 +20,7 @@ export const metadata: Metadata = { title: "Admin" };
 export default async function AdminMemberPage({ params }: { params: Promise<{ id: string }> }) {
   const admin = await requireAdmin();
   const { id } = await params;
-  const member = (await listLoginChoices()).find((choice) => choice.id === id);
+  const member = (await listMembers()).find((choice) => choice.id === id);
   if (!member) notFound();
   if (id === admin.id) {
     return (

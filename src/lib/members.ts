@@ -5,6 +5,7 @@ import { clearGuesses, guessBlocked, pinGuesses } from "./guesses";
 import { pinPassword, STARTER } from "./pin";
 import { NAME_TAKEN } from "./signup";
 import { createAdminClient, createCheckClient, createUserClient } from "./supabase/server";
+import { isTestMember } from "./test-members";
 
 export const WRONG_PIN = "That PIN isn't right.";
 export const NO_PICTURE = "Could not save your picture. Try again, or go on without it.";
@@ -13,7 +14,11 @@ const FAILED = "Could not create the account. Try again in a moment.";
 export type LoginChoice = { id: string; name: string; avatarUrl: string | null };
 
 /** Everyone who can log in. The login page shows this to people who are not signed in. */
-export async function listLoginChoices(): Promise<LoginChoice[]> {
+export const listLoginChoices = async () =>
+  (await listMembers()).filter(({ id }) => !isTestMember(id));
+
+/** Every account, test accounts included. For the admin panel. */
+export async function listMembers(): Promise<LoginChoice[]> {
   const { data, error } = await createAdminClient()
     .from("profiles")
     .select("id, display_name, avatar")

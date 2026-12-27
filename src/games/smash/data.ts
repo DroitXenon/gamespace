@@ -1,5 +1,6 @@
 import "server-only";
 import { createUserClient } from "@/lib/supabase/server";
+import { isTestMember } from "@/lib/test-members";
 import type { Picks } from "./input";
 import { votesFor, type Vote } from "./matchups";
 
@@ -99,8 +100,9 @@ export async function getEntries(
 /** Each member's main and how many matchups they voted on. For the admin panel. */
 export async function getMemberRecords() {
   const supabase = await createUserClient();
+  const players = (await getPlayers()).filter(({ id }) => !isTestMember(id));
   return Promise.all(
-    (await getPlayers()).map(async ({ id, name, picks }) => {
+    players.map(async ({ id, name, picks }) => {
       const { count, error } = await supabase
         .from("smash_matchups")
         .select("*", { count: "exact", head: true })

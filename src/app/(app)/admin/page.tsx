@@ -5,7 +5,7 @@ import { Avatar } from "@/components/avatar";
 import { ActionForm, Field } from "@/components/form";
 import { games } from "@/games/registry";
 import { requireAdmin } from "@/lib/auth";
-import { listLoginChoices } from "@/lib/members";
+import { listMembers } from "@/lib/members";
 import { STARTER } from "@/lib/pin";
 import { inviteCode, isGameOpen, signupsOpen } from "@/lib/settings";
 import { addMember, setInviteCode, setSignups } from "./actions";
@@ -15,7 +15,7 @@ export const metadata: Metadata = { title: "Admin" };
 export default async function AdminHomePage() {
   const admin = await requireAdmin();
   const [members, open, signups, code] = await Promise.all([
-    listLoginChoices(),
+    listMembers(),
     Promise.all(games.map((game) => isGameOpen(game.slug))),
     signupsOpen(),
     inviteCode(),
