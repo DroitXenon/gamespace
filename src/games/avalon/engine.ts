@@ -92,7 +92,10 @@ export type Move =
   | { type: "seats"; order: string[] }
   | { type: "assassinate"; player: string }
   | { type: "options"; options: OptionalRole[] }
+  /** Shows the leader's choice to the table; an empty one takes it back. */
   | { type: "team"; team: string[] }
+  /** The leader opens the vote on the team shown. */
+  | { type: "call" }
   | { type: "vote"; approve: boolean }
   | { type: "card"; success: boolean };
 
@@ -317,8 +320,15 @@ export function applyMove(state: State, actor: Player, move: Move, random: Rando
       check(players[state.leader].id === actor.id, "Only the leader picks the team.");
       const team = players.map((p) => p.id).filter((id) => move.team.includes(id));
       const size = teamSizes(players.length)[state.quests.length];
-      check(team.length === size, "Pick {size} players.", { size });
-      return enter(state, "vote", { team, votes: {} });
+      check(team.length === size || team.length === 0, "Pick {size} players.", { size });
+      return { ...state, team };
+    }
+    case "call": {
+      inPhase("team");
+      check(players[state.leader].id === actor.id, "Only the leader opens the vote.");
+      const size = teamSizes(players.length)[state.quests.length];
+      check(state.team.length === size, "Pick {size} players.", { size });
+      return enter(state, "vote", { votes: {} });
     }
     case "vote": {
       inPhase("vote");
@@ -367,6 +377,7 @@ export function parseMove(input: unknown): Move | null {
     case "leave":
     case "start":
     case "ready":
+    case "call":
     case "end":
       return { type: move.type };
     case "remove":

@@ -95,7 +95,6 @@ export const zh: Dictionary = {
   "players here": "人已加入",
   ready: "已确认",
   picked: "已选队员",
-  "to go on the quest": "人出任务",
   voted: "已投票",
   "cards played": "已出牌",
   "Success : Failed": "成功 : 失败",
@@ -104,7 +103,13 @@ export const zh: Dictionary = {
   "Join to take a seat.": "加入后即可入座。",
   "Your friends open Avalon and join. Deal once everyone is here.":
     "让朋友打开 Avalon 加入，人齐后分配身份。",
-  "Look at your role in secret, then confirm.": "先点“身份”偷偷查看，再确认。",
+  "Don't let anyone see your screen.": "别让其他人看到你的屏幕。",
+  "Reveal my role": "展示角色",
+  "Everyone can see your team. Talk it over, then start the vote.":
+    "大家已看到你的队伍。讨论后按“投票”，也可以改选。",
+  "{name} has chosen a team. Talk it over until the vote starts.":
+    "{name} 已选好队伍。先讨论，等队长开始投票。",
+  "Only the leader opens the vote.": "只有队长可以开始投票。",
   "You are the leader. Talk it over, then tap {size} players.":
     "你是队长。讨论后，在圆桌上点选 {size} 名队员。",
   "{name} is choosing {size} players.": "{name} 正在选择 {size} 名队员。",
@@ -153,7 +158,7 @@ export const zh: Dictionary = {
   "{n} Fail cards from {names}.": "{names}：共 {n} 张失败牌。",
   "Every vote so far": "历次投票",
   Going: "出任务",
-  "Propose this team": "提议这支队伍",
+  "Start the vote": "投票",
   "{n} of {size} picked": "已选 {n} / {size}",
   "Vote on the team": "队伍表决",
   "If this team is rejected, evil wins the game.": "如果这支队伍被否决，坏人直接获胜。",

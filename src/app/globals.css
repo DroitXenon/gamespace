@@ -111,6 +111,7 @@ body {
   --color-evil: #f7b267;
   --color-quest-won: #5fd38d;
   --color-quest-lost: #ff6b6b;
+  --color-table: #d9b45f;
 }
 
 /*
@@ -220,6 +221,48 @@ body {
 }
 details[open] > :not(summary) {
   animation: rise 280ms var(--ease-out) backwards;
+}
+/* Avalon's table. `use-spin.ts` turns it by changing --turn; people further away look smaller. */
+.seat {
+  --angle: calc(var(--at) + var(--turn, 0rad));
+  position: absolute;
+  left: calc(50% - sin(var(--angle)) * (50% - 2rem));
+  top: calc(var(--ry) * (1 + cos(var(--angle))));
+  translate: -50% 0;
+  scale: calc(0.97 + 0.07 * cos(var(--angle)));
+  transform-origin: 50% 1.75rem;
+  transition:
+    left 300ms,
+    top 300ms;
+}
+[data-spinning] .seat {
+  transition: none;
+}
+.table-top {
+  transform: rotate(var(--turn, 0rad));
+}
+@keyframes ripple {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+}
+.ripple {
+  opacity: 0;
+  animation: ripple 1100ms var(--ease-out);
+}
+@keyframes flip-in {
+  from {
+    opacity: 0;
+    transform: perspective(50rem) rotateX(-80deg);
+  }
+}
+.flip-in {
+  transform-origin: 50% 100%;
+  animation: flip-in 450ms var(--ease-out) backwards;
 }
 .sheet[open] {
   animation: sheet 360ms var(--ease-out) backwards;

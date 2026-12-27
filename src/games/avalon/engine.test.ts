@@ -38,7 +38,9 @@ const five: Role[] = ["merlin", "servant", "servant", "assassin", "minion"];
 
 function propose(state: State, team?: string[]) {
   const size = teamSizes(state.players.length)[state.quests.length];
-  return act(state, state.players[state.leader].id, { type: "team", team: team ?? ids(state).slice(0, size) });
+  const leader = state.players[state.leader].id;
+  const shown = act(state, leader, { type: "team", team: team ?? ids(state).slice(0, size) });
+  return act(shown, leader, { type: "call" });
 }
 
 /** Sends an approved team and has the first `fails` evil members play Fail. */
@@ -134,6 +136,15 @@ describe("voting", () => {
     expect(() => act(started(five), "b", { type: "team", team: ["a", "b"] })).toThrow(/leader/);
     expect(() => propose(started(five), ["a"])).toThrow(/Pick 2/);
     expect(() => propose(started(five), ["a", "a"])).toThrow(/Pick 2/);
+  });
+  it("shows the team first, and opens the vote only when the leader says so", () => {
+    const shown = act(started(five), "a", { type: "team", team: ["a", "b"] });
+    expect(viewFor(shown, "c")).toMatchObject({ phase: "team", team: ["a", "b"] });
+    expect(() => act(shown, "c", { type: "vote", approve: true })).toThrow(/moved on/);
+    expect(() => act(shown, "b", { type: "call" })).toThrow(/leader/);
+    const taken = act(shown, "a", { type: "team", team: [] });
+    expect(() => act(taken, "a", { type: "call" })).toThrow(/Pick 2/);
+    expect(act(shown, "a", { type: "call" })).toMatchObject({ phase: "vote", team: ["a", "b"] });
   });
   it("treats a tie as a rejection and passes the lead on", () => {
     const six = started([...five, "servant"]);

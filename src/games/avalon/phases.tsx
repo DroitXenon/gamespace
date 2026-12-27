@@ -32,10 +32,17 @@ export function Guide({ view }: { view: View }) {
         ? t("Your friends open Avalon and join. Deal once everyone is here.")
         : t("Waiting for {name} to start the game.", { name: nameOf(players, host) });
     case "reveal":
-      return !me.seated || done ? others : t("Look at your role in secret, then confirm.");
+      return !me.seated || done ? others : t("Don't let anyone see your screen.");
     case "team":
-      return leader === me.id
-        ? t("You are the leader. Talk it over, then tap {size} players.", { size })
+      if (leader === me.id) {
+        return team.length === size
+          ? t("Everyone can see your team. Talk it over, then start the vote.")
+          : t("You are the leader. Talk it over, then tap {size} players.", { size });
+      }
+      return team.length === size
+        ? t("{name} has chosen a team. Talk it over until the vote starts.", {
+            name: nameOf(players, leader ?? ""),
+          })
         : t("{name} is choosing {size} players.", { name: nameOf(players, leader ?? ""), size });
     case "vote":
       if (!me.seated) return others;
@@ -183,12 +190,12 @@ export function PickTeam({ view, pending, send, picked }: PhaseProps) {
       {view.leader === view.me.id && (
         <Action>
           <button
-            disabled={pending || picked.length !== size}
-            onClick={() => send({ type: "team", team: picked })}
+            disabled={pending || picked.length !== size || view.team.length !== size}
+            onClick={() => send({ type: "call" })}
             className={buttonClass}
           >
             {picked.length === size
-              ? t("Propose this team")
+              ? t("Start the vote")
               : t("{n} of {size} picked", { n: picked.length, size })}
           </button>
         </Action>
@@ -206,21 +213,19 @@ export function Vote({ view, pending, send }: PhaseProps) {
         <p className="font-bold text-evil">{t("If this team is rejected, evil wins the game.")}</p>
       )}
       {seated && (
-        <Action>
-          <div className="grid grid-cols-2 gap-3">
-            {[true, false].map((approve) => (
-              <button
-                key={String(approve)}
-                aria-pressed={vote === approve}
-                disabled={pending}
-                onClick={() => send({ type: "vote", approve })}
-                className={`${choiceClass(vote === approve)} min-h-16 justify-center!`}
-              >
-                {approve ? t("Approve") : t("Reject")}
-              </button>
-            ))}
-          </div>
-        </Action>
+        <div className="grid grid-cols-2 gap-3">
+          {[true, false].map((approve) => (
+            <button
+              key={String(approve)}
+              aria-pressed={vote === approve}
+              disabled={pending}
+              onClick={() => send({ type: "vote", approve })}
+              className={`${choiceClass(vote === approve)} min-h-16 justify-center!`}
+            >
+              {approve ? t("Approve") : t("Reject")}
+            </button>
+          ))}
+        </div>
       )}
     </>
   );
@@ -233,7 +238,7 @@ export function Quest({ view, pending, send }: PhaseProps) {
   // Both cards look the same for everyone; only the note below differs.
   const barred = success === false && role !== null && !ROLES[role].evil;
   return (
-    <Action>
+    <div className="flex flex-col gap-3">
       <div className="grid grid-cols-2 gap-3">
         {[true, false].map((card) => (
           <button
@@ -256,7 +261,7 @@ export function Quest({ view, pending, send }: PhaseProps) {
           {t("Play this card")}
         </button>
       )}
-    </Action>
+    </div>
   );
 }
 

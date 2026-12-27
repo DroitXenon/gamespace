@@ -5,10 +5,10 @@ import { NavLink, Page, Together, useChanged, useTrip } from "@/components/motio
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { play, rematch } from "./actions";
-import type { Move } from "./engine";
+import { teamSizes, type Move } from "./engine";
 import { buttonClass, History, QuestTrack, quietButtonClass } from "./parts";
 import { Assassin, Guide, Lobby, PickTeam, Quest, Result, Vote } from "./phases";
-import { GameButtons } from "./role-panel";
+import { GameButtons, Reveal } from "./role-panel";
 import { BackToAvalon } from "./sub-page";
 import { t } from "./t";
 import { Table } from "./table";
@@ -82,7 +82,7 @@ function title(view: View) {
 
 const PHASES = {
   lobby: Lobby,
-  reveal: () => null,
+  reveal: Reveal,
   team: PickTeam,
   vote: Vote,
   quest: Quest,
@@ -111,8 +111,7 @@ export function Room({
   const moved = useChanged(step);
   // Half-made choices are forgotten whenever the game moves on.
   const [choice, setChoice] = useState<{ step: string; ids: string[] }>({ step, ids: [] });
-  const picked = choice.step === step ? choice.ids : [];
-  const [seen, setSeen] = useState(false);
+  const picked = choice.step === step ? choice.ids : phase === "team" ? view.team : [];
   const underway = phase !== "lobby" && phase !== "done";
 
   function run<T extends object>(
@@ -135,6 +134,14 @@ export function Room({
       () => play(id, turn, move),
       (reply) => accept(reply.snapshot),
     );
+  /** A full team is shown to everyone at once, and taken back when the leader changes it. */
+  function pick(ids: string[]) {
+    setChoice({ step, ids });
+    if (phase !== "team") return;
+    const size = teamSizes(view.players.length)[view.quests.length];
+    if (ids.length === size) send({ type: "team", team: ids });
+    else if (picked.length === size) send({ type: "team", team: [] });
+  }
   const playAgain = () => {
     startTrip("forward");
     run<{ next: string }>(
@@ -166,27 +173,7 @@ export function Room({
       {underway && !me.seated && <p className="text-muted">{t("You are watching this game.")}</p>}
 
       {!(phase === "done" && !view.roles?.[view.host]) && (
-        <Table
-          view={view}
-          faces={faces}
-          picked={picked}
-          onPick={(ids) => setChoice({ step, ids })}
-        />
-      )}
-
-      {phase === "reveal" && (
-        <div className="flex flex-col gap-3">
-          <GameButtons view={view} onSeen={() => setSeen(true)} />
-          {me.seated && !view.acted.includes(me.id) && (
-            <button
-              disabled={pending || !seen}
-              onClick={() => send({ type: "ready" })}
-              className={buttonClass}
-            >
-              {t("I know my role")}
-            </button>
-          )}
-        </div>
+        <Table view={view} faces={faces} picked={picked} onPick={pick} />
       )}
 
       {/* The key clears half-made choices whenever the game moves on. */}
