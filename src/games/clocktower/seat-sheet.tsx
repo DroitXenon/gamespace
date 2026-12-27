@@ -2,7 +2,7 @@
 
 import { AskFirst } from "@/components/ask-first";
 import { Late, Together } from "@/components/motion";
-import { useEffect, useRef } from "react";
+import { handleClass, useSlidingDialog } from "@/components/swipe-down";
 import { CHARACTERS, TEAMS, type Character } from "./characters";
 import { CharacterSelect } from "./character-select";
 import { NoteField } from "./note-field";
@@ -91,22 +91,7 @@ export function SeatSheet({
   onRemove: () => void;
   onClose: () => void;
 }) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    dialog.current?.showModal();
-  }, []);
-
-  /** Slides away first; closing at once would make it vanish. */
-  function close() {
-    const sheet = dialog.current;
-    if (!sheet) return;
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const timing = { duration: still ? 0 : 200, easing: "ease-in", fill: "forwards" } as const;
-    sheet.animate({ opacity: 0 }, { ...timing, pseudoElement: "::backdrop" });
-    const leaving = sheet.animate({ transform: "translateY(100%)" }, timing);
-    leaving.onfinish = () => sheet.close();
-  }
-
+  const { dialog, close } = useSlidingDialog();
   const isMe = book.me === seat.id;
   const choices = choicesFor(book, seat);
 
@@ -133,9 +118,11 @@ export function SeatSheet({
     >
       <Together>
         <div className="gutter flex flex-col gap-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
-          <div className="sticky top-0 z-10 flex items-center justify-between gap-3 bg-ground py-3">
+          <div
+            className={`sticky top-0 z-10 flex items-center justify-between gap-3 bg-ground pt-5 pb-3 ${handleClass}`}
+          >
             <h2 className="min-w-0 truncate text-2xl font-bold">{seatName(book, seat)}</h2>
-            <button onClick={close} className={`${quietButtonClass} shrink-0`}>
+            <button onClick={() => close()} className={`${quietButtonClass} shrink-0`}>
               {t("Done")}
             </button>
           </div>

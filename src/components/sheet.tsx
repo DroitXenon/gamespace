@@ -1,8 +1,12 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { handleClass, useSlidingDialog } from "./swipe-down";
 
-/** A panel that slides up over the page. It opens when mounted; `onClose` should unmount it. */
+/**
+ * A panel that slides up over the page. It opens when mounted; `onClose` should unmount it.
+ * A swipe down closes it too.
+ */
 export function Sheet(props: {
   title: string;
   /** What the button that closes it is called; it shows a cross. */
@@ -11,28 +15,12 @@ export function Sheet(props: {
   children: React.ReactNode;
 }) {
   const { title, done, onClose, children } = props;
-  const dialog = useRef<HTMLDialogElement>(null);
+  const { dialog, close } = useSlidingDialog();
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
-    dialog.current?.showModal();
     // The browser picks the close button, which then shows a focus ring nobody asked for.
     heading.current?.focus();
   }, []);
-
-  /** Slides away first; closing at once would make it vanish. */
-  function close() {
-    const sheet = dialog.current;
-    if (!sheet) return;
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const timing = {
-      duration: still ? 0 : 260,
-      easing: "cubic-bezier(0.4, 0, 1, 1)",
-      fill: "forwards",
-    } as const;
-    sheet.animate({ opacity: 0 }, { ...timing, pseudoElement: "::backdrop" });
-    const leaving = sheet.animate({ transform: "translateY(100%)" }, timing);
-    leaving.onfinish = () => sheet.close();
-  }
 
   return (
     <dialog
@@ -44,7 +32,9 @@ export function Sheet(props: {
       }}
       className="sheet mx-auto mt-auto mb-0 max-h-[88dvh] w-full max-w-xl flex-col overflow-hidden rounded-t-[1.75rem] border-t border-white/15 bg-sheet text-ink backdrop:bg-black/65 open:flex sm:mb-auto sm:rounded-[1.75rem] sm:border"
     >
-      <div className="gutter flex shrink-0 items-center justify-between gap-3 pt-5 pb-3">
+      <div
+        className={`gutter relative flex shrink-0 items-center justify-between gap-3 pt-6 pb-3 ${handleClass}`}
+      >
         <h2
           ref={heading}
           tabIndex={-1}
@@ -55,7 +45,7 @@ export function Sheet(props: {
         <button
           type="button"
           aria-label={done}
-          onClick={close}
+          onClick={() => close()}
           className="-mr-1 grid size-11 shrink-0 place-items-center rounded-full bg-rule active:bg-line"
         >
           <svg
