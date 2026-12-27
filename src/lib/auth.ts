@@ -1,9 +1,10 @@
 import "server-only";
+import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 import { avatarUrl } from "./avatar";
 import { isHostEmail } from "./host";
-import { withNight } from "./night-invite";
+import { askedNight, NIGHT_HEADER, withNight } from "./night-invite";
 import { isGameOpen } from "./settings";
 import { isSupabaseConfigured } from "./supabase/env";
 import { createUserClient } from "./supabase/server";
@@ -29,12 +30,12 @@ export const getMember = cache(async (): Promise<Member | null> => {
 });
 
 /**
- * Call in every protected page and action; layouts alone do not protect pages. With a night, logging
- * in leads back to its invitation.
+ * Call in every protected page and action; layouts alone do not protect pages. Logging in leads
+ * back to the invitation someone came for.
  */
-export async function requireMember(night: string | null = null): Promise<Member> {
+export async function requireMember(): Promise<Member> {
   const member = await getMember();
-  if (!member) redirect(withNight("/login", night));
+  if (!member) redirect(withNight("/login", askedNight((await headers()).get(NIGHT_HEADER))));
   return member;
 }
 

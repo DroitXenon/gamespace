@@ -4,8 +4,10 @@ const db = vi.hoisted(() => ({
   rows: [] as { key: string; value: unknown }[],
   error: null as { code: string; message: string } | null,
   claims: null as { sub: string; email: string } | null,
+  headers: {} as Record<string, string>,
 }));
 
+vi.mock("next/headers", () => ({ headers: async () => new Headers(db.headers) }));
 vi.mock("next/navigation", () => ({
   redirect: (to: string) => {
     throw new Error(`redirect ${to}`);
@@ -34,7 +36,8 @@ vi.mock("./supabase/server", () => ({
   }),
 }));
 
-import { requireAdmin, requireGame } from "./auth";
+import { requireAdmin, requireGame, requireMember } from "./auth";
+import { NIGHT_HEADER } from "./night-invite";
 import { inviteCode, isGameOpen, saveGameOpen, signupsOpen } from "./settings";
 
 const NO_TABLE = { code: "PGRST205", message: "no table" };
@@ -77,6 +80,14 @@ describe("settings", () => {
 
 describe("who gets in", () => {
   const asHost = () => (db.claims = { sub: "host", email: "host@example.com" });
+
+  it("sends people to log in, keeping the night their link was for", async () => {
+    db.claims = null;
+    await expect(requireMember()).rejects.toThrow(/^redirect \/login$/);
+    db.headers = { [NIGHT_HEADER]: "abc-123" };
+    await expect(requireMember()).rejects.toThrow("redirect /login?night=abc-123");
+    db.headers = {};
+  });
 
   it("hides the admin panel from everyone but the host account", async () => {
     await expect(requireAdmin()).rejects.toThrow("not found");

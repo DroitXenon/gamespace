@@ -22,7 +22,7 @@ export default async function NightsPage(props: {
   searchParams: Promise<{ night?: string | string[] }>;
 }) {
   const asked = askedNight((await props.searchParams).night);
-  const member = await requireMember(asked);
+  const member = await requireMember();
   const admin = await isAdmin();
   const planned = await listNights(admin);
   // The one a shared link is about comes first.
