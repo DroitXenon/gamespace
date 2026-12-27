@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { Late, useNews, useTrip } from "@/components/motion";
 import { Face } from "./face";
 import { FighterSearch } from "./fighter-search";
 import { MAX_SECONDARIES, type Picks } from "./input";
@@ -18,6 +19,8 @@ export function Picker({ initial, save }: { initial: Picks | null; save: SavePic
   const [query, setQuery] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [saving, startSaving] = useTransition();
+  const startTrip = useTrip(saving);
+  const chosen = useNews<HTMLParagraphElement>(main);
   const found = searchFighters(query);
   const full = secondaries.length >= MAX_SECONDARIES;
 
@@ -37,14 +40,18 @@ export function Picker({ initial, save }: { initial: Picks | null; save: SavePic
   return (
     <>
       <div className="gutter sticky top-[calc(var(--header)+3.75rem)] z-10 flex flex-col gap-3 bg-ground py-3">
-        <div className="grid grid-cols-2 gap-1 rounded-full bg-surface p-1">
+        <div className="relative grid grid-cols-2 rounded-full bg-surface p-1">
+          <span
+            aria-hidden
+            className={`absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-full bg-ink transition-transform duration-300 ease-(--ease-out) ${slot === "main" ? "" : "translate-x-full"}`}
+          />
           {(["main", "secondaries"] as const).map((option) => (
             <button
               key={option}
               type="button"
               aria-pressed={slot === option}
               onClick={() => setSlot(option)}
-              className="min-h-11 rounded-full font-semibold aria-pressed:bg-ink aria-pressed:text-ground"
+              className="relative min-h-11 rounded-full font-semibold aria-pressed:text-ground"
             >
               {option === "main" ? "Main" : `Secondaries ${secondaries.length}/${MAX_SECONDARIES}`}
             </button>
@@ -72,8 +79,16 @@ export function Picker({ initial, save }: { initial: Picks | null; save: SavePic
                   className={`transition-shadow ${isMain ? "ring-4 ring-smash" : isSecondary ? "ring-4 ring-secondary" : ""}`}
                 />
                 <span className="mt-2 block text-sm leading-tight font-medium">{name}</span>
-                {isMain && <span className="text-sm font-bold text-smash">Main</span>}
-                {isSecondary && <span className="text-sm font-bold text-secondary">Secondary</span>}
+                {isMain && (
+                  <Late as="span" className="block text-sm font-bold text-smash">
+                    Main
+                  </Late>
+                )}
+                {isSecondary && (
+                  <Late as="span" className="block text-sm font-bold text-secondary">
+                    Secondary
+                  </Late>
+                )}
               </button>
             </li>
           );
@@ -85,7 +100,9 @@ export function Picker({ initial, save }: { initial: Picks | null; save: SavePic
 
       <div className="gutter sticky bottom-0 flex items-center gap-4 border-t border-surface bg-ground pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         <div className="min-w-0 flex-1">
-          <p className="truncate font-bold">{main ? findFighter(main)?.name : "No main yet"}</p>
+          <p ref={chosen} className="truncate font-bold">
+            {main ? findFighter(main)?.name : "No main yet"}
+          </p>
           <p role="alert" className="text-sm text-danger empty:hidden">
             {error}
           </p>
@@ -94,12 +111,13 @@ export function Picker({ initial, save }: { initial: Picks | null; save: SavePic
         <button
           type="button"
           disabled={!main || saving}
-          onClick={() =>
+          onClick={() => {
+            startTrip("back");
             startSaving(async () => {
               const result = await save({ main, secondaries });
               if (result?.error) setError(result.error);
-            })
-          }
+            });
+          }}
           className="h-13 rounded-full bg-ink px-7 text-lg font-bold text-ground disabled:opacity-50"
         >
           {saving ? "Saving..." : "Save"}

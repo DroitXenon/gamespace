@@ -269,7 +269,7 @@ export function PickTeam({ view, pending, send }: PhaseProps) {
 
 function TeamList({ view }: { view: View }) {
   return (
-    <ul className="flex flex-wrap gap-2">
+    <ul className="stagger flex flex-wrap gap-2">
       {view.team.map((id) => (
         <li
           key={id}

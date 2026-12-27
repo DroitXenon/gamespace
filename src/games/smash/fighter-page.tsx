@@ -1,4 +1,4 @@
-import { NavLink, Page } from "@/components/motion";
+import { Late, NavLink, Page } from "@/components/motion";
 import Image from "next/image";
 import { BackLink } from "@/components/back-link";
 import type { Member } from "@/lib/auth";
@@ -176,7 +176,8 @@ export async function FighterPage({ fighter, member }: { fighter: Fighter; membe
             </li>
           ))}
           {combos.map((combo) => (
-            <li
+            <Late
+              as="li"
               key={combo.id}
               className="flex items-center gap-2 border-b border-rule py-3 has-[[role=group]]:flex-wrap has-[[role=group]]:pb-3"
             >
@@ -204,7 +205,7 @@ export async function FighterPage({ fighter, member }: { fighter: Fighter; membe
               {combo.addedBy === member.id && (
                 <RemoveEntry kind="combo" fighter={id} id={combo.id} title={combo.inputs} />
               )}
-            </li>
+            </Late>
           ))}
         </ul>
         <Foldout label="Add a combo">
@@ -267,7 +268,8 @@ export async function FighterPage({ fighter, member }: { fighter: Fighter; membe
         {guides.length === 0 && <p className="mb-3 text-muted">Nobody has shared one yet.</p>}
         <ul className="border-t border-rule">
           {guides.map((guide) => (
-            <li
+            <Late
+              as="li"
               key={guide.id}
               className="flex items-center gap-2 border-b border-rule has-[[role=group]]:flex-wrap has-[[role=group]]:pb-3"
             >
@@ -279,7 +281,7 @@ export async function FighterPage({ fighter, member }: { fighter: Fighter; membe
               {guide.addedBy === member.id && (
                 <RemoveEntry kind="guide" fighter={id} id={guide.id} title={guide.title} />
               )}
-            </li>
+            </Late>
           ))}
         </ul>
         <Foldout label="Add a guide">

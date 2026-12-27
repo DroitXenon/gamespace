@@ -2,6 +2,8 @@
 
 import { startTransition, useActionState, useEffect, useRef } from "react";
 import type { FormState } from "@/lib/form-state";
+import { useTrip } from "./motion";
+import type { Way } from "./progress";
 
 export const primaryButton =
   "h-14 rounded-full bg-ink px-6 text-lg font-bold text-ground transition-transform active:scale-[0.98] disabled:opacity-60 motion-reduce:transform-none";
@@ -50,6 +52,7 @@ export function ActionForm({
   submit,
   pendingLabel,
   danger,
+  leads,
   children,
 }: {
   action: (state: FormState, form: FormData) => Promise<FormState>;
@@ -57,9 +60,12 @@ export function ActionForm({
   pendingLabel: string;
   /** For something that cannot be undone. */
   danger?: boolean;
+  /** When success ends on another page: which way that page lies. */
+  leads?: Way;
   children: React.ReactNode;
 }) {
   const [state, formAction, pending] = useActionState(action, null);
+  const startTrip = useTrip(pending);
   const ref = useRef<HTMLFormElement>(null);
   useEffect(() => {
     if (state?.saved) ref.current?.reset();
@@ -72,6 +78,7 @@ export function ActionForm({
       onSubmit={(event) => {
         event.preventDefault();
         const form = new FormData(event.currentTarget);
+        if (leads) startTrip(leads);
         startTransition(() => formAction(form));
       }}
       className="flex flex-col gap-5"

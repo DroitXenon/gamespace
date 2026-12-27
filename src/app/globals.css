@@ -129,6 +129,7 @@ body {
       background-color 150ms,
       border-color 150ms,
       opacity 150ms,
+      box-shadow 200ms,
       scale 200ms var(--ease-out);
   }
   button:active:not(:disabled),
@@ -158,6 +159,21 @@ body {
     transform: scale(0.92);
   }
 }
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+@keyframes stroke {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
 @keyframes grow {
   from {
     transform: scaleX(0);
@@ -174,6 +190,14 @@ body {
 [role="alert"]:not(:empty),
 [role="status"]:not(:empty) {
   animation: rise 320ms var(--ease-out) backwards;
+}
+.pop {
+  animation: pop 320ms var(--ease-out) backwards;
+}
+/* A line that is drawn; give its path `pathLength={1}`. */
+.stroke path {
+  stroke-dasharray: 1;
+  animation: stroke 350ms var(--ease-out) backwards;
 }
 .stamp {
   animation: stamp 480ms var(--ease-out) backwards;
@@ -260,6 +284,11 @@ details[open] > :not(summary) {
     transform: rotate(-3deg);
   }
 }
+@keyframes point {
+  50% {
+    transform: translate(5px, -5px);
+  }
+}
 @keyframes hop {
   40% {
     transform: translateY(-9px);
@@ -283,6 +312,10 @@ details[open] > :not(summary) {
 }
 .art-sway {
   animation: sway 1.4s ease-in-out 700ms;
+}
+.art-point {
+  transform-box: fill-box;
+  animation: point 1.4s ease-in-out infinite;
 }
 .art-hop {
   animation: hop 420ms ease-in-out 700ms;
@@ -434,6 +467,26 @@ details[open] > :not(summary) {
 /* A picture flies between the pages, so the rest stays put and only fades. */
 [data-arrive="carried"] {
   --from: 0px;
+}
+/* Logging in: the header fades in around the name that flies to it, and the page builds up below. */
+[data-arrive="in"] {
+  animation: none;
+}
+[data-arrive="in"] > :not(ul),
+[data-arrive="in"] > ul > li {
+  animation: rise 480ms var(--ease-out) 60ms backwards;
+  animation-delay: calc(min(sibling-index(), 10) * 55ms + 60ms);
+}
+/* The posters come after what stands above them. */
+[data-arrive="in"] > ul > li {
+  animation-delay: calc(min(sibling-index(), 10) * 55ms + 170ms);
+}
+body:has([data-arrive="in"]) .site-header {
+  animation: fade 400ms backwards;
+}
+[data-arrive="out"] {
+  --from: 0px;
+  animation: rise 420ms var(--ease-out) backwards;
 }
 /* Above both pages but under the header; see `flight.ts`. */
 .flight-layer {

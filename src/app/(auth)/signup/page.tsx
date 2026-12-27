@@ -17,7 +17,7 @@ export default async function SignupPage(props: {
     <Page as="div" className="flex flex-col gap-6">
       <h1 className="display text-center text-4xl">Create an account</h1>
       {open ? (
-        <ActionForm action={checkInvite} submit="Create account" pendingLabel="Checking code...">
+        <ActionForm leads="forward" action={checkInvite} submit="Create account" pendingLabel="Checking code...">
           <input type="hidden" name="night" value={night ?? ""} />
           <Field
             name="invite"

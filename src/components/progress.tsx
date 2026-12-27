@@ -14,8 +14,11 @@ const FILL = 150;
 /** Pictures get this long before the page opens without them. */
 const PICTURES = 2000;
 
+/** "in" and "out" are logging in and out: the pages rise and fade instead of sliding sideways. */
+export type Way = "forward" | "back" | "in" | "out";
+
 type Trip = {
-  way: "forward" | "back";
+  way: Way;
   started: number;
   before: Set<Element>;
   ready?: Promise<void>;
@@ -23,7 +26,7 @@ type Trip = {
 
 let trip: Trip | undefined;
 let bar: HTMLElement | null = null;
-let leaving: Animation | undefined;
+let leaving: (Animation | undefined)[] = [];
 
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 const preloads = () => [
@@ -41,10 +44,12 @@ function draw(to: number, ms: number, from?: number) {
   );
 }
 
-export function startTrip(back: boolean) {
-  leaving?.cancel();
+const stay = () => leaving.splice(0).forEach((animation) => animation?.cancel());
+
+export function startTrip(way: Way) {
+  stay();
   trip = {
-    way: back ? "back" : "forward",
+    way,
     started: performance.now(),
     before: new Set(preloads()),
   };
@@ -64,7 +69,7 @@ export function endTrip(only = trip) {
   if (only !== trip) return;
   trip = undefined;
   // Only matters if the old page is staying after all.
-  leaving?.cancel();
+  stay();
   clearFlight(false);
   if (!bar) return;
   bar.style.transition = "opacity 200ms";
@@ -92,15 +97,20 @@ function pictures(before: Set<Element>) {
 /** The old page dims and starts to move. It never goes black, as the next one takes over from there. */
 function leave({ way }: Trip) {
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const timing = { duration: FILL, easing: "ease-in", fill: "forwards" } as const;
+  const page = document.querySelector("[data-page]");
+  if (way === "in" || way === "out") {
+    liftOff(true);
+    leaving = [
+      page?.animate({ opacity: 0, transform: `translateY(${way === "in" ? -12 : 12}px)` }, timing),
+      document.querySelector(".site-header")?.animate({ opacity: 0 }, timing),
+    ];
+    return;
+  }
   liftOff();
   // A picture on its way holds the eye, so the page around it only fades.
   const shift = inFlight() ? 0 : way === "back" ? 12 : -12;
-  leaving = document
-    .querySelector("[data-page]")
-    ?.animate(
-      { opacity: 0.25, transform: `translateX(${shift}px)` },
-      { duration: FILL, easing: "ease-in", fill: "forwards" },
-    );
+  leaving = [page?.animate({ opacity: 0.25, transform: `translateX(${shift}px)` }, timing)];
 }
 
 async function fill(mine: Trip) {

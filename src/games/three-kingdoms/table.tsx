@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useNews } from "@/components/motion";
 import { distance, maxHp, reaches } from "./distance";
 import {
   findHero,
@@ -41,7 +42,7 @@ function Seat(props: { view: View; id: string; from: string; children?: React.Re
   const near = reaches(view, from, id);
   if (!hero) return null;
   return (
-    <div className={dead ? "opacity-60" : ""}>
+    <div className={`transition-opacity duration-300 ${dead ? "opacity-60" : ""}`}>
       <Card
         badge={<KingdomBadge kingdom={hero.kingdom} />}
         title={
@@ -240,6 +241,7 @@ export function Table({ view, pending, send }: PhaseProps) {
   const [from, setFrom] = useState(me.seated ? me.id : players[0].id);
   const [finishing, setFinishing] = useState(false);
   const [replacing, setReplacing] = useState<string | null>(null);
+  const seats = useNews<HTMLUListElement>(from);
   const start = players.findIndex(({ id }) => id === from);
   // Starts at whoever is being looked from, then goes round the table.
   const round = [...players.slice(start), ...players.slice(0, start)];
@@ -275,7 +277,7 @@ export function Table({ view, pending, send }: PhaseProps) {
           ))}
         </select>
       </label>
-      <ul className="flex flex-col gap-2">
+      <ul ref={seats} className="flex flex-col gap-2">
         {round.map(({ id }) => (
           <li key={id}>
             <Seat view={view} id={id} from={from}>

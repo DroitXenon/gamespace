@@ -1,7 +1,7 @@
 "use client";
 
 import { Choice, Dropdown } from "@/components/dropdown";
-import { NavLink, useRemembered } from "@/components/motion";
+import { Late, NavLink, useRemembered } from "@/components/motion";
 import { Face } from "./face";
 import { FighterSearch } from "./fighter-search";
 import { searchFighters } from "./roster";
@@ -97,7 +97,11 @@ export function FighterList({
           </div>
         ))}
       </div>
-      {found.length === 0 && <p className="mt-5 py-4 text-muted">No fighter matches that.</p>}
+      {found.length === 0 && (
+        <Late as="p" className="mt-5 py-4 text-muted">
+          No fighter matches that.
+        </Late>
+      )}
       {/* The stats' licence asks for this credit wherever they are shown. */}
       {isStat(sort) && found.length > 0 && (
         <p className="mt-5 text-sm text-muted">

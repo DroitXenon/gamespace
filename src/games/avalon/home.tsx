@@ -1,4 +1,4 @@
-import { NavLink } from "@/components/motion";
+import { NavLink, TripForm } from "@/components/motion";
 import type { Member } from "@/lib/auth";
 import { newGame } from "./actions";
 import { buttonClass, rowsClass } from "./parts";
@@ -49,9 +49,9 @@ export async function AvalonHome({ member }: { member: Member }) {
         <p className="text-lg">{t("A game is in progress. You can join the next one.")}</p>
       )}
       {!game && canOpen && (
-        <form action={newGame}>
+        <TripForm action={newGame} way="forward">
           <button className={buttonClass}>Start Game</button>
-        </form>
+        </TripForm>
       )}
       {!game && !canOpen && (
         <p className="text-lg">{t("No game is open yet.")}</p>

@@ -1,7 +1,7 @@
 "use client";
 
 import { AskFirst } from "@/components/ask-first";
-import { NavLink, Page, useChanged } from "@/components/motion";
+import { NavLink, Page, Together, useChanged, useTrip } from "@/components/motion";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { play, rematch } from "./actions";
@@ -101,6 +101,7 @@ export function Room({
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
   const [pending, startTransition] = useTransition();
+  const startTrip = useTrip(pending);
   const { view } = snapshot;
   const { phase, turn, me } = view;
   const Phase = PHASES[phase];
@@ -128,11 +129,13 @@ export function Room({
       () => play(id, turn, move),
       (reply) => accept(reply.snapshot),
     );
-  const playAgain = () =>
+  const playAgain = () => {
+    startTrip("forward");
     run<{ next: string }>(
       () => rematch(id),
       (reply) => router.push(`/games/avalon/${reply.next}`),
     );
+  };
 
   return (
     <Page className="gutter mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 pt-3 pb-[max(2rem,env(safe-area-inset-bottom))]">
@@ -155,7 +158,9 @@ export function Room({
 
       {/* The key clears half-made choices whenever the game moves on. */}
       <div key={step} className={`flex flex-col gap-6 ${moved ? "rise" : ""}`}>
-        <Phase view={view} pending={pending} send={send} />
+        <Together>
+          <Phase view={view} pending={pending} send={send} />
+        </Together>
       </div>
 
       <p role="alert" className="text-danger empty:hidden">

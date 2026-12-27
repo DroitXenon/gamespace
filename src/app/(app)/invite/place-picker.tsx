@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Choice, Dropdown } from "@/components/dropdown";
 import { Field } from "@/components/form";
+import { Late, useNews } from "@/components/motion";
 import type { Place } from "@/lib/nights";
 
 const same = (a: Place, b: Place) => a.place === b.place && a.address === b.address;
@@ -14,6 +15,7 @@ export function PlacePicker({ saved, current }: { saved: Place[]; current?: Plac
     current ? saved.findIndex((place) => same(place, current)) : saved.length > 0 ? 0 : -1,
   );
   const place = saved.at(chosen < 0 ? saved.length : chosen);
+  const address = useNews<HTMLParagraphElement>(chosen);
   return (
     <div className="flex flex-col gap-5">
       {saved.length > 0 && (
@@ -38,7 +40,7 @@ export function PlacePicker({ saved, current }: { saved: Place[]; current?: Plac
               </Choice>
             </Dropdown>
           </div>
-          {place && <p className="mt-1.5 text-sm text-muted">{place.address}</p>}
+          {place && <p ref={address} className="mt-1.5 text-sm text-muted">{place.address}</p>}
         </div>
       )}
       {place ? (
@@ -47,7 +49,7 @@ export function PlacePicker({ saved, current }: { saved: Place[]; current?: Plac
           <input type="hidden" name="address" value={place.address ?? ""} />
         </>
       ) : (
-        <>
+        <Late className="flex flex-col gap-5">
           <Field
             name="place"
             label="Nickname"
@@ -65,7 +67,7 @@ export function PlacePicker({ saved, current }: { saved: Place[]; current?: Plac
             defaultValue={current?.address ?? ""}
             hint="For Maps and calendars."
           />
-        </>
+        </Late>
       )}
     </div>
   );

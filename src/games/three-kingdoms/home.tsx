@@ -1,4 +1,4 @@
-import { NavLink } from "@/components/motion";
+import { NavLink, TripForm } from "@/components/motion";
 import { isAdmin, type Member } from "@/lib/auth";
 import { achievementsFor } from "./achievements";
 import { newGame } from "./actions";
@@ -47,9 +47,9 @@ export async function KingdomsHome({ member }: { member: Member }) {
         <p className="text-lg">有一局正在进行，你可以加入下一局。</p>
       )}
       {!game && canOpen && (
-        <form action={newGame}>
+        <TripForm action={newGame} way="forward">
           <button className={buttonClass}>Start Game</button>
-        </form>
+        </TripForm>
       )}
       {!game && !canOpen && <p className="text-lg">还没有开放的对局。</p>}
       <nav aria-label="三国杀">

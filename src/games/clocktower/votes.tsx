@@ -1,6 +1,7 @@
 "use client";
 
 import { AskFirst } from "@/components/ask-first";
+import { Late } from "@/components/motion";
 import { useState } from "react";
 import { selectClass } from "./character-select";
 import {
@@ -65,7 +66,7 @@ function Editor({ book, vote, update }: { book: Notebook; vote: Vote; update: Up
   const days = Array.from({ length: (dayNow(book) + 1) / 2 }, (_, i) => i * 2 + 1);
 
   return (
-    <div className="flex flex-col gap-4 pb-4">
+    <div className="rise flex flex-col gap-4 pb-4">
       <div className="flex gap-3">
         <SeatSelect
           label={t("Nominated by")}
@@ -213,7 +214,7 @@ export function Votes({ book, update }: { book: Notebook; update: Update }) {
                 const open = openId === vote.id;
                 const names = { by: nameOfSeat(book, vote.by), on: nameOfSeat(book, vote.on) };
                 return (
-                  <li key={vote.id} className="rounded-2xl border border-line px-4">
+                  <Late as="li" key={vote.id} className="rounded-2xl border border-line px-4">
                     <button
                       aria-expanded={open}
                       onClick={() => setOpenId(open ? null : vote.id)}
@@ -234,7 +235,7 @@ export function Votes({ book, update }: { book: Notebook; update: Update }) {
                       </span>
                     </button>
                     {open && <Editor book={book} vote={vote} update={update} />}
-                  </li>
+                  </Late>
                 );
               })}
           </ul>

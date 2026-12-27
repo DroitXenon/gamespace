@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Avatar } from "@/components/avatar";
 import { ActionForm, Field, PinField } from "@/components/form";
 import { BAD_PICTURE, squarePicture } from "@/components/square-picture";
+import { useNews } from "@/components/motion";
 import type { FormState } from "@/lib/form-state";
 import { finishOnboarding } from "../actions";
 
@@ -42,11 +43,14 @@ export function OnboardForm(props: {
   }
 
   const url = picture?.url ?? props.avatarUrl;
+  const face = useNews<HTMLDivElement>(url, "pop");
   return (
-    <ActionForm action={finish} submit="Save and log in" pendingLabel="Saving...">
+    <ActionForm leads="in" action={finish} submit="Save and log in" pendingLabel="Saving...">
       <input type="hidden" name="night" value={props.night ?? ""} />
       <div className="flex flex-col items-center gap-3">
-        <Avatar name={name.trim() || "?"} url={url} className="size-28 text-5xl" />
+        <div ref={face}>
+          <Avatar name={name.trim() || "?"} url={url} className="size-28 text-5xl" />
+        </div>
         {/* It has no name, so the full-size photo is never sent. */}
         <input
           ref={input}

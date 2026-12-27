@@ -1,5 +1,6 @@
 "use client";
 
+import { Late } from "@/components/motion";
 import { useId, useRef, useState } from "react";
 import { phaseLabel, seatName, type Notebook } from "./notebook";
 import { choiceClass, quietButtonClass, textareaClass } from "./parts";
@@ -65,7 +66,7 @@ export function NoteField(props: {
         className={textareaClass}
       />
       {tools && (
-        <div role="group" aria-label={t("Insert into {label}", { label })}>
+        <Late role="group" aria-label={t("Insert into {label}", { label })}>
           <div className="flex flex-wrap items-center gap-2">
             {(
               [
@@ -86,7 +87,10 @@ export function NoteField(props: {
             ))}
           </div>
           {open && (
-            <div className="mt-2 flex max-h-52 flex-wrap gap-2 overflow-y-auto overscroll-contain">
+            <div
+              key={open}
+              className="rise mt-2 flex max-h-52 flex-wrap gap-2 overflow-y-auto overscroll-contain"
+            >
               {words[open]().map((word, i) => (
                 <button
                   key={i}
@@ -99,7 +103,7 @@ export function NoteField(props: {
               ))}
             </div>
           )}
-        </div>
+        </Late>
       )}
     </div>
   );

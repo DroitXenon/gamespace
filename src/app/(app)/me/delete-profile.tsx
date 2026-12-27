@@ -24,7 +24,7 @@ export function DeleteProfile() {
         combos you added, and your Clocktower notebooks. Finished Avalon games keep your name. You
         can&apos;t undo this.
       </p>
-      <ActionForm action={deleteProfile} submit="Delete forever" pendingLabel="Deleting..." danger>
+      <ActionForm leads="out" action={deleteProfile} submit="Delete forever" pendingLabel="Deleting..." danger>
         <PinField
           name="deletePin"
           label="Enter your PIN to confirm"

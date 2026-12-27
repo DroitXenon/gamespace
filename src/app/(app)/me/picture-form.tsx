@@ -2,6 +2,7 @@
 
 import { useRef, useState, useTransition } from "react";
 import { Avatar } from "@/components/avatar";
+import { useNews } from "@/components/motion";
 import { BAD_PICTURE, squarePicture } from "@/components/square-picture";
 import type { FormState } from "@/lib/form-state";
 import { removePicture, savePicture } from "./actions";
@@ -9,6 +10,7 @@ import { removePicture, savePicture } from "./actions";
 export function PictureForm({ name, url }: { name: string; url: string | null }) {
   const [state, setState] = useState<FormState>(null);
   const [pending, start] = useTransition();
+  const face = useNews<HTMLDivElement>(url, "pop");
   const input = useRef<HTMLInputElement>(null);
 
   function choose(file: File) {
@@ -27,7 +29,9 @@ export function PictureForm({ name, url }: { name: string; url: string | null })
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center gap-4">
-        <Avatar name={name} url={url} className="size-24 text-4xl" />
+        <div ref={face}>
+          <Avatar name={name} url={url} className="size-24 text-4xl" />
+        </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
           <input
             ref={input}

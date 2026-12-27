@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { AskFirst } from "@/components/ask-first";
+import { Late, useNews } from "@/components/motion";
 // Both games seat people the same way, and both are in Chinese.
 import { SeatList } from "../avalon/seat-list";
 import { findHero, MAX_PLAYERS, MIN_PLAYERS } from "./engine";
@@ -127,6 +128,7 @@ export function PickHero({ view, pending, send }: PhaseProps) {
   const [again, setAgain] = useState(false);
   const [picksFor, setPicksFor] = useState<string | null>(null);
   const mine = findHero(view.heroes[me.id]);
+  const lordName = useNews<HTMLParagraphElement>(lord);
   const left = players.filter(({ id }) => !picked.includes(id));
   if (picksFor) {
     return (
@@ -142,7 +144,7 @@ export function PickHero({ view, pending, send }: PhaseProps) {
     <>
       {left.length > 0 && <Waiting>还没选好：{left.map(({ name }) => name).join("、")}</Waiting>}
       <div className="flex min-h-16 flex-wrap items-center justify-between gap-3 rounded-2xl bg-surface px-4 py-3">
-        <p className="min-w-0 text-lg font-bold break-words">
+        <p ref={lordName} className="min-w-0 text-lg font-bold break-words">
           主公：{lord ? nameOf(view, lord) : <span className="text-muted">还没选</span>}
         </p>
         {me.seated && lord !== me.id && (
@@ -156,7 +158,7 @@ export function PickHero({ view, pending, send }: PhaseProps) {
         )}
       </div>
       {me.seated && mine && !again && (
-        <section className="flex flex-col gap-3">
+        <Late className="flex flex-col gap-3">
           <Card
             open
             badge={<KingdomBadge kingdom={mine.kingdom} />}
@@ -169,7 +171,7 @@ export function PickHero({ view, pending, send }: PhaseProps) {
           <button onClick={() => setAgain(true)} className={`${quietButtonClass} self-start`}>
             重新选择
           </button>
-        </section>
+        </Late>
       )}
       {me.seated && (!mine || again) && (
         <>
@@ -235,7 +237,7 @@ export function ReplaceHero(props: {
 }) {
   const { name, pending, onBack, onPick } = props;
   return (
-    <>
+    <div className="rise flex flex-col gap-6">
       <button onClick={onBack} className={`${quietButtonClass} self-start`}>
         返回
       </button>
@@ -248,7 +250,7 @@ export function ReplaceHero(props: {
           onPick(hero.id);
         }}
       />
-    </>
+    </div>
   );
 }
 

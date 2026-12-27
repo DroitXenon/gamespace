@@ -1,4 +1,4 @@
-import { NavLink } from "@/components/motion";
+import { NavLink, TripForm } from "@/components/motion";
 import { logOut } from "@/app/(auth)/actions";
 
 /** Stays at the top while the page scrolls under it. Its height is `--header` in `globals.css`. */
@@ -7,6 +7,7 @@ export function SiteHeader({ name }: { name: string }) {
     <header className="site-header">
       <div className="gutter mx-auto flex h-14 max-w-5xl items-center justify-between gap-2">
         <NavLink
+          data-brand
           href="/"
           className="display flex min-h-14 items-center text-base min-[360px]:text-lg"
         >
@@ -20,11 +21,11 @@ export function SiteHeader({ name }: { name: string }) {
           >
             {name}
           </NavLink>
-          <form action={logOut}>
+          <TripForm action={logOut} way="out">
             <button className="min-h-11 rounded-full border border-line px-3 min-[360px]:px-4 whitespace-nowrap active:bg-surface">
               Log out
             </button>
-          </form>
+          </TripForm>
         </div>
       </div>
     </header>
