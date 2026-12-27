@@ -1,7 +1,9 @@
 import "server-only";
+import { after } from "next/server";
 import { avatarUrl } from "./avatar";
 import type { Answer } from "./nights";
-import type { Happening, Notification } from "./notifications";
+import { didOf, nightLine, type Happening, type Notification } from "./notifications";
+import { alertsKey, savedPhone, sendAlert } from "./phone-store";
 import { createAdminClient } from "./supabase/server";
 
 /** The table from migration 0012 is not there yet, so there is nothing to tell. */
@@ -12,6 +14,8 @@ const MOST = 100;
 /** Tells the admin. A failure is only logged: it must never stop what the member was doing. */
 export async function notifyAdmin(happening: Happening): Promise<void> {
   try {
+    // Once the member has their page, so that they never wait for Apple.
+    if (alertsKey()) after(() => alertAdmin(happening));
     const table = createAdminClient().from("notifications");
     const row = { kind: happening.kind, profile_id: happening.memberId };
     if (happening.kind !== "reply") {
@@ -28,6 +32,41 @@ export async function notifyAdmin(happening: Happening): Promise<void> {
     report(error ?? (await table.insert({ ...row, night_id: nightId, answer })).error);
   } catch (error) {
     console.error("Could not notify the admin:", error);
+  }
+}
+
+/** Sends it to the admin's iPhone, unless the admin did it. */
+async function alertAdmin(happening: Happening) {
+  try {
+    const saved = await savedPhone();
+    if (!saved || saved.memberId === happening.memberId) return;
+    const admin = createAdminClient();
+    const { data: person } = await admin
+      .from("profiles")
+      .select("display_name")
+      .eq("id", happening.memberId)
+      .single();
+    if (!person) return;
+    const title = `${person.display_name} ${didOf(happening)}`;
+    if (happening.kind !== "reply") {
+      await sendAlert(saved.phone, { title, body: "" });
+      return;
+    }
+    const { nightId, memberId } = happening;
+    const { data: night } = await admin
+      .from("game_nights")
+      .select("starts_at, time_zone, place")
+      .eq("id", nightId)
+      .single();
+    if (!night) return;
+    const { starts_at: startsAt, time_zone: zone, place } = night;
+    await sendAlert(saved.phone, {
+      title,
+      body: nightLine({ startsAt, zone, place }, new Date()),
+      tag: `${nightId}:${memberId}`,
+    });
+  } catch (error) {
+    console.error("Could not alert the admin:", error);
   }
 }
 

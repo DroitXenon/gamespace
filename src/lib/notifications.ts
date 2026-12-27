@@ -32,23 +32,36 @@ export type Notice = {
 
 const REPLIES = { yes: "is coming", maybe: "might come", no: "can't come" };
 
+/** Follows the member's name. */
+export function didOf(
+  one: { kind: "login" | "pin" } | { kind: "reply"; answer: Answer | null },
+): string {
+  if (one.kind === "reply") return one.answer ? REPLIES[one.answer] : "took back their answer";
+  return one.kind === "login" ? "logged in" : "changed their PIN";
+}
+
+/** Which night an answer is for. */
+export function nightLine(night: { startsAt: string; zone: string; place: string }, now: Date) {
+  const { weekday, day, month } = whenOf(night, now);
+  return `${weekday} ${day} ${month}, ${night.place}`;
+}
+
 export function noticeOf(one: Notification, now: Date): Notice {
   const { id, person, unread } = one;
   const ago = agoOf(one.at, now);
+  const did = didOf(one);
   const member = `/admin/members/${person.id}`;
   if (one.kind !== "reply") {
-    const did = one.kind === "login" ? "logged in" : "changed their PIN";
     return { id, person, unread, did, detail: ago, href: member };
   }
-  const { night, answer } = one;
-  const { weekday, day, month } = whenOf(night, now);
+  const { night } = one;
   const over = Date.parse(night.startsAt) + NIGHT_LASTS < now.getTime();
   return {
     id,
     person,
     unread,
-    did: answer ? REPLIES[answer] : "took back their answer",
-    detail: `${weekday} ${day} ${month}, ${night.place} · ${ago}`,
+    did,
+    detail: `${nightLine(night, now)} · ${ago}`,
     // A night that is over has left the page.
     href: over ? member : `/invite?night=${night.id}`,
   };

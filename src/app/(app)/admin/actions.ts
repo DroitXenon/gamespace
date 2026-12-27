@@ -8,6 +8,8 @@ import type { FormState } from "@/lib/form-state";
 import { clearGuesses, inviteGuesses, pinGuesses } from "@/lib/guesses";
 import { deleteAccount, memberPassword, setAvatar } from "@/lib/members";
 import { markRead } from "@/lib/notification-store";
+import { parsePhone } from "@/lib/phone";
+import { forgetPhone, savePhone, sendAlert } from "@/lib/phone-store";
 import { FIXED_PIN, hasFixedPin, pinProblem } from "@/lib/pin";
 import { saveGameOpen, saveInviteCode, saveSignups } from "@/lib/settings";
 import { NAME_TAKEN, parseName } from "@/lib/signup";
@@ -88,6 +90,25 @@ export async function markNotificationsRead(newest: number): Promise<FormState> 
   if (!Number.isSafeInteger(newest) || !(await markRead(newest))) {
     return { error: "Could not mark them as read." };
   }
+  refresh();
+  return null;
+}
+
+/** Sends a first alert, and only saves the iPhone if Apple takes it. */
+export async function turnOnAlerts(subscription: unknown): Promise<FormState> {
+  const admin = await requireAdmin();
+  const phone = parsePhone(subscription);
+  if (!phone) return { error: "This only works on an iPhone." };
+  const hello = { title: "Notifications are on", body: "You'll hear about game nights here." };
+  if (!(await sendAlert(phone, hello))) return { error: "Apple refused the test notification." };
+  if (!(await savePhone(phone, admin.id))) return { error: "Could not save that. Try again." };
+  refresh();
+  return null;
+}
+
+export async function turnOffAlerts(): Promise<FormState> {
+  await requireAdmin();
+  if (!(await forgetPhone())) return { error: "Could not turn them off. Try again." };
   refresh();
   return null;
 }
