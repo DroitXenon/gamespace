@@ -19,7 +19,11 @@ const nextConfig: NextConfig = {
     deviceSizes: [828, 1200, 1600],
   },
   // The poster of a game night reads these from disk.
-  outputFileTracingIncludes: { "/nights/*/poster": ["./assets/fonts/*.ttf"] },
+  outputFileTracingIncludes: { "/invite/*/poster": ["./assets/fonts/*.ttf"] },
+  // Links shared before game nights moved to /invite.
+  redirects: async () => [
+    { source: "/nights/:path*", destination: "/invite/:path*", permanent: true },
+  ],
   turbopack: {
     rules: {
       "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" },

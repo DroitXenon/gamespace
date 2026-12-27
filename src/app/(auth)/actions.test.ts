@@ -204,7 +204,7 @@ it("opens the onboard page for the right invite code only", async () => {
 
 it("creates the account of someone with the invite code, and logs in", async () => {
   Object.assign(fake, { ticket: { kind: "invite", memberId: MEMBER }, profile: null });
-  await expect(finish({ night: "n1" }, jpeg)).rejects.toThrow("redirect /nights?night=n1");
+  await expect(finish({ night: "n1" }, jpeg)).rejects.toThrow("redirect /invite?night=n1");
   expect(fake.profile).toEqual({ id: MEMBER, display_name: "Sam", avatar: fake.files[0] });
   expect(fake).toMatchObject({ users: [MEMBER], loggedIn: true, ticket: null });
 });

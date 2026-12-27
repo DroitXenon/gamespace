@@ -13,7 +13,7 @@ export default async function NewNightPage() {
   const admin = await requireAdmin();
   const people = (await listPeople()).filter(({ id }) => id !== admin.id);
   return (
-    <AdminPage title="Plan a game night" back="/nights">
+    <AdminPage title="Plan a game night" back="/invite">
       <NightForm
         places={await savedPlaces()}
         games={gameChoices()}
