@@ -35,11 +35,9 @@ export function inviteMessage(
   games: string[],
 ) {
   return [
-    `Game night: ${longDate(night)}, ${time}`,
-    night.place,
-    games.length > 0 && `Playing: ${games.join(", ")}`,
-    `Tell me if you're coming: ${inviteLink(night.id)}`,
-  ]
-    .filter(Boolean)
-    .join("\n");
+    `Time: ${longDate(night)}, ${time}`,
+    `Event: ${["Game night", games.join(", ")].filter(Boolean).join(" - ")}`,
+    `Location: ${night.place}`,
+    `Website: ${inviteLink(night.id)}`,
+  ].join("\n");
 }

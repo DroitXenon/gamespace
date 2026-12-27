@@ -13,12 +13,12 @@ const night = {
 
 it("writes the message without the address or the note", () => {
   expect(inviteMessage(night, "19:00", ["Avalon", "Smash Ultimate"])).toBe(
-    `Game night: Wednesday 30 December, 19:00
-Justin's place
-Playing: Avalon, Smash Ultimate
-Tell me if you're coming: https://game.droitxenon.com/nights?night=${ID}`,
+    `Time: Wednesday 30 December, 19:00
+Event: Game night - Avalon, Smash Ultimate
+Location: Justin's place
+Website: https://game.droitxenon.com/nights?night=${ID}`,
   );
-  expect(inviteMessage(night, "19:00", [])).not.toContain("Playing");
+  expect(inviteMessage(night, "19:00", [])).toContain("Event: Game night\nLocation:");
 });
 
 it("goes on to the invitation after logging in, and never to another site", () => {
