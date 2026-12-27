@@ -19,7 +19,7 @@ export function PlacePicker({ saved, current }: { saved: Place[]; current?: Plac
       {saved.length > 0 && (
         <div>
           {/* The shared menu ticks in orange; here it matches the page. */}
-          <div className="relative grid [--color-smash:var(--color-secondary)]">
+          <div className="relative grid [--color-smash:var(--color-night)]">
             <Dropdown
               label="Place"
               value={place?.place ?? "Somewhere else"}

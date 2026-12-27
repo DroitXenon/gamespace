@@ -11,8 +11,9 @@ import { whenOf } from "@/lib/nights";
 const WIDTH = 1080;
 const EDGE = 72;
 const GAP = 24;
-/** The poster's own colour, chosen by the user. */
-const MAIN = "#9fd0ff";
+/** The neon pair of the game night pages: `night` and `night-hot` in globals.css. */
+const CYAN = "#00f0ff";
+const PINK = "#ff2e88";
 /** Tiles in each row, by how many games there are. */
 const ROWS: Record<number, number[]> = { 1: [1], 2: [2], 3: [3], 4: [2, 2], 5: [3, 2], 6: [3, 3] };
 const ROW_HEIGHT = 330;
@@ -59,12 +60,12 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
         padding: EDGE,
         color: "#ffffff",
         backgroundColor: "#050506",
-        backgroundImage: "linear-gradient(160deg, #12283f 0%, #050506 45%)",
+        backgroundImage: "linear-gradient(150deg, #4a0f5c 0%, #1a0b3d 24%, #050506 50%)",
         fontFamily: "Archivo",
       }}
     >
       <div style={{ display: "flex", flexDirection: "column" }}>
-        <div style={{ fontFamily: "Display", fontSize: 32, letterSpacing: -1, color: MAIN }}>
+        <div style={{ fontFamily: "Display", fontSize: 32, letterSpacing: -1, color: CYAN }}>
           GAMESPACE
         </div>
         <div
@@ -76,6 +77,8 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
             fontSize: 190,
             lineHeight: 0.92,
             letterSpacing: -9,
+            // Slipped colours, like a broken screen.
+            textShadow: `-7px 0 ${PINK}, 7px 0 ${CYAN}`,
           }}
         >
           <span>GAME</span>
@@ -95,7 +98,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
             justifyContent: "center",
             borderRadius: 40,
             color: "#0b0b12",
-            backgroundColor: MAIN,
+            backgroundColor: PINK,
           }}
         >
           <span style={{ fontSize: 40 }}>{when.month.toUpperCase()}</span>
@@ -172,7 +175,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
           <span style={{ marginTop: 8, fontSize: 34, color: "#b0b0ba" }}>
             Or go to website in Safari or Chrome
           </span>
-          <span style={{ fontSize: 34, color: MAIN }}>game.droitxenon.com</span>
+          <span style={{ fontSize: 34, color: CYAN }}>game.droitxenon.com</span>
         </div>
       </div>
     </div>,

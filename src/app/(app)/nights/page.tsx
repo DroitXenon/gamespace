@@ -31,9 +31,11 @@ export default async function NightsPage(props: {
   return (
     <Page className="gutter mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 pt-3 pb-[max(2rem,env(safe-area-inset-bottom))]">
       <BackLink href="/" />
-      <h1 className="display text-[clamp(1.75rem,8.5vw,2.5rem)]">Game nights</h1>
+      <h1 className="display text-[clamp(1.75rem,8.5vw,2.5rem)] [text-shadow:-0.05em_0_var(--color-night-hot),0.05em_0_var(--color-night)]">
+        Game nights
+      </h1>
       {asked && !found && (
-        <p className="rounded-xl bg-secondary/15 px-4 py-3 leading-snug font-semibold">
+        <p className="rounded-xl bg-night-hot/15 px-4 py-3 leading-snug font-semibold">
           You&apos;re not on the guest list for that game night, or it&apos;s over. Ask the host.
         </p>
       )}
@@ -84,7 +86,7 @@ function NightCard(props: { night: Night; memberId: string; isAdmin: boolean }) 
       <div className="flex items-start gap-3">
         <DateTile {...when} />
         <div className="min-w-0 flex-1">
-          {when.soon && <p className="text-sm font-semibold text-secondary">{when.soon}</p>}
+          {when.soon && <p className="text-sm font-semibold text-night-hot">{when.soon}</p>}
           <h2 className="text-lg leading-snug font-bold">
             {when.weekday}
             <span className="sr-only">
@@ -123,7 +125,7 @@ function NightCard(props: { night: Night; memberId: string; isAdmin: boolean }) 
       />
       <Playing slugs={night.games} />
       {night.note && (
-        <p className="rounded-xl bg-secondary/15 px-4 py-3 leading-snug font-semibold break-words">
+        <p className="rounded-xl bg-night-hot/15 px-4 py-3 leading-snug font-semibold break-words">
           {night.note}
         </p>
       )}

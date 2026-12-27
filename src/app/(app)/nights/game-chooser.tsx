@@ -29,7 +29,7 @@ export function GameChooser({ games, playing }: { games: GameChoice[]; playing: 
               onClick={() =>
                 setChosen(order ? chosen.filter((other) => other !== slug) : [...chosen, slug])
               }
-              className={`relative min-w-0 rounded-xl ring-inset ${posterGrey} aria-pressed:ring-2 aria-pressed:ring-secondary`}
+              className={`relative min-w-0 rounded-xl ring-inset ${posterGrey} aria-pressed:ring-2 aria-pressed:ring-night`}
             >
               {tile}
               {order > 0 && <span className={orderBadge}>{order}</span>}

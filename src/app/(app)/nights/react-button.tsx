@@ -81,7 +81,7 @@ export function ReactButton(props: {
           <svg
             aria-hidden
             viewBox="0 0 24 24"
-            className="size-5 fill-none stroke-secondary"
+            className="size-5 fill-none stroke-night"
             strokeWidth="2.25"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -106,7 +106,7 @@ export function ReactButton(props: {
               aria-label={name}
               aria-pressed={emoji === mine}
               onClick={(event) => choose(emoji, event.currentTarget)}
-              className="flex h-11 items-center justify-center rounded-full text-2xl leading-none aria-pressed:bg-secondary/30"
+              className="flex h-11 items-center justify-center rounded-full text-2xl leading-none aria-pressed:bg-night/30"
             >
               {emoji}
             </button>
