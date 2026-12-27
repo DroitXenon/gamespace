@@ -11,8 +11,6 @@ import { whenOf } from "@/lib/nights";
 const WIDTH = 1080;
 const EDGE = 72;
 const GAP = 24;
-const IMPORTANT = "#f7b267";
-const MINOR = "#a3a3a3";
 /** Tiles in each row, by how many games there are. */
 const ROWS: Record<number, number[]> = { 1: [1], 2: [2], 3: [3], 4: [2, 2], 5: [3, 2], 6: [3, 3] };
 const ROW_HEIGHT = 330;
@@ -28,10 +26,7 @@ function qr(text: string) {
   return { path, size };
 }
 
-/**
- * The invitation as a picture, for the host to send. Like the message, it leaves out the address.
- * Black and white, with orange for what matters most and grey for what matters least.
- */
+/** The invitation as a picture, for the host to send. Like the message, it leaves out the address. */
 export async function GET(_: Request, { params }: { params: Promise<{ id: string }> }) {
   await requireAdmin();
   const { id } = await params;
@@ -61,12 +56,13 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
         justifyContent: "space-between",
         padding: EDGE,
         color: "#ffffff",
-        backgroundColor: "#000000",
+        backgroundColor: "#050506",
+        backgroundImage: "linear-gradient(160deg, #3a2414 0%, #050506 45%)",
         fontFamily: "Archivo",
       }}
     >
       <div style={{ display: "flex", flexDirection: "column" }}>
-        <div style={{ fontFamily: "Display", fontSize: 32, letterSpacing: -1, color: MINOR }}>
+        <div style={{ fontFamily: "Display", fontSize: 32, letterSpacing: -1, color: "#f7b267" }}>
           GAMESPACE
         </div>
         <div
@@ -96,8 +92,8 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
             alignItems: "center",
             justifyContent: "center",
             borderRadius: 40,
-            color: "#000000",
-            backgroundColor: IMPORTANT,
+            color: "#0b0b12",
+            backgroundColor: "#f7b267",
           }}
         >
           <span style={{ fontSize: 40 }}>{when.month.toUpperCase()}</span>
@@ -106,7 +102,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
           </span>
         </div>
         <div style={{ display: "flex", flexDirection: "column", flex: 1, minWidth: 0 }}>
-          <span style={{ fontSize: 44, color: MINOR }}>{longDate(night)}</span>
+          <span style={{ fontSize: 44, color: "#b0b0ba" }}>{longDate(night)}</span>
           <span style={{ fontFamily: "Display", fontSize: 84, lineHeight: 1.1, letterSpacing: -3 }}>
             {when.time}
           </span>
@@ -133,7 +129,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
                     paddingBottom: 26,
                     borderRadius: 36,
                     overflow: "hidden",
-                    backgroundImage: "linear-gradient(45deg, #1c1c1c, #363636)",
+                    backgroundImage: "linear-gradient(45deg, #1c1c20, #36363d)",
                   }}
                 >
                   {/* Taller than the drawing, so that the controller's cable reaches the top. */}
@@ -165,16 +161,16 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
           viewBox={`0 0 ${code.size} ${code.size}`}
           style={{ borderRadius: 24, backgroundColor: "#ffffff" }}
         >
-          <path d={code.path} fill="#000000" shapeRendering="crispEdges" />
+          <path d={code.path} fill="#050506" shapeRendering="crispEdges" />
         </svg>
         <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
           <span style={{ fontFamily: "Display", fontSize: 50, letterSpacing: -2 }}>
             SCAN THE CODE
           </span>
-          <span style={{ marginTop: 8, fontSize: 34, color: MINOR }}>
+          <span style={{ marginTop: 8, fontSize: 34, color: "#b0b0ba" }}>
             Or go to website in Safari or Chrome
           </span>
-          <span style={{ fontSize: 34, color: IMPORTANT }}>game.droitxenon.com</span>
+          <span style={{ fontSize: 34, color: "#f7b267" }}>game.droitxenon.com</span>
         </div>
       </div>
     </div>,
