@@ -1,6 +1,6 @@
 import { fill, type Message, type Values } from "@/lib/i18n";
 
-/** The rules of Avalon. Pure: no database, no clock, and randomness is passed in. */
+/** The rules of Avalon. Pure: no database, and the time and randomness are passed in. */
 
 export const ROLES = {
   merlin: { name: "Merlin", evil: false },
@@ -58,6 +58,8 @@ export type Outcome = {
   target?: string;
 };
 
+export type Talk = { speaker: string; since: number };
+
 /** Holds every secret in the game. Send players `viewFor(...)`, never this. */
 export type State = {
   phase: Phase;
@@ -78,6 +80,8 @@ export type State = {
   proposals: Proposal[];
   quests: QuestResult[];
   outcome: Outcome | null;
+  /** Whose turn it is to talk while a team is chosen, and since when. Games saved earlier lack it. */
+  talk?: Talk | null;
   /** The rematch, once someone has opened it. */
   next: string | null;
 };
@@ -96,6 +100,8 @@ export type Move =
   | { type: "team"; team: string[] }
   /** The leader opens the vote on the team shown. */
   | { type: "call" }
+  /** This player has finished talking. Naming them stops a second tap from skipping the next one. */
+  | { type: "spoke"; player: string }
   | { type: "vote"; approve: boolean }
   | { type: "card"; success: boolean };
 
@@ -173,7 +179,10 @@ export function startProblem(players: number, options: OptionalRole[]): Message 
   if (optionalOnly(options).length > spare) {
     return spare === 0
       ? { text: "With {players} players, leave out Mordred and Oberon.", values: { players } }
-      : { text: "With {players} players, pick only one of Mordred and Oberon.", values: { players } };
+      : {
+          text: "With {players} players, pick only one of Mordred and Oberon.",
+          values: { players },
+        };
   }
   return null;
 }
@@ -258,7 +267,35 @@ function resolveQuest(state: State): State {
   return enter(state, "team", { ...over, leader: nextLeader(state) });
 }
 
-export function applyMove(state: State, actor: Player, move: Move, random: Random): State {
+/** `now` is in milliseconds. The leader talks first in every new round. */
+export function applyMove(
+  state: State,
+  actor: Player,
+  move: Move,
+  random: Random,
+  now: number,
+): State {
+  if (move.type === "spoke") {
+    const { players, talk } = state;
+    check(state.phase === "team" && talk?.speaker === move.player, "The game has moved on.");
+    check(
+      players.some((p) => p.id === actor.id) &&
+        (actor.id === talk.speaker || actor.id === state.host),
+      "It is not your turn to talk.",
+    );
+    const seat = players.findIndex((p) => p.id === talk.speaker);
+    const speaker = players[(seat + 1) % players.length].id;
+    return { ...state, talk: { speaker, since: now } };
+  }
+  const next = play(state, actor, move, random);
+  if (next.turn === state.turn) return next;
+  const talk = next.phase === "team" ? { speaker: next.players[next.leader].id, since: now } : null;
+  return { ...next, talk };
+}
+
+type OtherMove = Exclude<Move, { type: "spoke" }>;
+
+function play(state: State, actor: Player, move: OtherMove, random: Random): State {
   const { phase, players } = state;
   const seated = players.some((p) => p.id === actor.id);
   const isHost = state.host === actor.id;
@@ -381,6 +418,7 @@ export function parseMove(input: unknown): Move | null {
     case "end":
       return { type: move.type };
     case "remove":
+    case "spoke":
     case "assassinate":
       return typeof move.player === "string" ? { type: move.type, player: move.player } : null;
     case "options":

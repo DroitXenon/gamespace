@@ -104,7 +104,7 @@ export function Room({
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const startTrip = useTrip(pending);
-  const { view, faces } = snapshot;
+  const { view, faces, now } = snapshot;
   const { phase, turn, me } = view;
   const Phase = PHASES[phase];
   const step = `${phase}-${turn}`;
@@ -152,7 +152,7 @@ export function Room({
 
   return (
     <Page className="gutter mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 pt-3 pb-[max(2rem,env(safe-area-inset-bottom))]">
-      <BackToAvalon />
+      {phase === "done" && <BackToAvalon />}
       <h1
         aria-live="polite"
         className={`display text-[clamp(1.6rem,7.5vw,2.5rem)] ${view.outcome?.winner === "evil" ? "text-evil" : "text-avalon"}`}
@@ -173,7 +173,7 @@ export function Room({
       {underway && !me.seated && <p className="text-muted">{t("You are watching this game.")}</p>}
 
       {!(phase === "done" && !view.roles?.[view.host]) && (
-        <Table view={view} faces={faces} picked={picked} onPick={pick} />
+        <Table view={view} faces={faces} now={now} picked={picked} onPick={pick} />
       )}
 
       {/* The key clears half-made choices whenever the game moves on. */}

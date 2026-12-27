@@ -1,19 +1,24 @@
-import { useCallback, useEffect, useRef, type PointerEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type PointerEvent } from "react";
 
 const FULL = 2 * Math.PI;
-/** How long a flick keeps going, in milliseconds. */
-const GLIDE = 325;
+/** How far a flick carries: its speed times this many milliseconds. */
+const GLIDE = 550;
+/** How long the table stays where it was left before it comes home. */
+const REST = 3000;
 
 type Drag = { x: number; y: number; angle: number; at: number; speed: number; flat: boolean };
 
 /**
- * Lets a finger turn the table: it follows, glides on after a flick, and settles with a seat at
- * the bottom. The angle lives in the CSS variable `--turn`, so nothing renders while it moves.
- * When `step` changes the table comes home, after a full spin if `twirl`.
+ * Lets a finger turn the table: it follows, glides on after a flick, and a few seconds later comes
+ * home by itself. `home` is the angle that puts the right person at the bottom. The angle lives in
+ * the CSS variable `--turn`, so nothing renders while it moves. Every new `step` brings it home at
+ * once, after a full spin if `twirl`.
  */
-export function useSpin(seats: number, step: string, twirl: boolean) {
+export function useSpin(home: number, step: string, twirl: boolean) {
   const table = useRef<HTMLElement>(null);
-  const turn = useRef(0);
+  const [start] = useState(home);
+  const turn = useRef(home);
+  const rest = useRef<ReturnType<typeof setTimeout>>(undefined);
   const frame = useRef(0);
   const drag = useRef<Drag | null>(null);
   const moved = useRef(false);
@@ -30,10 +35,10 @@ export function useSpin(seats: number, step: string, twirl: boolean) {
       if (!node) return;
       const from = turn.current;
       const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const start = performance.now();
+      const began = performance.now();
       node.dataset.spinning = "";
       const tick = (now: number) => {
-        const part = still ? 1 : Math.min(Math.max(now - start, 0) / ms, 1);
+        const part = still ? 1 : Math.min(Math.max(now - began, 0) / ms, 1);
         draw(from + (to - from) * (1 - (1 - part) ** 3));
         if (part < 1) frame.current = requestAnimationFrame(tick);
         else delete node.dataset.spinning;
@@ -43,20 +48,37 @@ export function useSpin(seats: number, step: string, twirl: boolean) {
     [draw],
   );
 
+  /** The short way round, plus a full turn if asked. */
+  const goHome = useCallback(
+    (extra: number, ms: number) => {
+      const near = home + Math.round((turn.current - home) / FULL) * FULL;
+      if (extra || Math.abs(near - turn.current) > 0.001) goTo(near + extra, ms);
+    },
+    [home, goTo],
+  );
+  const comeBack = useRef(goHome);
   const last = useRef(step);
   useEffect(() => {
+    comeBack.current = goHome;
     if (last.current === step) return;
     last.current = step;
     if (drag.current) return;
-    const home = Math.round(turn.current / FULL) * FULL;
-    if (twirl) goTo(home + FULL, 1600);
-    else if (Math.abs(home - turn.current) > 0.001) goTo(home, 700);
-  }, [step, twirl, goTo]);
-  useEffect(() => () => cancelAnimationFrame(frame.current), []);
+    clearTimeout(rest.current);
+    goHome(twirl ? FULL : 0, twirl ? 1600 : 900);
+  }, [step, twirl, goHome]);
+  useEffect(
+    () => () => {
+      cancelAnimationFrame(frame.current);
+      clearTimeout(rest.current);
+    },
+    [],
+  );
 
   /** Where a finger is round the table, measured the way the seats are. */
   function read(event: PointerEvent) {
-    const box = event.currentTarget.getBoundingClientRect();
+    // The round top, without the names that hang below it.
+    const top = event.currentTarget.firstElementChild ?? event.currentTarget;
+    const box = top.getBoundingClientRect();
     const x = (event.clientX - box.left - box.width / 2) / (box.width / 2);
     const y = (event.clientY - box.top - box.height / 2) / (box.height / 2);
     return { angle: Math.atan2(-x, y), far: Math.hypot(x, y), half: box.width / 2 };
@@ -67,17 +89,19 @@ export function useSpin(seats: number, step: string, twirl: boolean) {
     if (!held) return;
     drag.current = null;
     const speed = performance.now() - held.at < 80 ? held.speed : 0;
-    const slot = FULL / seats;
-    const to = Math.round((turn.current + speed * GLIDE) / slot) * slot;
-    if (Math.abs(to - turn.current) < 0.001) delete table.current?.dataset.spinning;
-    else goTo(to, 450 + Math.min(Math.abs(speed) * 60_000, 900));
+    // Easing out over three times GLIDE starts at exactly the finger's speed.
+    if (Math.abs(speed) > 0.0002) goTo(turn.current + speed * GLIDE, GLIDE * 3);
+    else delete table.current?.dataset.spinning;
+    rest.current = setTimeout(() => comeBack.current(0, 1100), REST);
   }
 
   return {
     ref: table,
+    style: { "--turn": `${start.toFixed(4)}rad` } as React.CSSProperties,
     onPointerDown(event: PointerEvent<HTMLElement>) {
       if (!event.isPrimary || event.button !== 0) return;
       cancelAnimationFrame(frame.current);
+      clearTimeout(rest.current);
       moved.current = false;
       const { angle, far } = read(event);
       drag.current = {

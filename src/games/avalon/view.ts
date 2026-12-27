@@ -20,6 +20,7 @@ export function viewFor(state: State, viewer: string) {
     leader: Object.keys(state.roles).length === 0 ? null : state.players[state.leader].id,
     rejections: state.rejections,
     team: state.team,
+    talk: (state.phase === "team" && state.talk) || null,
     proposals: state.proposals,
     quests: state.quests,
     outcome: state.outcome,
@@ -50,6 +51,8 @@ export type View = ReturnType<typeof viewFor>;
 export type Snapshot = {
   version: number;
   view: View;
+  /** The server's clock, because phones' clocks differ. */
+  now: number;
   /** Each player's picture, for those who have one. */
   faces: Record<string, string>;
 };

@@ -18,7 +18,7 @@ import { viewFor } from "./view";
 
 const zero = () => 0;
 const person = (id: string) => ({ id, name: id.toUpperCase() });
-const act = (state: State, id: string, move: Move) => applyMove(state, person(id), move, zero);
+const act = (state: State, id: string, move: Move) => applyMove(state, person(id), move, zero, 5000);
 const ids = (state: State) => state.players.map((p) => p.id);
 const all = (state: State, move: Move) => ids(state).reduce((s, id) => act(s, id, move), state);
 
@@ -145,6 +145,24 @@ describe("voting", () => {
     const taken = act(shown, "a", { type: "team", team: [] });
     expect(() => act(taken, "a", { type: "call" })).toThrow(/Pick 2/);
     expect(act(shown, "a", { type: "call" })).toMatchObject({ phase: "vote", team: ["a", "b"] });
+  });
+  it("passes the talk round the table from the leader, each with a fresh clock", () => {
+    const state = started(five);
+    expect(viewFor(state, "b").talk).toEqual({ speaker: "a", since: 5000 });
+    const spoke = (s: State, by: string, player: string, at: number) =>
+      applyMove(s, person(by), { type: "spoke", player }, zero, at);
+    const next = spoke(state, "a", "a", 9000);
+    expect(next).toMatchObject({ turn: state.turn, talk: { speaker: "b", since: 9000 } });
+    expect(() => spoke(next, "a", "a", 9001)).toThrow(/moved on/);
+    expect(() => spoke(next, "c", "b", 9001)).toThrow(/not your turn/);
+    // The host may move things along, and after the last seat comes the first.
+    const round = ["b", "c", "d", "e"].reduce((s, id) => spoke(s, "a", id, 1), next);
+    expect(round.talk?.speaker).toBe("a");
+    expect(viewFor(propose(state), "a").talk).toBeNull();
+  });
+  it("starts the talk again with the next leader", () => {
+    const state = all(propose(started(five)), { type: "vote", approve: false });
+    expect(state.talk?.speaker).toBe("b");
   });
   it("treats a tie as a rejection and passes the lead on", () => {
     const six = started([...five, "servant"]);

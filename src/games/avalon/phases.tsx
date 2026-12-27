@@ -39,6 +39,8 @@ export function Guide({ view }: { view: View }) {
           ? t("Everyone can see your team. Talk it over, then start the vote.")
           : t("You are the leader. Talk it over, then tap {size} players.", { size });
       }
+      if (view.talk?.speaker === me.id)
+        return t("Your turn to talk. Tap the button when you finish.");
       return team.length === size
         ? t("{name} has chosen a team. Talk it over until the vote starts.", {
             name: nameOf(players, leader ?? ""),
@@ -185,8 +187,23 @@ export function Lobby({ view, pending, send }: PhaseProps) {
 
 export function PickTeam({ view, pending, send, picked }: PhaseProps) {
   const size = teamSizes(view.players.length)[view.quests.length];
+  const { talk, me, host, players } = view;
   return (
     <>
+      {talk && (talk.speaker === me.id || me.id === host) && (
+        <button
+          type="button"
+          disabled={pending}
+          onClick={() => send({ type: "spoke", player: talk.speaker })}
+          className={
+            talk.speaker === me.id && view.leader !== me.id ? buttonClass : quietButtonClass
+          }
+        >
+          {talk.speaker === me.id
+            ? t("Finish talking")
+            : t("Move on from {name}", { name: nameOf(players, talk.speaker) })}
+        </button>
+      )}
       {view.leader === view.me.id && (
         <Action>
           <button

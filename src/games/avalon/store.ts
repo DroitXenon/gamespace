@@ -52,7 +52,8 @@ async function open(state: State): Promise<{ id: string; created: boolean }> {
     .select("id")
     .single();
   if (!error) return { id: data.id, created: true };
-  if (error.code !== UNIQUE_VIOLATION) throw new Error(`Could not create the game: ${error.message}`);
+  if (error.code !== UNIQUE_VIOLATION)
+    throw new Error(`Could not create the game: ${error.message}`);
   const current = await loadOpen();
   if (!current) throw new MoveError("Another game just finished. Try again.");
   return { id: current.id, created: false };
@@ -77,7 +78,10 @@ async function facesOf(players: Player[]): Promise<Record<string, string>> {
   const { data, error } = await createAdminClient()
     .from("profiles")
     .select("id, avatar")
-    .in("id", players.map((p) => p.id));
+    .in(
+      "id",
+      players.map((p) => p.id),
+    );
   // The game goes on without them; everyone still has a number and a name.
   if (error) console.error("Could not load pictures:", error.message);
   const faces = (data ?? []).flatMap(({ id, avatar }) => {
@@ -90,6 +94,7 @@ async function facesOf(players: Player[]): Promise<Record<string, string>> {
 const snapshot = async (version: number, state: State, viewer: string): Promise<Snapshot> => ({
   version,
   view: viewFor(state, viewer),
+  now: Date.now(),
   faces: await facesOf(state.players),
 });
 
@@ -122,7 +127,7 @@ export async function makeMove(
     const row = await load(id);
     if (!row) throw new MoveError("This game no longer exists.");
     if (row.state.turn !== turn) throw new MoveError("The game has moved on.");
-    const state = applyMove(row.state, asPlayer(member), move, (max) => randomInt(max));
+    const state = applyMove(row.state, asPlayer(member), move, (max) => randomInt(max), Date.now());
     if (state === row.state) return snapshot(row.version, state, member.id);
     if (await save(row, state)) return snapshot(row.version + 1, state, member.id);
     await pause();
@@ -177,7 +182,8 @@ export async function endGame(id: string): Promise<void> {
     if (!row || row.state.phase === "done") return;
     const host = row.state.players.find((p) => p.id === row.state.host);
     if (!host) throw new Error("The open game has no host");
-    if (await save(row, applyMove(row.state, host, { type: "end" }, (max) => randomInt(max)))) return;
+    const ended = applyMove(row.state, host, { type: "end" }, (max) => randomInt(max), Date.now());
+    if (await save(row, ended)) return;
     await pause();
   }
   throw new Error("Too many moves at once to end the game");
@@ -231,7 +237,10 @@ async function loadFinished(member: Member): Promise<FinishedGame[]> {
 /** Stats and achievements from a single read of the past games. */
 export async function getRecord(member: Member) {
   const finished = await loadFinished(member);
-  return { stats: statsFor(member.id, finished), achievements: achievementsFor(member.id, finished) };
+  return {
+    stats: statsFor(member.id, finished),
+    achievements: achievementsFor(member.id, finished),
+  };
 }
 
 export const getStats = async (member: Member) => statsFor(member.id, await loadFinished(member));

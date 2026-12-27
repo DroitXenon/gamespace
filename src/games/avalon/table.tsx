@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Avatar } from "@/components/avatar";
 import { useChanged } from "@/components/motion";
 import { MIN_PLAYERS, ROLES, teamSizes, type Role } from "./engine";
+import { nameOf } from "./parts";
 import { t } from "./t";
 import { useSpin } from "./use-spin";
 import type { View } from "./view";
@@ -11,9 +12,6 @@ import type { View } from "./view";
 type Note = { text: string; tone: string };
 const GOOD = "text-avalon";
 const EVIL = "text-evil";
-
-/** Half the table's height in pixels: more people need longer sides. */
-const reach = (seats: number) => (seats <= 7 ? 120 : seats === 8 ? 130 : seats === 9 ? 155 : 170);
 
 /** Whether this member chooses people at the table right now, and how many. */
 export function picking(view: View): { size: number; can: (id: string) => boolean } | null {
@@ -29,10 +27,11 @@ export function picking(view: View): { size: number; can: (id: string) => boolea
 
 /** The line under a name. Roles appear only once the server has sent them, after the game. */
 function noteOf(view: View, id: string): Note | null {
-  const { phase, roles, proposals, host } = view;
+  const { phase, roles, proposals, host, talk } = view;
   if (phase === "lobby") return id === host ? { text: t("Host"), tone: "text-muted" } : null;
   const role: Role | undefined = roles?.[id];
   if (role) return { text: t(ROLES[role].name), tone: ROLES[role].evil ? EVIL : GOOD };
+  if (talk?.speaker === id) return { text: t("Talking"), tone: "text-ink" };
   const last = proposals.at(-1);
   // The vote that led here: a rejected team, or the one now on its quest.
   if (last && (phase === "quest" || (phase === "team" && !last.approved))) {
@@ -97,58 +96,49 @@ const WEDGES = Array.from({ length: 12 }, (_, i) => i * 30);
 
 /** The round table itself, which turns with the seats. */
 const Top = () => (
-  <svg
-    viewBox="-100 -100 200 200"
-    preserveAspectRatio="none"
-    aria-hidden
-    className="absolute inset-0 size-full overflow-visible"
-  >
-    <circle
-      r="100"
-      className="fill-surface stroke-table"
-      strokeWidth="3"
-      vectorEffect="non-scaling-stroke"
-    />
+  <svg viewBox="-100 -100 200 200" aria-hidden className="absolute inset-0 size-full">
     <g className="table-top">
       {WEDGES.map((angle, i) => (
         <path
           key={angle}
-          d="M0 0L-24.1 -89.9A93.1 93.1 0 0 1 24.1 -89.9Z"
+          d="M0 0L-25.4 -94.7A98 98 0 0 1 25.4 -94.7Z"
           transform={`rotate(${angle})`}
           className={i % 2 ? "fill-poster" : "fill-surface"}
         />
       ))}
-      {WEDGES.map((angle) => (
-        <circle
-          key={angle}
-          cy="-80"
-          r="2.2"
-          transform={`rotate(${angle + 15})`}
-          className="fill-table"
-        />
-      ))}
     </g>
-    <circle
-      r="58"
-      className="fill-ground stroke-table"
-      strokeWidth="1.5"
-      vectorEffect="non-scaling-stroke"
-    />
+    <circle r="98.5" className="fill-none stroke-table" strokeWidth="2" />
   </svg>
 );
 
+/** How long this person has been talking. Counts on from the server's clock. */
+function Clock({ since, now }: { since: number; now: number }) {
+  const [passed, setPassed] = useState(now - since);
+  useEffect(() => {
+    const began = Date.now();
+    const show = () => setPassed(now - since + Date.now() - began);
+    show();
+    const timer = setInterval(show, 250);
+    return () => clearInterval(timer);
+  }, [since, now]);
+  const seconds = Math.max(Math.floor(passed / 1000), 0);
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+}
+
 /**
- * Everyone at the table, clockwise in seating order, with the person holding the phone at the
- * bottom, as they sit. A finger can turn it. A seat's number is that player's ID for the game.
+ * Everyone at the table, clockwise in seating order. Whoever is talking is at the bottom, and
+ * otherwise the person holding the phone. A finger can turn it. A seat's number is that player's ID
+ * for the game.
  */
 export function Table(props: {
   view: View;
   faces: Record<string, string>;
+  now: number;
   picked: string[];
   onPick: (picked: string[]) => void;
 }) {
-  const { view, faces, picked, onPick } = props;
-  const { players, me, phase, turn, leader, team, acted } = view;
+  const { view, faces, now, picked, onPick } = props;
+  const { players, me, phase, turn, leader, team, acted, talk } = view;
   // Whoever sits down after this was opened comes in with a movement.
   const [early] = useState(() => players.map((p) => p.id));
   const seats = phase === "lobby" ? Math.max(players.length, MIN_PLAYERS) : players.length;
@@ -156,10 +146,14 @@ export function Table(props: {
     players.findIndex((p) => p.id === me.id),
     0,
   );
-  const ry = reach(seats);
   const place = (i: number) =>
     ({ "--at": `${(((i - mine) * 360) / seats).toFixed(2)}deg` }) as React.CSSProperties;
-  const spin = useSpin(seats, `${phase}-${turn}-${seats}`, phase === "reveal");
+  const speaking = players.findIndex((p) => p.id === talk?.speaker);
+  const spin = useSpin(
+    speaking < 0 ? 0 : ((mine - speaking) * 2 * Math.PI) / seats,
+    `${phase}-${turn}-${seats}-${talk?.speaker}`,
+    phase === "reveal",
+  );
   // A won or lost quest sends a ring of its colour out from the table.
   const decided = view.quests.length;
   const news = useChanged(decided);
@@ -169,7 +163,8 @@ export function Table(props: {
   const pick = picking(view);
   const middle = middleOf(view, picked);
   const onTeam = pick || phase === "assassin" ? picked : team;
-  const face = seats > 8 ? "size-12 text-lg" : "size-14 text-xl";
+  const face = seats > 8 ? "size-11 text-lg" : "size-14 text-xl";
+  const half = seats > 8 ? "1.375rem" : "1.75rem";
   const seatClass = "seat flex w-16 touch-none flex-col items-center select-none";
 
   function toggle(id: string) {
@@ -183,121 +178,135 @@ export function Table(props: {
     <section
       {...spin}
       aria-label={t("The table")}
-      className="relative mx-auto w-full max-w-md cursor-grab touch-pan-y active:cursor-grabbing"
-      style={{ height: ry * 2 + 96, "--ry": `${ry}px` } as React.CSSProperties}
+      className={`relative mx-auto w-full max-w-88 cursor-grab touch-pan-y pt-8 pb-16 active:cursor-grabbing ${seats > 8 ? "px-5" : "px-8"}`}
     >
-      <div className="absolute inset-x-8 top-7 grid place-items-center" style={{ height: ry * 2 }}>
+      <div className="relative grid aspect-square place-items-center">
         <Top />
         {news && (
           <span
             key={decided}
             aria-hidden
-            className={`ripple absolute inset-0 rounded-[50%] border-4 ${
+            className={`ripple absolute inset-0 rounded-full border-4 ${
               view.quests[decided - 1]?.success ? "border-quest-won" : "border-quest-lost"
             }`}
           />
         )}
-        {middle && (
-          <p className="relative text-center">
-            <span
-              key={middle.big}
-              className={`block text-4xl font-bold tabular-nums ${counted ? "pop" : ""}`}
-            >
-              {middle.big}
+        {talk ? (
+          <p className="relative max-w-36 text-center">
+            <span className="block text-5xl font-bold tabular-nums">
+              <Clock since={talk.since} now={now} />
             </span>
-            <span className="mt-1 block text-sm text-muted">{middle.small}</span>
+            <span className="mt-1 block text-sm break-words text-muted">
+              {talk.speaker === me.id
+                ? t("You are talking")
+                : t("{name} is talking", { name: nameOf(players, talk.speaker) })}
+            </span>
           </p>
-        )}
-      </div>
-      <ol>
-        {players.map(({ id, name }, i) => {
-          const going = onTeam.includes(id);
-          const note = noteOf(view, id);
-          const barred = pick !== null && !pick.can(id);
-          const dim = barred || ((phase === "vote" || phase === "quest") && !going);
-          const seat = (
-            <>
+        ) : (
+          middle && (
+            <p className="relative text-center">
               <span
-                className={`relative rounded-full bg-ground outline-3 transition-[outline-color,outline-offset] duration-300 ${
-                  going ? "outline-offset-2 outline-avalon" : "outline-offset-0 outline-ground"
-                }`}
+                key={middle.big}
+                className={`block text-4xl font-bold tabular-nums ${counted ? "pop" : ""}`}
               >
-                <span className={`block ${dim ? "opacity-45" : ""}`}>
-                  <Avatar name={name} url={faces[id] ?? null} className={face} />
-                </span>
+                {middle.big}
+              </span>
+              <span className="mt-1 block text-sm text-muted">{middle.small}</span>
+            </p>
+          )
+        )}
+        <ol className="absolute inset-0" style={{ "--half": half } as React.CSSProperties}>
+          {players.map(({ id, name }, i) => {
+            const going = onTeam.includes(id);
+            const note = noteOf(view, id);
+            const barred = pick !== null && !pick.can(id);
+            const dim = barred || ((phase === "vote" || phase === "quest") && !going);
+            const seat = (
+              <>
                 <span
-                  className={`${badge} -top-1 -left-1.5 text-xs font-bold tabular-nums ${
-                    id === me.id ? "bg-ink text-ground" : "bg-line text-ink"
+                  className={`relative rounded-full bg-ground outline-3 transition-[outline-color,outline-offset,scale] duration-300 ${talk?.speaker === id ? "scale-115" : ""} ${
+                    going ? "outline-offset-2 outline-avalon" : "outline-offset-0 outline-ground"
                   }`}
                 >
-                  {i + 1}
-                </span>
-                {id === leader &&
-                  phase !== "done" &&
-                  phase !== "reveal" &&
-                  phase !== "assassin" && (
+                  <span className={`block ${dim ? "opacity-45" : ""}`}>
+                    <Avatar name={name} url={faces[id] ?? null} className={face} />
+                  </span>
+                  <span
+                    className={`${badge} -top-1 -left-1.5 text-xs font-bold tabular-nums ${
+                      id === me.id ? "bg-ink text-ground" : "bg-line text-ink"
+                    }`}
+                  >
+                    {i + 1}
+                  </span>
+                  {id === leader &&
+                    phase !== "done" &&
+                    phase !== "reveal" &&
+                    phase !== "assassin" && (
+                      <span
+                        className={`${badge} -top-1 -right-1.5 bg-ink text-ground ${crowned ? "pop" : ""}`}
+                      >
+                        <Crown />
+                        <span className="sr-only">{t("Leader")}</span>
+                      </span>
+                    )}
+                  {acted.includes(id) && (
                     <span
-                      className={`${badge} -top-1 -right-1.5 bg-ink text-ground ${crowned ? "pop" : ""}`}
+                      className={`${badge} -right-1.5 -bottom-1 bg-avalon text-on-art ${ticked ? "pop" : ""}`}
                     >
-                      <Crown />
-                      <span className="sr-only">{t("Leader")}</span>
+                      <Tick />
+                      <span className="sr-only">{t("Done")}</span>
                     </span>
                   )}
-                {acted.includes(id) && (
-                  <span
-                    className={`${badge} -right-1.5 -bottom-1 bg-avalon text-on-art ${ticked ? "pop" : ""}`}
-                  >
-                    <Tick />
-                    <span className="sr-only">{t("Done")}</span>
-                  </span>
-                )}
-              </span>
-              {/* Its own ground, so the table's rim never runs through a name. */}
-              <span className="mt-1.5 block max-w-full rounded-lg bg-ground/85 px-1.5 text-center">
-                <span
-                  className={`block truncate text-sm leading-5 ${id === me.id ? "font-bold" : "font-semibold"}`}
-                >
-                  {id === me.id ? t("You") : name}
                 </span>
-                {note && (
-                  <span className={`block text-xs leading-4 font-semibold ${note.tone}`}>
-                    {note.text}
+                {/* Its own ground, so the table's rim never runs through a name. */}
+                <span
+                  className={`block max-w-full rounded-lg bg-ground/85 px-1.5 text-center ${talk?.speaker === id ? "mt-2" : "mt-0.5"}`}
+                >
+                  <span
+                    className={`block truncate text-sm leading-5 ${id === me.id ? "font-bold" : "font-semibold"}`}
+                  >
+                    {id === me.id ? t("You") : name}
                   </span>
+                  {note && (
+                    <span className={`block text-xs leading-4 font-semibold ${note.tone}`}>
+                      {note.text}
+                    </span>
+                  )}
+                </span>
+                {going && !pick && <span className="sr-only">{t("Going")}</span>}
+              </>
+            );
+            return (
+              <li key={id} className={seatClass} style={place(i)}>
+                {pick ? (
+                  <button
+                    type="button"
+                    aria-pressed={going}
+                    disabled={barred || (!going && pick.size > 1 && picked.length >= pick.size)}
+                    onClick={() => toggle(id)}
+                    className="flex w-full flex-col items-center transition-transform duration-150 active:scale-90"
+                  >
+                    {seat}
+                  </button>
+                ) : (
+                  <div
+                    className={`flex w-full flex-col items-center ${early.includes(id) ? "" : "pop"}`}
+                  >
+                    {seat}
+                  </div>
                 )}
-              </span>
-              {going && !pick && <span className="sr-only">{t("Going")}</span>}
-            </>
-          );
-          return (
-            <li key={id} className={seatClass} style={place(i)}>
-              {pick ? (
-                <button
-                  type="button"
-                  aria-pressed={going}
-                  disabled={barred || (!going && pick.size > 1 && picked.length >= pick.size)}
-                  onClick={() => toggle(id)}
-                  className="flex w-full flex-col items-center transition-transform duration-150 active:scale-90"
-                >
-                  {seat}
-                </button>
-              ) : (
-                <div
-                  className={`flex w-full flex-col items-center ${early.includes(id) ? "" : "pop"}`}
-                >
-                  {seat}
-                </div>
-              )}
+              </li>
+            );
+          })}
+          {Array.from({ length: seats - players.length }, (_, i) => (
+            <li key={i} aria-hidden className={seatClass} style={place(players.length + i)}>
+              <span
+                className={`block rounded-full border-2 border-dashed border-line bg-ground ${face}`}
+              />
             </li>
-          );
-        })}
-      </ol>
-      {Array.from({ length: seats - players.length }, (_, i) => (
-        <div key={i} aria-hidden className={seatClass} style={place(players.length + i)}>
-          <span
-            className={`block rounded-full border-2 border-dashed border-line bg-ground ${face}`}
-          />
-        </div>
-      ))}
+          ))}
+        </ol>
+      </div>
     </section>
   );
 }
