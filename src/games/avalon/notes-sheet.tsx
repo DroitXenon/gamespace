@@ -96,7 +96,7 @@ export function NotesSheet(props: {
       <div
         role="group"
         aria-label={t("Player")}
-        className="grid grid-cols-5 justify-items-center gap-y-4 pt-3"
+        className="grid grid-cols-[repeat(5,2.75rem)] justify-between gap-y-4 pt-3"
       >
         {players.map((player, i) => {
           const { lean, roles, text } = notes[player.id] ?? EMPTY_NOTE;
@@ -133,15 +133,15 @@ export function NotesSheet(props: {
         })}
       </div>
       {/* The same boxes for everyone, so going to another player only changes what is in them. */}
-      <div className="mt-5 flex flex-col gap-6">
-        <div className="flex items-center gap-3">
-          <span className={`m-1 grid rounded-full ${ring(note.lean)}`}>
+      <div className="mt-6 flex flex-col gap-6">
+        <div className="flex items-center gap-4">
+          <span className={`grid rounded-full ${ring(note.lean)}`}>
             {players.map((player) => (
               <span key={player.id} className={layer(player.id === id)}>
                 <Avatar
                   name={player.name}
                   url={faces[player.id] ?? null}
-                  className="size-12 text-lg"
+                  className="size-11 text-lg"
                 />
               </span>
             ))}

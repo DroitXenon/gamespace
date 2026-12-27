@@ -10,7 +10,6 @@ import {
   buttonClass,
   choiceClass,
   headingClass,
-  LatestNews,
   nameOf,
   quietButtonClass,
   roleList,
@@ -218,7 +217,6 @@ export function PickTeam({ view, pending, send, picked }: PhaseProps) {
             : t("{n} of {size} picked", { n: picked.length, size })}
         </button>
       )}
-      <LatestNews view={view} />
     </>
   );
 }
@@ -300,7 +298,6 @@ export function Assassin({ view, pending, send, picked }: PhaseProps) {
           </button>
         </Action>
       )}
-      <LatestNews view={view} />
     </>
   );
 }

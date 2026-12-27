@@ -212,6 +212,10 @@ body {
 .pop {
   animation: pop 320ms var(--ease-out) backwards;
 }
+/* Goes again by itself; Avalon's table shows each vote for ten seconds (`VOTES_SHOWN_MS`). */
+.passing {
+  animation: fade 400ms ease-out 9500ms reverse forwards;
+}
 /* A line that is drawn; give its path `pathLength={1}`. */
 .stroke path {
   stroke-dasharray: 1;

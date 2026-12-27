@@ -223,21 +223,6 @@ export function QuestTrack({ view }: { view: View }) {
   );
 }
 
-/** The team that was just rejected; the seats show who voted which way. */
-export function LatestNews({ view }: { view: View }) {
-  const last = view.proposals.at(-1);
-  if (!last || last.approved) return null;
-  return (
-    <p className="font-semibold break-words">
-      {t("{leader} proposed {team}: {result}", {
-        leader: names(view, [last.leader]),
-        team: names(view, last.team),
-        result: t("rejected"),
-      })}
-    </p>
-  );
-}
-
 /** Every team so far and how everyone voted, the latest first. */
 export function History(props: { view: View; open: boolean; onToggle: () => void }) {
   const { view, open, onToggle } = props;

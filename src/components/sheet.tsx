@@ -46,7 +46,7 @@ export function Sheet(props: {
           type="button"
           aria-label={done}
           onClick={() => close()}
-          className="-mr-1 grid size-11 shrink-0 place-items-center rounded-full bg-rule active:bg-line"
+          className="grid size-11 shrink-0 place-items-center rounded-full bg-rule active:bg-line"
         >
           <svg
             viewBox="0 0 24 24"

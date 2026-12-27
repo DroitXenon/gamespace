@@ -170,7 +170,6 @@ export const zh: Dictionary = {
   Failed: "失败",
   "Rejected teams in a row: {n} of {max}.": "连续否决队伍：{n} / {max}。",
   " Quest 4 needs two Fails to fail.": "任务 4 需要两张失败牌才会失败。",
-  "{leader} proposed {team}: {result}": "{leader} 提议：{team}（{result}）",
   approved: "通过",
   rejected: "否决",
   "Quest {n} succeeded": "任务 {n} 成功",

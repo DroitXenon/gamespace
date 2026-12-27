@@ -102,6 +102,8 @@ export function Reveal({ view, pending, send }: PhaseProps) {
  */
 function MyRole({ view }: { view: View }) {
   const [open, setOpen] = useState(false);
+  /** Each look gets a new card, so it turns over again. */
+  const [looks, setLooks] = useState(0);
   const card = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLSpanElement>(null);
 
@@ -114,7 +116,6 @@ function MyRole({ view }: { view: View }) {
     const timer = setTimeout(hide, delay + SHOWN_MS);
     // A locked phone stops the timer, so hide it before anyone unlocks it.
     document.addEventListener("visibilitychange", hide);
-    card.current?.scrollIntoView({ block: "nearest" });
     bar.current?.animate({ transform: ["scaleX(1)", "scaleX(0)"] }, { duration: SHOWN_MS, delay });
     return () => {
       clearTimeout(timer);
@@ -128,22 +129,41 @@ function MyRole({ view }: { view: View }) {
       <button
         type="button"
         aria-expanded={open}
-        onClick={() => setOpen(!open)}
+        onClick={() => {
+          if (!open) setLooks(looks + 1);
+          setOpen(!open);
+        }}
         className={`${quietButtonClass} w-full`}
       >
         {open ? t("Hide my role") : t("Show my role")}
       </button>
-      {open && (
-        <div ref={card} className="pt-4">
-          <RoleCard view={view}>
-            <span
-              ref={bar}
-              aria-hidden
-              className="mb-4 block h-1 origin-left rounded-full bg-ink"
-            />
-          </RoleCard>
+      {/* The panel makes room and closes up smoothly, but the role itself is gone at once. */}
+      <div
+        ref={card}
+        inert={!open}
+        onTransitionEnd={(event) => {
+          if (open && event.target === card.current) {
+            card.current.scrollIntoView({ block: "nearest", behavior: "smooth" });
+          }
+        }}
+        className={`grid transition-[grid-template-rows] duration-450 ease-(--ease-out) ${
+          open ? "grid-rows-[1fr]" : "invisible grid-rows-[0fr]"
+        }`}
+      >
+        <div className="min-h-0 overflow-y-clip">
+          {looks > 0 && (
+            <div key={looks} className="pt-4">
+              <RoleCard view={view}>
+                <span
+                  ref={bar}
+                  aria-hidden
+                  className="mb-4 block h-1 origin-left rounded-full bg-ink"
+                />
+              </RoleCard>
+            </div>
+          )}
         </div>
-      )}
+      </div>
     </section>
   );
 }

@@ -9,7 +9,7 @@ import { nameOf } from "./parts";
 import { t } from "./t";
 import type { View } from "./view";
 
-type Note = { text: string; tone: string };
+type Note = { text: string; tone: string; passing?: boolean };
 const GOOD = "text-good";
 const EVIL = "text-evil";
 
@@ -26,19 +26,18 @@ export function picking(view: View): { size: number; can: (id: string) => boolea
 }
 
 /** The line under a name. Roles appear only once the server has sent them, after the game. */
-function noteOf(view: View, id: string): Note | null {
+function noteOf(view: View, id: string, voted: boolean): Note | null {
   const { phase, roles, proposals, host, talk } = view;
   if (phase === "lobby") return id === host ? { text: t("Host"), tone: "text-muted" } : null;
   const role: Role | undefined = roles?.[id];
   if (role) return { text: t(ROLES[role].name), tone: ROLES[role].evil ? EVIL : GOOD };
-  if (talk?.speaker === id) return { text: t("Talking"), tone: "text-ink" };
   const last = proposals.at(-1);
-  // The vote that led here: a rejected team, or the one now on its quest.
-  if (last && (phase === "quest" || (phase === "team" && !last.approved))) {
+  if (voted && last && (phase === "quest" || phase === "team")) {
     return last.approvals.includes(id)
-      ? { text: t("Approve"), tone: GOOD }
-      : { text: t("Reject"), tone: EVIL };
+      ? { text: t("Approve"), tone: GOOD, passing: true }
+      : { text: t("Reject"), tone: EVIL, passing: true };
   }
+  if (talk?.speaker === id) return { text: t("Talking"), tone: "text-ink" };
   return null;
 }
 
@@ -114,6 +113,20 @@ function Clock({ since, now }: { since: number; now: number }) {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 }
 
+/** `.passing` in `globals.css` fades a vote out just before this. */
+const VOTES_SHOWN_MS = 10_000;
+
+/** True for ten seconds after a vote ends while this is open, not for one that is already over. */
+function useJustVoted(votes: number) {
+  const [seen, setSeen] = useState(votes);
+  useEffect(() => {
+    if (votes === seen) return;
+    const timer = setTimeout(() => setSeen(votes), VOTES_SHOWN_MS);
+    return () => clearTimeout(timer);
+  }, [votes, seen]);
+  return votes !== seen;
+}
+
 const FULL = 360;
 
 /**
@@ -166,6 +179,7 @@ export function Table(props: {
     `${phase}-${turn}-${seats}-${talk?.speaker}`,
     phase === "reveal",
   );
+  const voted = useJustVoted(view.proposals.length);
   const crowned = useChanged(leader);
   const spoke = useChanged(talk?.speaker);
   const ticked = useChanged(acted.length);
@@ -221,7 +235,7 @@ export function Table(props: {
         >
           {players.map(({ id, name }, i) => {
             const going = onTeam.includes(id);
-            const note = noteOf(view, id);
+            const note = noteOf(view, id, voted);
             const barred = pick !== null && !pick.can(id);
             const dim = barred || ((phase === "vote" || phase === "quest") && !going);
             const seat = (
@@ -283,9 +297,12 @@ export function Table(props: {
                       key={note.text}
                       as="span"
                       className={`block text-xs leading-4 font-semibold ${note.tone}`}
-                      style={{ animationDelay: phase === "team" ? undefined : `${i * 60}ms` }}
+                      style={{
+                        animationDelay:
+                          note.passing || phase !== "team" ? `${i * 60}ms` : undefined,
+                      }}
                     >
-                      {note.text}
+                      <span className={note.passing ? "passing block" : ""}>{note.text}</span>
                     </Late>
                   )}
                 </span>
