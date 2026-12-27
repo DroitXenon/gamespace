@@ -8,23 +8,23 @@ function SwitchArt(props: React.SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 100 100" aria-hidden {...props}>
       <g transform="rotate(-8 50 50)">
-        <path d="M24 24v52H15A13 13 0 012 63V37a13 13 0 0113-13z" fill="#4aa8ff" />
-        <path d="M76 24h9a13 13 0 0113 13v26a13 13 0 01-13 13h-9z" fill="#f0525f" />
-        <rect x="24" y="24" width="52" height="52" fill="#1b1430" />
-        <rect x="28" y="30" width="44" height="40" rx="2" fill="#fff4e4" />
-        <path d="M28 58l12-11 10 8 9-13 13 14v12a2 2 0 01-2 2H30a2 2 0 01-2-2z" fill="#3fae6a" />
-        <circle cx="38" cy="39" r="4.5" fill="#f2c94f" />
-        <circle cx="13" cy="39" r="6" fill="#1b1430" />
-        <circle cx="87" cy="59" r="6" fill="#1b1430" />
+        <path d="M24 21v58H16A15 15 0 011 64V36a15 15 0 0115-15z" fill="#4aa8ff" />
+        <path d="M76 21h8a15 15 0 0115 15v28a15 15 0 01-15 15h-8z" fill="#f0525f" />
+        <rect x="23" y="21" width="54" height="58" rx="2" fill="#fff4e4" />
+        <rect x="28" y="27" width="44" height="46" rx="3" fill="#2b2250" />
+        <circle cx="12.5" cy="38" r="6.5" fill="#1b1430" />
+        <circle cx="87.5" cy="60" r="6.5" fill="#1b1430" />
         <g fill="#fff4e4">
-          <circle cx="13" cy="54" r="2.2" />
-          <circle cx="13" cy="64" r="2.2" />
-          <circle cx="8" cy="59" r="2.2" />
-          <circle cx="18" cy="59" r="2.2" />
-          <circle cx="87" cy="33" r="2.2" />
-          <circle cx="87" cy="43" r="2.2" />
-          <circle cx="82" cy="38" r="2.2" />
-          <circle cx="92" cy="38" r="2.2" />
+          <circle cx="12.5" cy="38" r="2.5" />
+          <circle cx="87.5" cy="60" r="2.5" />
+          <circle cx="12.5" cy="54" r="2.6" />
+          <circle cx="12.5" cy="66" r="2.6" />
+          <circle cx="6.5" cy="60" r="2.6" />
+          <circle cx="18.5" cy="60" r="2.6" />
+          <circle cx="87.5" cy="32" r="2.6" />
+          <circle cx="87.5" cy="44" r="2.6" />
+          <circle cx="81.5" cy="38" r="2.6" />
+          <circle cx="93.5" cy="38" r="2.6" />
         </g>
       </g>
     </svg>
@@ -44,7 +44,7 @@ const PATH = Array.from({ length: 16 }, (_, i) => {
 });
 
 /** A board with a path around it, a playing piece and a die. */
-function BoardArt(props: React.SVGProps<SVGSVGElement>) {
+function PartyArt(props: React.SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 100 100" aria-hidden {...props}>
       <g transform="rotate(-8 50 50)">
@@ -95,7 +95,7 @@ function BoardArt(props: React.SVGProps<SVGSVGElement>) {
 export const playable: Playable[] = [
   ...games,
   { slug: "switch-games", name: "Switch Games", Art: SwitchArt },
-  { slug: "board-game", name: "Board Game", Art: BoardArt },
+  { slug: "party-games", name: "Party Games", Art: PartyArt },
 ];
 
 export const findPlayable = (slug: string) => playable.find((game) => game.slug === slug);
