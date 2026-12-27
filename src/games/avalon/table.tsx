@@ -105,9 +105,27 @@ function Clock({ since, now }: { since: number; now: number }) {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 }
 
+const FULL = 360;
+
 /**
- * Everyone at the table, clockwise in seating order, with the person holding the phone at the
- * bottom, as they sit. A seat's number is that player's ID for the game.
+ * How far round the table has turned, in degrees. Every new `step` takes it the short way to
+ * `home`, or after a full turn if `twirl`. The CSS variable `--turn` does the moving.
+ */
+function useTurn(home: number, step: string, twirl: boolean) {
+  const [now, setNow] = useState({ step, angle: home, twirl: false });
+  if (now.step !== step) {
+    const near = home + Math.round((now.angle - home) / FULL) * FULL;
+    setNow({ step, angle: near + (twirl ? FULL : 0), twirl });
+  }
+  return {
+    "--turn": `${now.angle.toFixed(2)}deg`,
+    transitionDuration: now.twirl ? "1600ms" : "900ms",
+  } as React.CSSProperties;
+}
+
+/**
+ * Everyone at the table, clockwise in seating order. Whoever is talking is at the bottom, and
+ * otherwise the person holding the phone. A seat's number is that player's ID for the game.
  */
 export function Table(props: {
   view: View;
@@ -117,7 +135,7 @@ export function Table(props: {
   onPick: (picked: string[]) => void;
 }) {
   const { view, faces, now, picked, onPick } = props;
-  const { players, me, phase, leader, team, acted, talk } = view;
+  const { players, me, phase, turn, leader, team, acted, talk } = view;
   // Whoever sits down after this was opened comes in with a movement.
   const [early] = useState(() => players.map((p) => p.id));
   const seats = phase === "lobby" ? Math.max(players.length, MIN_PLAYERS) : players.length;
@@ -127,6 +145,12 @@ export function Table(props: {
   );
   const place = (i: number) =>
     ({ "--at": `${(((i - mine) * 360) / seats).toFixed(2)}deg` }) as React.CSSProperties;
+  const speaking = players.findIndex((p) => p.id === talk?.speaker);
+  const turned = useTurn(
+    speaking < 0 ? 0 : ((mine - speaking) * FULL) / seats,
+    `${phase}-${turn}-${seats}-${talk?.speaker}`,
+    phase === "reveal",
+  );
   // A won or lost quest sends a ring of its colour out from the table.
   const decided = view.quests.length;
   const news = useChanged(decided);
@@ -187,7 +211,10 @@ export function Table(props: {
             </p>
           )
         )}
-        <ol className="absolute inset-0" style={{ "--half": half } as React.CSSProperties}>
+        <ol
+          className="table-seats absolute inset-0"
+          style={{ ...turned, "--half": half } as React.CSSProperties}
+        >
           {players.map(({ id, name }, i) => {
             const going = onTeam.includes(id);
             const note = noteOf(view, id);
@@ -196,7 +223,7 @@ export function Table(props: {
             const seat = (
               <>
                 <span
-                  className={`relative rounded-full bg-ground outline-3 transition-[outline-color,outline-offset,scale] duration-300 ${talk?.speaker === id ? "scale-115" : ""} ${
+                  className={`relative rounded-full bg-ground outline-3 transition-[outline-color,outline-offset] duration-300 ${talk?.speaker === id ? "beacon" : ""} ${
                     going ? "outline-offset-2 outline-avalon" : "outline-offset-0 outline-ground"
                   }`}
                 >
@@ -231,9 +258,7 @@ export function Table(props: {
                   )}
                 </span>
                 {/* Its own ground, so the table's rim never runs through a name. */}
-                <span
-                  className={`block max-w-full rounded-lg bg-ground px-1.5 text-center ${talk?.speaker === id ? "mt-2" : "mt-0.5"}`}
-                >
+                <span className="mt-0.5 block max-w-full rounded-lg bg-ground px-1.5 text-center">
                   <span
                     className={`block truncate text-sm leading-5 ${id === me.id ? "font-bold" : "font-semibold"}`}
                   >

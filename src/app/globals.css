@@ -221,15 +221,30 @@ body {
 details[open] > :not(summary) {
   animation: rise 280ms var(--ease-out) backwards;
 }
-/* Avalon's table: pictures are centred on the rim, --at round from the bottom. */
+/*
+ * Avalon's table: pictures are centred on the rim, --at round from the bottom, and --turn turns
+ * them all. Both are registered as angles, so they can move along the circle.
+ */
+@property --at {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+@property --turn {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+.table-seats {
+  transition: --turn 900ms var(--ease-out);
+}
 .seat {
+  --angle: calc(var(--at) + var(--turn));
   position: absolute;
-  left: calc(50% - sin(var(--at)) * 50%);
-  top: calc(50% + cos(var(--at)) * 50% - var(--half));
+  left: calc(50% - sin(var(--angle)) * 50%);
+  top: calc(50% + cos(var(--angle)) * 50% - var(--half));
   translate: -50% 0;
-  transition:
-    left 300ms,
-    top 300ms;
+  transition: --at 300ms;
 }
 @keyframes ripple {
   from {
