@@ -95,7 +95,7 @@ export const zh: Dictionary = {
   "You are talking": "你在发言",
   "{name} is talking": "{name} 发言中",
   "Finish talking": "结束发言",
-  "Move on from {name}": "跳过 {name} 的发言",
+  "Skip no. {n}": "跳过{n}号发言",
   "Your turn to talk. Tap the button when you finish.": "轮到你发言。说完后按“结束发言”。",
   "It is not your turn to talk.": "还没轮到你发言。",
   "No. {n} {name}": "{n}号 {name}",

@@ -189,37 +189,31 @@ export function Lobby({ view, pending, send }: PhaseProps) {
 
 export function PickTeam({ view, pending, send, picked }: PhaseProps) {
   const size = teamSizes(view.players.length)[view.quests.length];
-  const { talk, me, host, players } = view;
+  const { talk, me } = view;
   return (
     <>
-      {talk && (talk.speaker === me.id || me.id === host) && (
+      {talk?.speaker === me.id && (
         <Late className="grid">
           <button
             type="button"
             disabled={pending}
             onClick={() => send({ type: "spoke", player: talk.speaker })}
-            className={
-              talk.speaker === me.id && view.leader !== me.id ? buttonClass : quietButtonClass
-            }
+            className={view.leader !== me.id ? buttonClass : quietButtonClass}
           >
-            {talk.speaker === me.id
-              ? t("Finish talking")
-              : t("Move on from {name}", { name: nameOf(players, talk.speaker) })}
+            {t("Finish talking")}
           </button>
         </Late>
       )}
       {view.leader === view.me.id && (
-        <Action>
-          <button
-            disabled={pending || picked.length !== size || view.team.length !== size}
-            onClick={() => send({ type: "call" })}
-            className={buttonClass}
-          >
-            {picked.length === size
-              ? t("Start the vote")
-              : t("{n} of {size} picked", { n: picked.length, size })}
-          </button>
-        </Action>
+        <button
+          disabled={pending || picked.length !== size || view.team.length !== size}
+          onClick={() => send({ type: "call" })}
+          className={buttonClass}
+        >
+          {picked.length === size
+            ? t("Start the vote")
+            : t("{n} of {size} picked", { n: picked.length, size })}
+        </button>
       )}
       <LatestNews view={view} />
     </>

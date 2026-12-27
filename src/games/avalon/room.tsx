@@ -111,7 +111,7 @@ export function Room({
   const [pending, startTransition] = useTransition();
   const startTrip = useTrip(pending);
   const { view, faces, now } = snapshot;
-  const { phase, turn, me } = view;
+  const { phase, turn, me, talk } = view;
   const Phase = PHASES[phase];
   const step = `${phase}-${turn}`;
   const moved = useChanged(step);
@@ -130,7 +130,7 @@ export function Room({
   }, [phase]);
   // The parts of the game that change what the guide says.
   const guide = useNews<HTMLParagraphElement>(
-    `${step}-${view.talk?.speaker === me.id}-${view.team.length > 0}`,
+    `${step}-${talk?.speaker === me.id}-${view.team.length > 0}`,
   );
 
   function run<T extends object>(
@@ -231,15 +231,27 @@ export function Room({
       {atTable && phase !== "reveal" && <GameButtons view={view} />}
       {phase !== "report" && <History view={view} />}
       {underway && me.id === view.host && (
-        <AskFirst
-          question={t("End the game for everyone and show all roles?")}
-          cancel={t("Cancel")}
-          disabled={pending}
-          onYes={() => send({ type: "end" })}
-          className={`${quietButtonClass} self-start`}
-        >
-          {t("End the game early")}
-        </AskFirst>
+        <div className="flex flex-wrap gap-3">
+          <AskFirst
+            question={t("End the game for everyone and show all roles?")}
+            cancel={t("Cancel")}
+            disabled={pending}
+            onYes={() => send({ type: "end" })}
+            className={quietButtonClass}
+          >
+            {t("End the game early")}
+          </AskFirst>
+          {talk && talk.speaker !== me.id && (
+            <button
+              type="button"
+              disabled={pending}
+              onClick={() => send({ type: "spoke", player: talk.speaker })}
+              className={quietButtonClass}
+            >
+              {t("Skip no. {n}", { n: view.players.findIndex((p) => p.id === talk.speaker) + 1 })}
+            </button>
+          )}
+        </div>
       )}
     </Page>
   );
