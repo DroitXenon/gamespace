@@ -71,12 +71,6 @@ body {
   --color-ct-evil: #f7b267;
 }
 
-/* Game nights: neon cyan for what you choose, hot pink for dates and notes. The poster repeats them. */
-@theme {
-  --color-night: #00f0ff;
-  --color-night-hot: #ff2e88;
-}
-
 /* Three Kingdoms: the colours each kingdom has on its cards, light enough for dark text. */
 @theme {
   --color-tk-wei: #7fb2ff;

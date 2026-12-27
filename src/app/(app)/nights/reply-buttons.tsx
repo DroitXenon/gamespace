@@ -6,8 +6,8 @@ import { reply } from "./actions";
 import { SPRING, still } from "./pop";
 
 const chosen: Record<Answer, string> = {
-  yes: "aria-pressed:bg-night aria-pressed:text-on-art",
-  maybe: "aria-pressed:bg-night-hot aria-pressed:text-on-art",
+  yes: "aria-pressed:bg-smash aria-pressed:text-on-art",
+  maybe: "aria-pressed:bg-secondary aria-pressed:text-on-art",
   no: "aria-pressed:bg-ink aria-pressed:text-ground",
 };
 
