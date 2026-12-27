@@ -31,6 +31,15 @@ function fly(emoji: HTMLElement, from: DOMRect) {
   );
 }
 
+/** Opens or closes the space smoothly, so what is below slides along. Returns the animation. */
+function stretch(box: HTMLElement, from: number, to: number) {
+  // Hides what has no room yet. Sideways, emoji still hang over the edge.
+  box.style.overflowY = "clip";
+  const moving = box.animate([{ height: `${from}px` }, { height: `${to}px` }], GLIDE);
+  moving.onfinish = () => box.style.removeProperty("overflow-y");
+  return moving;
+}
+
 /** Your emoji, and who is coming. */
 export function GuestReplies({ night, memberId }: { night: Night; memberId: string }) {
   const [mine, show] = useOptimistic<string | null>(night.emoji[memberId] ?? null);
@@ -40,6 +49,8 @@ export function GuestReplies({ night, memberId }: { night: Night; memberId: stri
   const tapped = useRef<DOMRect>(null);
   const before = useRef(mine);
   const places = useRef<Map<string, { x: number; y: number }>>(null);
+  const height = useRef<number>(null);
+  const stretching = useRef<Animation>(null);
   const emojiOf = (id: string) => (id === memberId ? mine : night.emoji[id]);
   const myEmoji = () => [...(root.current?.querySelectorAll<HTMLElement>("[data-my-emoji]") ?? [])];
 
@@ -72,6 +83,17 @@ export function GuestReplies({ night, memberId }: { night: Night; memberId: stri
 
   // When someone's answer changes, everyone slides to their new place and newcomers pop in.
   useLayoutEffect(() => {
+    const box = root.current;
+    if (box) {
+      // Mid-stretch, carry on from the height it has now.
+      const running = stretching.current?.playState === "running";
+      const from = running ? box.offsetHeight : height.current;
+      stretching.current?.cancel();
+      box.style.removeProperty("overflow-y");
+      const to = box.offsetHeight;
+      if (from !== null && from !== to && !still()) stretching.current = stretch(box, from, to);
+      height.current = to;
+    }
     const old = places.current;
     const now = new Map<string, { x: number; y: number }>();
     for (const one of root.current?.querySelectorAll<HTMLElement>("[data-place]") ?? []) {
