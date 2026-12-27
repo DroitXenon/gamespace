@@ -2,6 +2,4 @@
 export type FormState = {
   error?: string;
   saved?: string;
-  /** The starter PIN was right, so the member must now choose their own. */
-  choosePin?: boolean;
 } | null;

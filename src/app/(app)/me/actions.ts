@@ -1,15 +1,21 @@
 "use server";
 
-import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireMember } from "@/lib/auth";
-import { AVATAR_BUCKET, AVATAR_MAX_BYTES, isJpeg } from "@/lib/avatar";
 import type { FormState } from "@/lib/form-state";
-import { deleteAccount, setAvatar, setPin, signInWithPin, WRONG_PIN } from "@/lib/members";
+import {
+  deleteAccount,
+  dropPicture,
+  setAvatar,
+  setPin,
+  signInWithPin,
+  uploadPicture,
+  WRONG_PIN,
+} from "@/lib/members";
 import { FIXED_PIN, hasFixedPin, ownPinProblem } from "@/lib/pin";
 import { NAME_TAKEN, parseName } from "@/lib/signup";
-import { createAdminClient, createUserClient } from "@/lib/supabase/server";
+import { createUserClient } from "@/lib/supabase/server";
 
 export async function changeName(_: FormState, form: FormData): Promise<FormState> {
   const member = await requireMember();
@@ -47,23 +53,13 @@ export async function changePin(_: FormState, form: FormData): Promise<FormState
 export async function savePicture(picture: Blob): Promise<FormState> {
   const member = await requireMember();
   const failed = { error: "Could not save your picture. Try again." };
-  if (!(picture instanceof Blob) || picture.size > AVATAR_MAX_BYTES) return failed;
-  const bytes = new Uint8Array(await picture.arrayBuffer());
-  if (!isJpeg(bytes)) return failed;
-
-  // A new path each time, so browsers never show a stored copy of the old picture.
-  const path = `${member.id}/${randomUUID()}.jpg`;
-  const bucket = createAdminClient().storage.from(AVATAR_BUCKET);
-  const { error } = await bucket.upload(path, bytes, {
-    contentType: "image/jpeg",
-    cacheControl: "31536000",
-  });
-  if (error) return failed;
+  const path = await uploadPicture(member.id, picture);
+  if (!path) return failed;
   if (await setAvatar(member.id, path)) {
     revalidatePath("/", "layout");
     return { saved: "Picture saved." };
   }
-  await bucket.remove([path]);
+  await dropPicture(path);
   return failed;
 }
 

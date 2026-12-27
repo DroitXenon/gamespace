@@ -1,10 +1,10 @@
 import { NavLink, Page } from "@/components/motion";
 import type { Metadata } from "next";
-import { ActionForm, Field, PinField } from "@/components/form";
+import { ActionForm, Field } from "@/components/form";
 import { askedNight, withNight } from "@/lib/night-invite";
 import { signupsOpen } from "@/lib/settings";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
-import { signUp } from "../actions";
+import { checkInvite } from "../actions";
 
 export const metadata: Metadata = { title: "Create an account" };
 
@@ -17,11 +17,15 @@ export default async function SignupPage(props: {
     <Page as="div" className="flex flex-col gap-6">
       <h1 className="display text-center text-4xl">Create an account</h1>
       {open ? (
-        <ActionForm action={signUp} submit="Create account" pendingLabel="Creating account...">
+        <ActionForm action={checkInvite} submit="Create account" pendingLabel="Checking code...">
           <input type="hidden" name="night" value={night ?? ""} />
-          <Field name="displayName" label="Name" autoComplete="nickname" maxLength={30} />
-          <PinField name="pin" label="6-digit PIN" hint="You'll enter this each time you log in." />
-          <Field name="invite" label="Invite code" autoComplete="off" autoCapitalize="none" />
+          <Field
+            name="invite"
+            label="Invite code"
+            autoComplete="off"
+            autoCapitalize="none"
+            hint="Ask the host if you don't have one."
+          />
         </ActionForm>
       ) : (
         <p className="text-center text-lg">New accounts are closed for now. Ask the host.</p>

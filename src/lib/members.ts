@@ -1,5 +1,6 @@
 import "server-only";
-import { AVATAR_BUCKET, avatarUrl } from "./avatar";
+import { randomUUID } from "node:crypto";
+import { AVATAR_BUCKET, AVATAR_MAX_BYTES, avatarUrl, isJpeg } from "./avatar";
 import { clearGuesses, guessBlocked, pinGuesses } from "./guesses";
 import { pinPassword, STARTER } from "./pin";
 import { createAdminClient, createCheckClient, createUserClient } from "./supabase/server";
@@ -66,6 +67,24 @@ export async function setPin(memberId: string, pin: string): Promise<boolean> {
     password: memberPassword(memberId, pin),
   });
   return !error;
+}
+
+/** Stores a picture without showing it yet. Returns its path, or null if it could not be stored. */
+export async function uploadPicture(memberId: string, picture: unknown): Promise<string | null> {
+  if (!(picture instanceof Blob) || picture.size > AVATAR_MAX_BYTES) return null;
+  const bytes = new Uint8Array(await picture.arrayBuffer());
+  if (!isJpeg(bytes)) return null;
+  // A new path each time, so browsers never show a stored copy of the old picture.
+  const path = `${memberId}/${randomUUID()}.jpg`;
+  const { error } = await createAdminClient()
+    .storage.from(AVATAR_BUCKET)
+    .upload(path, bytes, { contentType: "image/jpeg", cacheControl: "31536000" });
+  return error ? null : path;
+}
+
+/** Deletes a stored picture that no profile ended up using. */
+export async function dropPicture(path: string) {
+  await createAdminClient().storage.from(AVATAR_BUCKET).remove([path]);
 }
 
 /** Points the profile at a new picture, or none, and deletes the old file. */

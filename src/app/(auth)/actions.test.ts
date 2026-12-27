@@ -1,8 +1,18 @@
 import { beforeEach, expect, it, vi } from "vitest";
+import type { Ticket } from "@/lib/onboard-ticket";
 
 const MEMBER = "11111111-1111-4111-8111-111111111111";
 // A stand-in for Supabase: one account, and whether a visitor was logged in.
-const fake = vi.hoisted(() => ({ password: "", loggedIn: false, saveFails: false }));
+const fake = vi.hoisted(() => ({
+  password: "",
+  loggedIn: false,
+  saveFails: false,
+  nameTaken: false,
+  ticket: null as Ticket | null,
+  profile: null as Record<string, unknown> | null,
+  users: [] as string[],
+  files: [] as string[],
+}));
 
 vi.mock("server-only", () => ({}));
 vi.mock("next/navigation", () => ({
@@ -10,7 +20,15 @@ vi.mock("next/navigation", () => ({
     throw new Error(`redirect ${to}`);
   },
 }));
-vi.mock("@/lib/settings", () => ({ inviteCode: vi.fn(), signupsOpen: vi.fn() }));
+vi.mock("@/lib/settings", () => ({
+  inviteCode: async () => "friends",
+  signupsOpen: vi.fn(async () => true),
+}));
+vi.mock("@/lib/onboard", () => ({
+  allowOnboarding: async (ticket: Ticket) => void (fake.ticket = ticket),
+  onboardTicket: async () => fake.ticket,
+  endOnboarding: async () => void (fake.ticket = null),
+}));
 vi.mock("@/lib/guesses", () => ({
   pinGuesses: { key: (id: string) => id, max: 5 },
   inviteGuesses: { key: "invite", max: 10 },
@@ -32,8 +50,42 @@ vi.mock("@/lib/supabase/server", () => {
     createUserClient: async () => client(true),
     createCheckClient: () => client(false),
     createAdminClient: () => ({
+      from: () => {
+        const save = (row: Record<string, unknown>) => {
+          if (fake.nameTaken && row.display_name) return { error: { code: "23505" } };
+          fake.profile = { ...fake.profile, ...row };
+          return { error: null };
+        };
+        return {
+          insert: async (row: Record<string, unknown>) => save(row),
+          update: (row: Record<string, unknown>) => ({ eq: async () => save(row) }),
+          select: () => ({
+            eq: () => ({ single: async () => ({ data: fake.profile, error: null }) }),
+          }),
+        };
+      },
+      storage: {
+        from: () => ({
+          upload: async (path: string) => {
+            fake.files.push(path);
+            return { error: null };
+          },
+          remove: async (paths: string[]) => {
+            fake.files = fake.files.filter((file) => !paths.includes(file));
+          },
+        }),
+      },
       auth: {
         admin: {
+          createUser: async ({ id, password }: { id: string; password: string }) => {
+            fake.users.push(id);
+            fake.password = password;
+            return { error: null };
+          },
+          deleteUser: async (id: string) => {
+            fake.users = fake.users.filter((user) => user !== id);
+            return { error: null };
+          },
           getUserById: async () => ({ data: { user: { email: "a@b.invalid" } } }),
           updateUserById: async (_: string, { password }: { password: string }) => {
             if (fake.saveFails) return { error: { message: "no" } };
@@ -47,15 +99,22 @@ vi.mock("@/lib/supabase/server", () => {
 });
 
 import { memberPassword } from "@/lib/members";
-import { chooseFirstPin, logIn } from "./actions";
+import { signupsOpen } from "@/lib/settings";
+import { checkInvite, finishOnboarding, logIn } from "./actions";
 
 const form = (fields: Record<string, string>) => {
   const data = new FormData();
   Object.entries({ member: MEMBER, ...fields }).forEach(([key, value]) => data.set(key, value));
   return data;
 };
-const choose = (newPin: string, repeatPin = newPin) =>
-  chooseFirstPin(null, form({ newPin, repeatPin }));
+const finish = (fields: Record<string, string> = {}, picture?: Blob) => {
+  const newPin = fields.newPin ?? "482915";
+  const data = form({ displayName: "Sam", newPin, repeatPin: newPin, ...fields });
+  if (picture) data.set("picture", picture);
+  return finishOnboarding(null, data);
+};
+const choose = (newPin: string, repeatPin = newPin) => finish({ newPin, repeatPin });
+const jpeg = new Blob([new Uint8Array([0xff, 0xd8, 0xff, 0])]);
 
 beforeEach(() => {
   vi.stubEnv("PIN_SECRET", "test");
@@ -63,12 +122,20 @@ beforeEach(() => {
     password: memberPassword(MEMBER, "000000"),
     loggedIn: false,
     saveFails: false,
+    nameTaken: false,
+    ticket: { kind: "starter", memberId: MEMBER },
+    profile: { display_name: "Old", avatar: null },
+    users: [],
+    files: [],
   });
 });
 
-it("asks for a new PIN after the starter one, and logs nobody in", async () => {
-  expect(await logIn(null, form({ pin: "000000" }))).toEqual({ choosePin: true });
-  expect(fake.loggedIn).toBe(false);
+it("opens the onboard page after the starter PIN, and logs nobody in", async () => {
+  fake.ticket = null;
+  await expect(logIn(null, form({ pin: "000000", night: "n1" }))).rejects.toThrow(
+    "redirect /onboard?night=n1",
+  );
+  expect(fake).toMatchObject({ loggedIn: false, ticket: { kind: "starter", memberId: MEMBER } });
 });
 
 it("saves the new PIN and logs in, and the starter one stops working", async () => {
@@ -106,12 +173,54 @@ it("logs the test account in with 000000, and never changes its PIN", async () =
   const member = "fe59afd4-0716-4b47-9973-3711264009df";
   const password = memberPassword(member, "000000");
   fake.password = password;
-  const changed = await chooseFirstPin(
-    null,
-    form({ member, newPin: "482915", repeatPin: "482915" }),
-  );
-  expect(changed?.error).toMatch(/test account/);
+  fake.ticket = { kind: "starter", memberId: member };
+  expect((await choose("482915"))?.error).toMatch(/test account/);
   expect(fake).toMatchObject({ password, loggedIn: false });
   await expect(logIn(null, form({ member, pin: "000000" }))).rejects.toThrow("redirect /");
   expect(fake.loggedIn).toBe(true);
+});
+
+it("saves the name and picture of a member with the starter PIN", async () => {
+  await expect(finish({ displayName: " New  name " }, jpeg)).rejects.toThrow("redirect /");
+  expect(fake.files).toHaveLength(1);
+  expect(fake.profile).toMatchObject({ display_name: "New name", avatar: fake.files[0] });
+  expect(fake.ticket).toBeNull();
+});
+
+it("keeps the starter PIN when the name is taken, so they can try again", async () => {
+  fake.nameTaken = true;
+  expect((await finish())?.error).toMatch(/already uses/);
+  expect(fake.password).toBe(memberPassword(MEMBER, "000000"));
+});
+
+it("opens the onboard page for the right invite code only", async () => {
+  fake.ticket = null;
+  expect((await checkInvite(null, form({ invite: "nope" })))?.error).toMatch(/isn't right/);
+  expect(fake.ticket).toBeNull();
+  await expect(checkInvite(null, form({ invite: "friends" }))).rejects.toThrow("redirect /onboard");
+  expect(fake.ticket).toMatchObject({ kind: "invite" });
+  expect(fake.users).toEqual([]);
+});
+
+it("creates the account of someone with the invite code, and logs in", async () => {
+  Object.assign(fake, { ticket: { kind: "invite", memberId: MEMBER }, profile: null });
+  await expect(finish({ night: "n1" }, jpeg)).rejects.toThrow("redirect /invite?night=n1");
+  expect(fake.profile).toEqual({ id: MEMBER, display_name: "Sam", avatar: fake.files[0] });
+  expect(fake).toMatchObject({ users: [MEMBER], loggedIn: true, ticket: null });
+});
+
+it("leaves nothing behind when a new account cannot be made", async () => {
+  Object.assign(fake, { ticket: { kind: "invite", memberId: MEMBER }, nameTaken: true });
+  expect((await finish({}, jpeg))?.error).toMatch(/already uses/);
+  expect(fake).toMatchObject({ users: [], files: [], loggedIn: false });
+  expect((await finish({}, new Blob(["not a picture"])))?.error).toMatch(/picture/);
+  expect(fake.users).toEqual([]);
+  vi.mocked(signupsOpen).mockResolvedValueOnce(false);
+  expect((await finish())?.error).toMatch(/closed/);
+});
+
+it("does nothing without a ticket", async () => {
+  fake.ticket = null;
+  expect((await finish())?.error).toMatch(/too long/);
+  expect(fake).toMatchObject({ users: [], loggedIn: false });
 });

@@ -1,10 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { inviteMatches, parseSignup } from "./signup";
+import { inviteMatches, parseName } from "./signup";
 
-function form(over: Record<string, string> = {}) {
+function form(displayName: string) {
   const data = new FormData();
-  const base = { displayName: "Sam", pin: "482915", invite: "x" };
-  Object.entries({ ...base, ...over }).forEach(([k, v]) => data.set(k, v));
+  data.set("displayName", displayName);
   return data;
 }
 
@@ -19,17 +18,11 @@ describe("inviteMatches", () => {
   });
 });
 
-describe("parseSignup", () => {
+describe("parseName", () => {
   it("tidies spaces in the name", () => {
-    const { values, error } = parseSignup(form({ displayName: "  Sam   Lee " }));
-    expect(error).toBeNull();
-    expect(values.name).toBe("Sam Lee");
+    expect(parseName(form("  Sam   Lee "))).toEqual({ name: "Sam Lee", error: null });
   });
-  it.each([
-    [{ displayName: " " }, /name/],
-    [{ displayName: "a".repeat(31) }, /name/],
-    [{ pin: "12345" }, /6 digits/],
-  ])("rejects %o", (over, message) => {
-    expect(parseSignup(form(over)).error).toMatch(message);
+  it.each([" ", "a".repeat(31)])("rejects %j", (name) => {
+    expect(parseName(form(name)).error).toMatch(/name/);
   });
 });
