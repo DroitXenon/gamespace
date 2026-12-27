@@ -1,6 +1,7 @@
 "use client";
 
 import { AskFirst } from "@/components/ask-first";
+import { Late, Together } from "@/components/motion";
 import { useEffect, useRef } from "react";
 import { CHARACTERS, TEAMS, type Character } from "./characters";
 import { CharacterSelect } from "./character-select";
@@ -130,179 +131,185 @@ export function SeatSheet({
       }}
       className="sheet mx-auto mt-auto mb-0 max-h-[88dvh] w-full max-w-xl overscroll-contain rounded-t-3xl bg-ground text-ink outline outline-line backdrop:bg-black/70 sm:mb-auto sm:rounded-3xl"
     >
-      <div className="gutter flex flex-col gap-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
-        <div className="sticky top-0 z-10 flex items-center justify-between gap-3 bg-ground py-3">
-          <h2 className="min-w-0 truncate text-2xl font-bold">{seatName(book, seat)}</h2>
-          <button onClick={close} className={`${quietButtonClass} shrink-0`}>
-            {t("Done")}
-          </button>
-        </div>
-
-        <div className="flex flex-wrap gap-2">
-          <button
-            aria-pressed={seat.dead}
-            onClick={() =>
-              onChange({
-                dead: !seat.dead,
-                diedAt: seat.dead ? null : phaseNow(book),
-                ghostVoteUsed: false,
-              })
-            }
-            className={choiceClass(seat.dead)}
-          >
-            {t("Dead")}
-          </button>
-          {seat.dead && (
-            <button
-              aria-pressed={seat.ghostVoteUsed}
-              onClick={() => onChange({ ghostVoteUsed: !seat.ghostVoteUsed })}
-              className={choiceClass(seat.ghostVoteUsed)}
-            >
-              {t("Ghost vote used")}
+      <Together>
+        <div className="gutter flex flex-col gap-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+          <div className="sticky top-0 z-10 flex items-center justify-between gap-3 bg-ground py-3">
+            <h2 className="min-w-0 truncate text-2xl font-bold">{seatName(book, seat)}</h2>
+            <button onClick={close} className={`${quietButtonClass} shrink-0`}>
+              {t("Done")}
             </button>
-          )}
-          {(["good", "evil"] as const).map((lean) => (
-            <button
-              key={lean}
-              aria-pressed={seat.lean === lean}
-              onClick={() => onChange({ lean: seat.lean === lean ? null : lean })}
-              className={choiceClass(seat.lean === lean)}
-            >
-              {isMe
-                ? lean === "good"
-                  ? t("Good")
-                  : t("Evil")
-                : lean === "good"
-                  ? t("Seems good")
-                  : t("Seems evil")}
-            </button>
-          ))}
-        </div>
+          </div>
 
-        <div role="group" aria-label={t("Tonight or today")} className="flex flex-col gap-2">
-          <p className="font-medium">{t("Tonight or today")}</p>
           <div className="flex flex-wrap gap-2">
-            {MARKS.map(({ id, label }) => {
-              const marked = seat.marks.includes(id);
-              return (
+            <button
+              aria-pressed={seat.dead}
+              onClick={() =>
+                onChange({
+                  dead: !seat.dead,
+                  diedAt: seat.dead ? null : phaseNow(book),
+                  ghostVoteUsed: false,
+                })
+              }
+              className={choiceClass(seat.dead)}
+            >
+              {t("Dead")}
+            </button>
+            {seat.dead && (
+              <Late how="pop">
                 <button
-                  key={id}
-                  aria-pressed={marked}
-                  onClick={() =>
-                    onChange({
-                      marks: marked ? seat.marks.filter((m) => m !== id) : [...seat.marks, id],
-                    })
-                  }
-                  className={choiceClass(marked)}
+                  aria-pressed={seat.ghostVoteUsed}
+                  onClick={() => onChange({ ghostVoteUsed: !seat.ghostVoteUsed })}
+                  className={choiceClass(seat.ghostVoteUsed)}
                 >
-                  {t(label)}
+                  {t("Ghost vote used")}
                 </button>
+              </Late>
+            )}
+            {(["good", "evil"] as const).map((lean) => (
+              <button
+                key={lean}
+                aria-pressed={seat.lean === lean}
+                onClick={() => onChange({ lean: seat.lean === lean ? null : lean })}
+                className={choiceClass(seat.lean === lean)}
+              >
+                {isMe
+                  ? lean === "good"
+                    ? t("Good")
+                    : t("Evil")
+                  : lean === "good"
+                    ? t("Seems good")
+                    : t("Seems evil")}
+              </button>
+            ))}
+          </div>
+
+          <div role="group" aria-label={t("Tonight or today")} className="flex flex-col gap-2">
+            <p className="font-medium">{t("Tonight or today")}</p>
+            <div className="flex flex-wrap gap-2">
+              {MARKS.map(({ id, label }) => {
+                const marked = seat.marks.includes(id);
+                return (
+                  <button
+                    key={id}
+                    aria-pressed={marked}
+                    onClick={() =>
+                      onChange({
+                        marks: marked ? seat.marks.filter((m) => m !== id) : [...seat.marks, id],
+                      })
+                    }
+                    className={choiceClass(marked)}
+                  >
+                    {t(label)}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <p aria-hidden className="font-medium">
+              {isMe ? t("You say you are") : t("Says they are")}
+            </p>
+            <CharacterSelect
+              label={isMe ? t("You say you are") : t("Says they are")}
+              script={book.script}
+              choices={choices}
+              value={claimOf(seat)}
+              onChange={(id) => onChange({ claims: withClaim(seat, phaseNow(book), id) })}
+            />
+          </div>
+
+          <NoteField
+            book={book}
+            label={t("Notes")}
+            heading="font-medium"
+            rows={3}
+            value={seat.note}
+            max={LIMITS.seatNote}
+            placeholder={
+              isMe ? t("What you've told people") : t("Claims, votes, who they talked to")
+            }
+            onChange={(note) => onChange({ note })}
+          />
+
+          <Timeline book={book} seat={seat} />
+
+          <section className="flex flex-col gap-4">
+            <h3 className="text-xl font-bold">{isMe ? t("Your character") : t("Could be")}</h3>
+            {TEAMS.map(({ id: team, label }) => {
+              const members = choices.filter((c) => c.team === team);
+              return (
+                members.length > 0 && (
+                  <div key={team} role="group" aria-label={t(label)}>
+                    <h4 className="mb-2 text-sm font-semibold text-muted">{t(label)}</h4>
+                    <div className="flex flex-wrap gap-2">
+                      {members.map((character) => {
+                        const picked = seat.characters.includes(character.id);
+                        return (
+                          <button
+                            key={character.id}
+                            aria-pressed={picked}
+                            onClick={() => toggle(character)}
+                            className={choiceClass(picked)}
+                          >
+                            {characterName(character)}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )
               );
             })}
-          </div>
-        </div>
+          </section>
 
-        <div className="flex flex-col gap-1.5">
-          <p aria-hidden className="font-medium">
-            {isMe ? t("You say you are") : t("Says they are")}
-          </p>
-          <CharacterSelect
-            label={isMe ? t("You say you are") : t("Says they are")}
-            script={book.script}
-            choices={choices}
-            value={claimOf(seat)}
-            onChange={(id) => onChange({ claims: withClaim(seat, phaseNow(book), id) })}
-          />
-        </div>
-
-        <NoteField
-          book={book}
-          label={t("Notes")}
-          heading="font-medium"
-          rows={3}
-          value={seat.note}
-          max={LIMITS.seatNote}
-          placeholder={isMe ? t("What you've told people") : t("Claims, votes, who they talked to")}
-          onChange={(note) => onChange({ note })}
-        />
-
-        <Timeline book={book} seat={seat} />
-
-        <section className="flex flex-col gap-4">
-          <h3 className="text-xl font-bold">{isMe ? t("Your character") : t("Could be")}</h3>
-          {TEAMS.map(({ id: team, label }) => {
-            const members = choices.filter((c) => c.team === team);
-            return (
-              members.length > 0 && (
-                <div key={team} role="group" aria-label={t(label)}>
-                  <h4 className="mb-2 text-sm font-semibold text-muted">{t(label)}</h4>
-                  <div className="flex flex-wrap gap-2">
-                    {members.map((character) => {
-                      const picked = seat.characters.includes(character.id);
-                      return (
-                        <button
-                          key={character.id}
-                          aria-pressed={picked}
-                          onClick={() => toggle(character)}
-                          className={choiceClass(picked)}
-                        >
-                          {characterName(character)}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              )
-            );
-          })}
-        </section>
-
-        <section className="flex flex-col gap-3">
-          <h3 className="text-xl font-bold">{t("Seat")}</h3>
-          <label className="flex flex-col gap-1.5 font-medium">
-            {t("Name")}
-            <input
-              value={seat.name}
-              maxLength={LIMITS.name}
-              autoComplete="off"
-              onChange={(event) => onChange({ name: event.target.value })}
-              className={`${inputClass} font-normal`}
-            />
-          </label>
-          <div className="flex flex-wrap gap-2">
-            {!isMe && (
-              <button onClick={onMe} className={quietButtonClass}>
-                {t("This is me")}
-              </button>
-            )}
-            <button
-              aria-pressed={seat.traveller}
-              onClick={() => onChange({ traveller: !seat.traveller, characters: [], claims: [] })}
-              className={choiceClass(seat.traveller)}
-            >
-              {t("Traveller")}
-            </button>
-            <button onClick={() => onMove(1)} className={quietButtonClass}>
-              {t("Move clockwise")}
-            </button>
-            <button onClick={() => onMove(-1)} className={quietButtonClass}>
-              {t("Move anticlockwise")}
-            </button>
-            {book.seats.length > 1 && (
-              <AskFirst
-                question={t("Remove {name} and your notes on them?", {
-                  name: seatName(book, seat),
-                })}
-                cancel={t("Cancel")}
-                onYes={onRemove}
-                className={`${quietButtonClass} text-danger`}
+          <section className="flex flex-col gap-3">
+            <h3 className="text-xl font-bold">{t("Seat")}</h3>
+            <label className="flex flex-col gap-1.5 font-medium">
+              {t("Name")}
+              <input
+                value={seat.name}
+                maxLength={LIMITS.name}
+                autoComplete="off"
+                onChange={(event) => onChange({ name: event.target.value })}
+                className={`${inputClass} font-normal`}
+              />
+            </label>
+            <div className="flex flex-wrap gap-2">
+              {!isMe && (
+                <button onClick={onMe} className={quietButtonClass}>
+                  {t("This is me")}
+                </button>
+              )}
+              <button
+                aria-pressed={seat.traveller}
+                onClick={() => onChange({ traveller: !seat.traveller, characters: [], claims: [] })}
+                className={choiceClass(seat.traveller)}
               >
-                {t("Remove")}
-              </AskFirst>
-            )}
-          </div>
-        </section>
-      </div>
+                {t("Traveller")}
+              </button>
+              <button onClick={() => onMove(1)} className={quietButtonClass}>
+                {t("Move clockwise")}
+              </button>
+              <button onClick={() => onMove(-1)} className={quietButtonClass}>
+                {t("Move anticlockwise")}
+              </button>
+              {book.seats.length > 1 && (
+                <AskFirst
+                  question={t("Remove {name} and your notes on them?", {
+                    name: seatName(book, seat),
+                  })}
+                  cancel={t("Cancel")}
+                  onYes={onRemove}
+                  className={`${quietButtonClass} text-danger`}
+                >
+                  {t("Remove")}
+                </AskFirst>
+              )}
+            </div>
+          </section>
+        </div>
+      </Together>
     </dialog>
   );
 }

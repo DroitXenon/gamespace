@@ -8,7 +8,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
   if (await getMember()) redirect("/");
   return (
     <main className="gutter mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-6 pt-[max(2rem,env(safe-area-inset-top))] pb-[max(2rem,env(safe-area-inset-bottom))]">
-      <p className="display text-center text-lg">Gamespace</p>
+      <p data-brand className="display self-center text-lg">Gamespace</p>
       {children}
     </main>
   );

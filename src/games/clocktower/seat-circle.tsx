@@ -1,5 +1,6 @@
 "use client";
 
+import { Late, useNews } from "@/components/motion";
 import { SEAT, seatLayout } from "./circle";
 import { claimOf, MARKS, seatName, tally, type Notebook, type Seat } from "./notebook";
 import { nameOfId, t } from "./t";
@@ -25,11 +26,12 @@ function describe(book: Notebook, seat: Seat, characters: string) {
 export function SeatCircle({ book, onPick }: { book: Notebook; onPick: (id: string) => void }) {
   const { height, seats } = seatLayout(book.seats.length);
   const { alive, votesNeeded, ghostVotes } = tally(book.seats);
+  const living = useNews<HTMLSpanElement>(alive, "pop");
   return (
     <div className="relative mx-auto w-full max-w-md" style={{ height }}>
       <div className="absolute inset-0 m-auto flex h-fit w-32 flex-col text-center">
         <p>
-          <span className="text-3xl font-extrabold">{alive}</span>
+          <span ref={living} className="inline-block text-3xl font-extrabold">{alive}</span>
           {t(" alive")}
         </p>
         <p className="text-sm text-muted">
@@ -47,7 +49,9 @@ export function SeatCircle({ book, onPick }: { book: Notebook; onPick: (id: stri
           const names = seat.characters.map((id) => nameOfId(book.script, id));
           const claim = claimOf(seat);
           return (
-            <li
+            <Late
+              as="li"
+              how="pop"
               key={seat.id}
               className="absolute -translate-1/2 transition-[left,top] duration-300"
               style={{
@@ -71,21 +75,23 @@ export function SeatCircle({ book, onPick }: { book: Notebook; onPick: (id: stri
                     .slice(0, 2)
                     .join("")}
                   {seat.dead && (
-                    <svg
-                      viewBox="0 0 44 44"
-                      className="absolute inset-0"
-                      stroke="currentColor"
-                      strokeWidth="3"
-                    >
-                      <path d="M7 37L37 7" />
-                    </svg>
+                    <Late as="span" how="stroke" className="absolute inset-0">
+                      <svg viewBox="0 0 44 44" stroke="currentColor" strokeWidth="3">
+                        <path pathLength={1} d="M7 37L37 7" />
+                      </svg>
+                    </Late>
                   )}
                   {seat.marks.length > 0 && (
-                    <span className="absolute -right-3 -bottom-1 rounded-full bg-ink px-1.5 text-xs leading-5 text-ground">
+                    <Late
+                      as="span"
+                      how="pop"
+                      key={seat.marks.join()}
+                      className="absolute -right-3 -bottom-1 rounded-full bg-ink px-1.5 text-xs leading-5 text-ground"
+                    >
                       {MARKS.filter(({ id }) => seat.marks.includes(id))
                         .map(({ badge }) => t(badge))
                         .join("")}
-                    </span>
+                    </Late>
                   )}
                 </span>
                 <span
@@ -103,7 +109,7 @@ export function SeatCircle({ book, onPick }: { book: Notebook; onPick: (id: stri
                         : ""}
                 </span>
               </button>
-            </li>
+            </Late>
           );
         })}
       </ol>

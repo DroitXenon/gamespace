@@ -1,6 +1,8 @@
 "use client";
 
+import { unstable_rethrow } from "next/navigation";
 import { AskFirst } from "@/components/ask-first";
+import { Late, Together, useTrip } from "@/components/motion";
 import { useState, useTransition } from "react";
 import { deleteNotebook, renameNotebook } from "./actions";
 import { CharacterList } from "./character-list";
@@ -165,24 +167,25 @@ function Notes({ book, update }: { book: Notebook; update: Update }) {
   return (
     <div className="flex flex-col gap-5">
       {book.log.map((entry, i) => (
-        <NoteField
-          key={i}
-          book={book}
-          label={phaseLabel(i)}
-          rows={3}
-          value={entry}
-          max={LIMITS.log}
-          tools={active === i}
-          onFocus={() => setActive(i)}
-          placeholder={
-            i % 2 === 0
-              ? t("Who you chose, what you learned")
-              : t("Claims, nominations, votes, executions")
-          }
-          onChange={(text) =>
-            update((b) => ({ ...b, log: b.log.map((old, n) => (n === i ? text : old)) }))
-          }
-        />
+        <Late key={i}>
+          <NoteField
+            book={book}
+            label={phaseLabel(i)}
+            rows={3}
+            value={entry}
+            max={LIMITS.log}
+            tools={active === i}
+            onFocus={() => setActive(i)}
+            placeholder={
+              i % 2 === 0
+                ? t("Who you chose, what you learned")
+                : t("Claims, nominations, votes, executions")
+            }
+            onChange={(text) =>
+              update((b) => ({ ...b, log: b.log.map((old, n) => (n === i ? text : old)) }))
+            }
+          />
+        </Late>
       ))}
       <div className="flex flex-wrap gap-2">
         {book.log.length < MAX_LOG && (
@@ -243,7 +246,7 @@ function RenameNotebook({ id, title }: { id: string; title: string }) {
           }
         });
       }}
-      className="flex w-full flex-col gap-3"
+      className="rise flex w-full flex-col gap-3"
     >
       <input
         autoFocus
@@ -280,21 +283,25 @@ function RenameNotebook({ id, title }: { id: string; title: string }) {
 function DeleteNotebook({ id }: { id: string }) {
   const [error, setError] = useState<string>();
   const [pending, start] = useTransition();
+  const startTrip = useTrip(pending);
   return (
     <div>
       <AskFirst
         question={t("Delete this notebook for good?")}
         cancel={t("Cancel")}
         disabled={pending}
-        onYes={() =>
+        onYes={() => {
+          startTrip("back");
           start(async () => {
             try {
               setError((await deleteNotebook(id))?.error);
-            } catch {
+            } catch (problem) {
+              // Success comes here too: the redirect is thrown.
+              unstable_rethrow(problem);
               setError(t("Could not delete it. Check your connection."));
             }
-          })
-        }
+          });
+        }}
         className={`${quietButtonClass} text-danger`}
       >
         {pending ? t("Deleting...") : t("Delete notebook")}
@@ -346,19 +353,21 @@ export function NotebookView(props: {
         <SaveLine status={status} retry={retry} overwrite={overwrite} />
       )}
       <div key={tab} className={`flex flex-col gap-5 ${moved ? "rise" : ""}`}>
-        {tab === "Players" && <Players book={book} update={update} />}
-        {tab === "Votes" && <Votes book={book} update={update} />}
-        {tab === "Notes" && <Notes book={book} update={update} />}
-        {tab === "Script" && (
-          <>
-            <p className="font-semibold break-words">{scriptName(book.script.name)}</p>
-            <ScriptReference script={book.script} />
-          </>
-        )}
-        {tab === "Characters" && (
-          <CharacterList characters={charactersOf(book.script)} suspects={suspects} />
-        )}
-        {tab === "Rules" && <RuleList />}
+        <Together>
+          {tab === "Players" && <Players book={book} update={update} />}
+          {tab === "Votes" && <Votes book={book} update={update} />}
+          {tab === "Notes" && <Notes book={book} update={update} />}
+          {tab === "Script" && (
+            <>
+              <p className="font-semibold break-words">{scriptName(book.script.name)}</p>
+              <ScriptReference script={book.script} />
+            </>
+          )}
+          {tab === "Characters" && (
+            <CharacterList characters={charactersOf(book.script)} suspects={suspects} />
+          )}
+          {tab === "Rules" && <RuleList />}
+        </Together>
       </div>
       {id !== EXAMPLE_ID && (
         <div className="flex flex-wrap items-start gap-2 border-t border-line/40 pt-4">

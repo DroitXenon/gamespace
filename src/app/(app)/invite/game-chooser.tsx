@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Late } from "@/components/motion";
 import { posterGrey } from "@/components/poster-art";
 import { orderBadge } from "./order-badge";
 
@@ -32,7 +33,11 @@ export function GameChooser({ games, playing }: { games: GameChoice[]; playing: 
               className={`relative min-w-0 rounded-xl ring-inset ${posterGrey} aria-pressed:ring-2 aria-pressed:ring-smash`}
             >
               {tile}
-              {order > 0 && <span className={orderBadge}>{order}</span>}
+              {order > 0 && (
+                <Late as="span" how="pop" className={orderBadge}>
+                  {order}
+                </Late>
+              )}
             </button>
           );
         })}

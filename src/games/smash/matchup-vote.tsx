@@ -41,6 +41,7 @@ export function MatchupVote({ fighter, mine }: { fighter: Fighter; mine: Record<
       </div>
       {opponent && (
         <div
+          key={opponent}
           role="group"
           aria-label={`Rating for ${fighter.name}`}
           className="rise flex flex-col gap-2"

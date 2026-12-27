@@ -10,7 +10,7 @@ export function WeChatGate() {
       <svg
         aria-hidden
         viewBox="0 0 48 48"
-        className="absolute top-[max(1rem,env(safe-area-inset-top))] right-4 size-16 fill-none stroke-smash"
+        className="art-point absolute top-[max(1rem,env(safe-area-inset-top))] right-4 size-16 fill-none stroke-smash"
         strokeWidth="4"
         strokeLinecap="round"
         strokeLinejoin="round"

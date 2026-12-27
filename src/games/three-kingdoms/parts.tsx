@@ -78,7 +78,7 @@ export function Card(props: {
         <svg
           viewBox="0 0 12 8"
           aria-hidden
-          className="w-3 shrink-0 fill-none stroke-muted group-open:rotate-180"
+          className="w-3 shrink-0 fill-none stroke-muted transition-transform duration-200 group-open:rotate-180"
           strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"

@@ -9,20 +9,31 @@
  *
  * The button at the top of each page (`data-pill`) stays through the change as well: "All games"
  * shrinks into "Back" and grows out of it again.
+ *
+ * Logging in or out carries the site's name (`data-brand`) between the login page and the header.
  */
 
 const TIME = 380;
+const BRAND_TIME = 560;
 const EASE = "cubic-bezier(0.3, 0.9, 0.25, 1)";
 
 type Picture = HTMLElement | SVGElement;
 type Copy = { copy: Picture; at: DOMRect };
 type Pill = { old: Copy; copies: Picture[]; hidden: HTMLElement[]; landing: boolean };
+type Brand = {
+  from: HTMLElement;
+  old: Copy;
+  hidden: HTMLElement[];
+  copies: Picture[];
+  landing: boolean;
+};
 type Flight = { name: string; old: Copy; copies: Picture[]; hidden?: Picture; landing: boolean };
 
 let layer: HTMLElement | null = null;
 let hero: HTMLElement | null | undefined;
 let flight: Flight | undefined;
 let pill: Pill | undefined;
+let brand: Brand | undefined;
 
 export const setFlightLayer = (element: HTMLElement | null) => {
   layer = element;
@@ -72,8 +83,8 @@ function onto(over: DOMRect, at: DOMRect) {
   return `translate(${x}px, ${y}px) scale(${scale})`;
 }
 
-const move = ({ copy }: Copy, transform: [string, string]) =>
-  copy.animate({ transform }, { duration: TIME, easing: EASE, fill: "both" });
+const move = ({ copy }: Copy, transform: [string, string], duration = TIME) =>
+  copy.animate({ transform }, { duration, easing: EASE, fill: "both" });
 const fade = ({ copy }: Copy, opacity: [number, number], duration: number) =>
   copy.animate({ opacity }, { duration, easing: "ease-out", fill: "both" });
 
@@ -86,8 +97,18 @@ export function chooseHero(link: HTMLElement, back: boolean) {
 }
 
 /** Called as the old page starts to dim. The copy stays bright above it. */
-export function liftOff() {
+export function liftOff(withBrand = false) {
   if (!layer || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const name = withBrand && document.querySelector<HTMLElement>("[data-brand]");
+  if (name) {
+    const old = copyOf(name);
+    // So that looking for its next place never finds the copy.
+    old.copy.removeAttribute("data-brand");
+    brand = { from: name, old, copies: [old.copy], hidden: [name], landing: false };
+    name.style.visibility = "hidden";
+    // Its place is in the header, so for once the copies have to pass above that.
+    layer.style.zIndex = "40";
+  }
   const button = document.querySelector<HTMLElement>("[data-page] [data-pill]");
   if (button) {
     const old = copyOf(button);
@@ -105,8 +126,27 @@ export const inFlight = () => flight !== undefined;
 
 /** Called once the new page is in place, before it is drawn. */
 export function land(back: boolean) {
+  landBrand();
   landPill(back);
   landDrawing();
+}
+
+function landBrand() {
+  if (!brand || brand.landing) return;
+  const mine = brand;
+  const target = document.querySelector<HTMLElement>("[data-brand]");
+  // Still on a login page, so the name never left.
+  if (!target || target === mine.from) return clearBrand();
+  mine.landing = true;
+  const next = copyOf(target);
+  mine.copies.push(next.copy);
+  target.style.visibility = "hidden";
+  mine.hidden.push(target);
+  mine.old.copy.remove();
+  const done = () => {
+    if (brand === mine) clearBrand();
+  };
+  move(next, [onto(mine.old.at, next.at), "none"], BRAND_TIME).finished.then(done, done);
 }
 
 /** One button changes size, colour and place while its old words roll away and the new roll in. */
@@ -200,6 +240,14 @@ function landDrawing() {
 export function clearFlight(force = true) {
   if (force || !flight?.landing) clearDrawing();
   if (force || !pill?.landing) clearPill();
+  if (force || !brand?.landing) clearBrand();
+}
+
+function clearBrand() {
+  brand?.hidden.forEach((name) => name.style.removeProperty("visibility"));
+  brand?.copies.forEach((copy) => copy.remove());
+  brand = undefined;
+  layer?.style.removeProperty("z-index");
 }
 
 function clearDrawing() {

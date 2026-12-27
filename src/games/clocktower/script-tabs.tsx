@@ -1,5 +1,6 @@
 "use client";
 
+import { Late } from "@/components/motion";
 import { useState } from "react";
 import { CharacterList } from "./character-list";
 import { choiceClass } from "./parts";
@@ -24,11 +25,13 @@ export function ScriptTabs({ script }: { script: Script }) {
           </button>
         ))}
       </div>
-      {tab === "Script" ? (
-        <ScriptReference script={script} />
-      ) : (
-        <CharacterList characters={charactersOf(script)} />
-      )}
+      <Late key={tab}>
+        {tab === "Script" ? (
+          <ScriptReference script={script} />
+        ) : (
+          <CharacterList characters={charactersOf(script)} />
+        )}
+      </Late>
     </>
   );
 }

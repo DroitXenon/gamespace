@@ -1,6 +1,6 @@
 "use client";
 
-import { useRemembered } from "@/components/motion";
+import { useNews, useRemembered } from "@/components/motion";
 import { KINGDOMS, PACKS, searchHeroes, type Hero, type Kingdom, type Pack } from "./heroes";
 import { buttonClass, Card, KingdomBadge, Skills, skillNames } from "./parts";
 
@@ -63,6 +63,7 @@ export function HeroList({ onPick }: Props) {
   const shown = searchHeroes(query).filter(
     (hero) => (!kingdom || hero.kingdom === kingdom) && (!pack || hero.pack === pack),
   );
+  const list = useNews<HTMLUListElement>(`${kingdom} ${pack}`);
   const few = shown.length <= FEW;
   return (
     <section className="flex flex-col gap-3">
@@ -82,7 +83,7 @@ export function HeroList({ onPick }: Props) {
       <p role="status" className="text-sm text-muted">
         {shown.length > 0 ? `${shown.length} 名武将` : "没有符合的武将"}
       </p>
-      <ul className="flex flex-col gap-2">
+      <ul ref={list} className="flex flex-col gap-2">
         {shown.map((hero) => (
           // The key changes with `few`, so a card opened by a search closes again after it.
           <li key={`${hero.id}-${few}`}>

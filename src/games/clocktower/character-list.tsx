@@ -1,5 +1,6 @@
 "use client";
 
+import { useNews } from "@/components/motion";
 import { useState } from "react";
 import { CHARACTER_SETS, isEvil, TEAMS, wikiUrl, type Character, type Team } from "./characters";
 import { CharacterIcon } from "./icon";
@@ -94,6 +95,7 @@ export function CharacterList(props: {
   const [team, setTeam] = useState<Team | null>(null);
   const [set, setSet] = useState<string | null>(null);
 
+  const results = useNews<HTMLDivElement>(`${team} ${set}`);
   const word = search.trim().toLowerCase();
   const shown = characters.filter(
     (c) =>
@@ -123,25 +125,27 @@ export function CharacterList(props: {
           onChange={setTeam}
         />
       </div>
-      {shown.length === 0 && <p className="text-muted">{t("No characters match.")}</p>}
-      {TEAMS.map(({ id, label }) => {
-        const members = shown.filter((c) => c.team === id);
-        return (
-          members.length > 0 && (
-            <section key={id} className="flex flex-col gap-3">
-              <h2 className={`text-2xl font-bold ${teamColour(members[0])}`}>
-                {t(label)}{" "}
-                <span className="text-base font-normal text-muted">{members.length}</span>
-              </h2>
-              <ul className="flex flex-col gap-2">
-                {members.map((c) => (
-                  <Row key={c.id} character={c} suspects={suspects[c.id]} />
-                ))}
-              </ul>
-            </section>
-          )
-        );
-      })}
+      <div ref={results} className="flex flex-col gap-6">
+        {shown.length === 0 && <p className="text-muted">{t("No characters match.")}</p>}
+        {TEAMS.map(({ id, label }) => {
+          const members = shown.filter((c) => c.team === id);
+          return (
+            members.length > 0 && (
+              <section key={id} className="flex flex-col gap-3">
+                <h2 className={`text-2xl font-bold ${teamColour(members[0])}`}>
+                  {t(label)}{" "}
+                  <span className="text-base font-normal text-muted">{members.length}</span>
+                </h2>
+                <ul className="flex flex-col gap-2">
+                  {members.map((c) => (
+                    <Row key={c.id} character={c} suspects={suspects[c.id]} />
+                  ))}
+                </ul>
+              </section>
+            )
+          );
+        })}
+      </div>
     </div>
   );
 }

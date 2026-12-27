@@ -4,6 +4,7 @@ import { startTransition, useActionState, useEffect, useRef, useState } from "re
 import { Avatar } from "@/components/avatar";
 import { Choice, Dropdown } from "@/components/dropdown";
 import { PinField, primaryButton } from "@/components/form";
+import { useTrip } from "@/components/motion";
 import type { LoginChoice } from "@/lib/members";
 import { logIn } from "../actions";
 
@@ -16,10 +17,20 @@ export function LoginForm(props: {
   const { members, night } = props;
   const [chosenId, setChosenId] = useState("");
   const [enteringPin, setEnteringPin] = useState(false);
+  const [returned, setReturned] = useState(false);
   const chosen = members.find((member) => member.id === chosenId);
 
   if (chosen && enteringPin) {
-    return <PinStep member={chosen} night={night} onBack={() => setEnteringPin(false)} />;
+    return (
+      <PinStep
+        member={chosen}
+        night={night}
+        onBack={() => {
+          setEnteringPin(false);
+          setReturned(true);
+        }}
+      />
+    );
   }
   if (members.length === 0) {
     return (
@@ -35,7 +46,7 @@ export function LoginForm(props: {
         event.preventDefault();
         setEnteringPin(true);
       }}
-      className="flex flex-col gap-5"
+      className={`flex flex-col gap-5 ${returned ? "rise" : ""}`}
     >
       <h1 className="display text-center text-4xl">Who are you?</h1>
       <div className="relative grid">
@@ -67,6 +78,7 @@ export function LoginForm(props: {
 function PinStep(props: { member: LoginChoice; night: string | null; onBack: () => void }) {
   const { member, night, onBack } = props;
   const [state, action, pending] = useActionState(logIn, null);
+  const startTrip = useTrip(pending);
   const form = useRef<HTMLFormElement>(null);
 
   // A wrong PIN is always retyped from the start.
@@ -87,6 +99,7 @@ function PinStep(props: { member: LoginChoice; night: string | null; onBack: () 
         event.preventDefault();
         if (pending) return;
         const data = new FormData(event.currentTarget);
+        startTrip("in");
         startTransition(() => action(data));
       }}
       className="rise flex flex-col gap-5"

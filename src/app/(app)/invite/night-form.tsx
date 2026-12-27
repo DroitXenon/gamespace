@@ -31,7 +31,7 @@ export function NightForm(props: {
 }) {
   const { action, submit, people, invited = [], places, games, playing = [], values } = props;
   return (
-    <ActionForm action={action} submit={submit} pendingLabel="Saving...">
+    <ActionForm leads="back" action={action} submit={submit} pendingLabel="Saving...">
       <input
         type="hidden"
         name="zone"

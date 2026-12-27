@@ -1,6 +1,8 @@
 "use client";
 
+import { Late, useNews, useTrip } from "@/components/motion";
 import { useState, useTransition } from "react";
+import { unstable_rethrow } from "next/navigation";
 import { createNotebook } from "./actions";
 import { BASE_SCRIPTS, TEAMS, type BaseScript } from "./characters";
 import { LIMITS, MAX_PLAYERS, MAX_TRAVELLERS, MIN_PLAYERS, newSeat, teamCounts } from "./notebook";
@@ -16,6 +18,7 @@ function Stepper(props: {
   onChange: (value: number) => void;
 }) {
   const { label, value, min, max, onChange } = props;
+  const number = useNews<HTMLOutputElement>(value, "pop");
   const button = `${quietButtonClass} w-12 px-0 text-xl`;
   return (
     <div role="group" aria-label={label} className="flex items-center justify-between gap-3">
@@ -30,7 +33,7 @@ function Stepper(props: {
         >
           -
         </button>
-        <output className="w-9 text-center text-2xl font-extrabold">{value}</output>
+        <output ref={number} className="w-9 text-center text-2xl font-extrabold">{value}</output>
         <button
           type="button"
           aria-label={t("More {label}", { label })}
@@ -46,10 +49,11 @@ function Stepper(props: {
 }
 
 export function TeamCounts({ players }: { players: number }) {
+  const list = useNews<HTMLDListElement>(players);
   const counts = teamCounts(players);
   if (!counts) return null;
   return (
-    <dl className="grid grid-cols-4 gap-1.5 text-center">
+    <dl ref={list} className="grid grid-cols-4 gap-1.5 text-center">
       {TEAMS.map(({ id, label }) => {
         const count = counts[id as keyof typeof counts];
         return (
@@ -84,6 +88,7 @@ export function NewForm({ myName }: { myName: string }) {
   const [custom, setCustom] = useState("");
   const [error, setError] = useState<string>();
   const [pending, start] = useTransition();
+  const startTrip = useTrip(pending);
   const parsed = choice === "custom" && custom.trim() ? parseScriptFile(custom) : null;
 
   const parseError = parsed?.error && t(parsed.error.text, parsed.error.values);
@@ -98,6 +103,7 @@ export function NewForm({ myName }: { myName: string }) {
       newSeat(`s${i + 1}`, names[i] ?? "", i >= players),
     );
     setError(undefined);
+    startTrip("forward");
     start(async () => {
       try {
         const result = await createNotebook(title.trim() || now(), {
@@ -110,7 +116,9 @@ export function NewForm({ myName }: { myName: string }) {
           bluffs: [],
         });
         setError(result?.error);
-      } catch {
+      } catch (problem) {
+        // Success comes here too: the redirect is thrown.
+        unstable_rethrow(problem);
         setError(t("Could not reach the server. Check your connection and try again."));
       }
     });
@@ -140,7 +148,7 @@ export function NewForm({ myName }: { myName: string }) {
           ))}
         </div>
         {choice === "custom" && (
-          <div className="flex flex-col gap-3">
+          <div className="rise flex flex-col gap-3">
             <label htmlFor="script-file" className="font-medium">
               {t("Choose the script's JSON file")}
             </label>
@@ -213,7 +221,7 @@ export function NewForm({ myName }: { myName: string }) {
         </h2>
         <ol className="flex flex-col gap-2">
           {Array.from({ length: players + travellers }, (_, i) => (
-            <li key={i} className="flex items-center gap-3">
+            <Late as="li" key={i} className="flex items-center gap-3">
               <span aria-hidden className="w-6 text-right font-bold text-muted">
                 {i + 1}
               </span>
@@ -233,7 +241,7 @@ export function NewForm({ myName }: { myName: string }) {
                 }}
                 className={inputClass}
               />
-            </li>
+            </Late>
           ))}
         </ol>
       </section>

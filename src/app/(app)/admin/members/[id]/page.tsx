@@ -70,6 +70,7 @@ export default async function AdminMemberPage({ params }: { params: Promise<{ id
           <div className="flex flex-col gap-2">
             <DangerButton
               question={`Delete ${member.name}'s account? This also deletes their Smash main, votes, guides and combos, and their Clocktower notebooks. You can't undo it.`}
+              leadsBack
               action={deleteMember.bind(null, id)}
             >
               Delete account

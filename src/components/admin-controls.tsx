@@ -1,8 +1,10 @@
 "use client";
 
+import { unstable_rethrow } from "next/navigation";
 import { useOptimistic, useState, useTransition } from "react";
 import type { FormState } from "@/lib/form-state";
 import { AskFirst } from "./ask-first";
+import { useTrip } from "./motion";
 
 const UNREACHABLE = { error: "Could not reach the server. Try again." };
 
@@ -63,11 +65,14 @@ export function DangerButton(props: {
   action: () => Promise<FormState>;
   /** Says which one, for screen readers, when many buttons share a text. */
   label?: string;
+  /** It ends on the page this one was opened from. */
+  leadsBack?: boolean;
   children: React.ReactNode;
 }) {
-  const { question, action, label, children } = props;
+  const { question, action, label, leadsBack, children } = props;
   const [error, setError] = useState<string>();
   const [pending, start] = useTransition();
+  const startTrip = useTrip(pending);
   return (
     <>
       <AskFirst
@@ -75,12 +80,17 @@ export function DangerButton(props: {
         cancel="Cancel"
         label={label}
         disabled={pending}
-        onYes={() =>
+        onYes={() => {
+          if (leadsBack) startTrip("back");
           start(async () => {
-            const reply = await action().catch(() => UNREACHABLE);
+            const reply = await action().catch((problem) => {
+              // Success comes here too: the redirect is thrown.
+              unstable_rethrow(problem);
+              return UNREACHABLE;
+            });
             setError(reply?.error);
-          })
-        }
+          });
+        }}
         className="min-h-11 self-start rounded-full border border-line px-4 font-semibold text-danger active:bg-surface disabled:opacity-60"
       >
         {children}

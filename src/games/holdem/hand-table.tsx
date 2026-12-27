@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { useRemembered } from "@/components/motion";
+import { useNews, useRemembered } from "@/components/motion";
 import { DealtCards } from "./dealt-cards";
 import { HANDS } from "./hands";
 
@@ -11,6 +11,7 @@ export function HandTable() {
   const [deals, setDeals] = useState(0);
   const stage = useRef<HTMLDivElement>(null);
   const hand = HANDS[picked];
+  const words = useNews<HTMLDivElement>(picked);
 
   function deal(index: number) {
     setPicked(index);
@@ -32,7 +33,7 @@ export function HandTable() {
           {picked + 1} of {HANDS.length}
         </p>
         <DealtCards key={deals} cards={hand.cards} dealt={deals > 0} />
-        <div aria-live="polite">
+        <div ref={words} aria-live="polite">
           <h2 className="display text-[clamp(1.5rem,7.6vw,2.75rem)]">{hand.name}</h2>
           <p className="mx-auto mt-1.5 min-h-12 max-w-80 sm:max-w-none">{hand.about}</p>
         </div>
@@ -53,7 +54,7 @@ export function HandTable() {
               <span className="flex-1">{name}</span>
               <span aria-hidden className="h-2 w-[30%] rounded-full bg-[#8888]">
                 <span
-                  className="block h-full rounded-full bg-[#f2c94f] group-aria-pressed:bg-on-art"
+                  className="bar block h-full rounded-full bg-[#f2c94f] group-aria-pressed:bg-on-art"
                   style={{ width: `${(HANDS.length - i) * 10}%` }}
                 />
               </span>
