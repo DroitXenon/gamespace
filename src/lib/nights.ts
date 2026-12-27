@@ -13,6 +13,8 @@ export type NightDetails = {
   /** Where the night is. Everyone sees the clock time there, wherever they are. */
   zone: string;
   place: string;
+  /** For maps and calendars. */
+  address: string | null;
   note: string | null;
   /** Slugs, in the order they will be played. */
   games: string[];
@@ -114,6 +116,7 @@ export function parseNight(
 ): { night?: NightDetails; error?: string } {
   const text = (name: string) => String(form.get(name) ?? "").trim();
   const place = text("place");
+  const address = text("address");
   const note = text("note");
   const zone = text("zone");
   const at = momentOf(text("date"), text("time"), zone);
@@ -121,11 +124,19 @@ export function parseNight(
   if (at.getTime() < now.getTime() - NIGHT_LASTS) return { error: "That date has already passed." };
   if (at.getTime() > now.getTime() + 366 * DAY) return { error: "Choose a date within a year." };
   if (!place || place.length > 80) return { error: "Enter a place of up to 80 characters." };
+  if (address.length > 200) return { error: "Keep the address under 200 characters." };
   if (note.length > 200) return { error: "Keep the note under 200 characters." };
   const playing = [...new Set(form.getAll("game").map(String))].filter((slug) =>
     games.includes(slug),
   );
   return {
-    night: { startsAt: at.toISOString(), zone, place, note: note || null, games: playing },
+    night: {
+      startsAt: at.toISOString(),
+      zone,
+      place,
+      address: address || null,
+      note: note || null,
+      games: playing,
+    },
   };
 }

@@ -6,7 +6,14 @@ import type { Person } from "@/lib/nights";
 import { GameChooser, type GameChoice } from "./game-chooser";
 import { GuestPicker } from "./guest-picker";
 
-type Values = { date: string; time: string; zone: string; place: string; note: string | null };
+type Values = {
+  date: string;
+  time: string;
+  zone: string;
+  place: string;
+  address: string | null;
+  note: string | null;
+};
 
 /** Without `values` it is a new night, at the time on this phone's own clock. */
 export function NightForm(props: {
@@ -43,6 +50,16 @@ export function NightForm(props: {
         autoComplete="off"
         maxLength={80}
         defaultValue={values?.place}
+        hint="A short name, like Justin's place."
+      />
+      <Field
+        name="address"
+        label="Address (optional)"
+        required={false}
+        autoComplete="off"
+        maxLength={200}
+        defaultValue={values?.address ?? ""}
+        hint="Guests can open it in Maps."
       />
       <GameChooser games={games} playing={playing} />
       <Field

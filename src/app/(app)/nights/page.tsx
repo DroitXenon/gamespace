@@ -6,8 +6,11 @@ import { DateTile } from "@/components/night-parts";
 import { posterGrey } from "@/components/poster-art";
 import { findGame } from "@/games/registry";
 import { isAdmin, requireMember } from "@/lib/auth";
+import { calendarPath } from "@/lib/calendar-key";
+import { googleCalendarLink, mapLinks } from "@/lib/night-links";
 import { listNights } from "@/lib/night-store";
 import { ANSWERS, answerOf, whenOf, type Night } from "@/lib/nights";
+import { NightLinks } from "./night-links";
 import { orderBadge } from "./order-badge";
 import { GameTile } from "./game-tile";
 import { ReplyButtons } from "./reply-buttons";
@@ -79,6 +82,7 @@ function NightCard(props: { night: Night; memberId: string; isAdmin: boolean }) 
             , {when.time}
           </h2>
           <p className="break-words text-muted">{night.place}</p>
+          {night.address && <p className="text-sm break-words text-muted">{night.address}</p>}
         </div>
         {isAdmin && (
           <NavLink
@@ -89,6 +93,14 @@ function NightCard(props: { night: Night; memberId: string; isAdmin: boolean }) 
           </NavLink>
         )}
       </div>
+      <NightLinks
+        calendar={calendarPath(night.id, memberId)}
+        googleCalendar={googleCalendarLink(
+          night,
+          night.games.flatMap((slug) => findGame(slug)?.name ?? []),
+        )}
+        maps={night.address ? mapLinks(night.address) : null}
+      />
       <Playing slugs={night.games} />
       {night.note && (
         <p className="rounded-xl bg-smash/15 px-4 py-3 leading-snug font-semibold break-words">

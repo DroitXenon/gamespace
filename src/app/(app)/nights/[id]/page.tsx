@@ -27,7 +27,14 @@ export default async function EditNightPage({ params }: { params: Promise<{ id: 
         playing={night.games}
         people={people}
         invited={guestsOf(night).map((guest) => guest.id)}
-        values={{ date, time, zone: night.zone, place: night.place, note: night.note }}
+        values={{
+          date,
+          time,
+          zone: night.zone,
+          place: night.place,
+          address: night.address,
+          note: night.note,
+        }}
       />
       <CancelNight id={id} />
     </AdminPage>

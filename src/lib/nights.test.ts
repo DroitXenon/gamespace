@@ -76,6 +76,7 @@ describe("parseNight", () => {
       startsAt: "2027-01-03T19:00:00.000Z",
       zone: "Europe/London",
       place: "Justin's",
+      address: null,
       note: null,
       games: [],
     });
@@ -93,6 +94,7 @@ describe("parseNight", () => {
     [{ date: "2028-06-01" }, /within a year/],
     [{ place: " " }, /place/],
     [{ place: "x".repeat(81) }, /place/],
+    [{ address: "x".repeat(201) }, /address/],
     [{ note: "x".repeat(201) }, /note/],
   ])("rejects %j", (changes, problem) => {
     expect(parse(changes as Record<string, string>).error).toMatch(problem);

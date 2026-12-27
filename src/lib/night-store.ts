@@ -32,7 +32,7 @@ export async function listNights(all: boolean): Promise<Night[]> {
   const supabase = all ? createAdminClient() : await createUserClient();
   const { data: rows, error } = await supabase
     .from("game_nights")
-    .select("id, starts_at, time_zone, place, note, games")
+    .select("id, starts_at, time_zone, place, address, note, games")
     .gte("starts_at", new Date(Date.now() - NIGHT_LASTS).toISOString())
     .order("starts_at");
   if (error?.code === NO_TABLE) return [];
@@ -66,12 +66,38 @@ export async function listNights(all: boolean): Promise<Night[]> {
       startsAt: row.starts_at,
       zone: row.time_zone,
       place: row.place,
+      address: row.address,
       note: row.note,
       games: row.games,
       answers,
       waiting,
     };
   });
+}
+
+/**
+ * One night, if this member is invited to it. For links that open without a login, so it reads with
+ * the secret key: check the link's key first.
+ */
+export async function nightForGuest(id: string, memberId: string): Promise<NightDetails | null> {
+  const { data, error } = await createAdminClient()
+    .from("game_nights")
+    .select(
+      "starts_at, time_zone, place, address, note, games, game_night_guests!inner(profile_id)",
+    )
+    .eq("id", id)
+    .eq("game_night_guests.profile_id", memberId)
+    .maybeSingle();
+  if (error) throw new Error(`Could not load game night: ${error.message}`);
+  if (!data) return null;
+  return {
+    startsAt: data.starts_at,
+    zone: data.time_zone,
+    place: data.place,
+    address: data.address,
+    note: data.note,
+    games: data.games,
+  };
 }
 
 /** Row level security limits this to the member's own place on the list. Null clears the answer. */
@@ -99,6 +125,7 @@ export async function saveNight(
     starts_at: night.startsAt,
     time_zone: night.zone,
     place: night.place,
+    address: night.address,
     note: night.note,
     games: night.games,
   };
