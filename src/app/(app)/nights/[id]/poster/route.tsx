@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
+import { createElement, isValidElement, type ReactNode } from "react";
 import { encode } from "uqr";
 import { findPlayable } from "@/games/playable";
 import { requireAdmin } from "@/lib/auth";
@@ -26,7 +27,37 @@ function qr(text: string) {
   return { path, size };
 }
 
-/** The invitation as a picture, for the host to send. Like the message, it leaves out the address. */
+/** A colour as the grey of the same brightness, lifted a little to stand out on the dark tiles. */
+function greyOf(hex: string) {
+  const full = hex.length === 4 ? hex.replace(/[\da-f]/gi, "$&$&") : hex;
+  const [red, green, blue] = [1, 3, 5].map((at) => parseInt(full.slice(at, at + 2), 16));
+  const light = (0.299 * red + 0.587 * green + 0.114 * blue) / 255;
+  const level = Math.round(255 * light ** 0.75);
+  return `rgb(${level},${level},${level})`;
+}
+
+/** The same drawing without colour. The poster's renderer has no greyscale filter, so it repaints. */
+function inGrey(node: ReactNode): ReactNode {
+  if (Array.isArray(node)) return node.map(inGrey);
+  if (!isValidElement<Record<string, unknown>>(node)) return node;
+  const { type, props, key } = node;
+  // The drawings are plain functions without hooks.
+  if (typeof type === "function") return inGrey((type as (props: unknown) => ReactNode)(props));
+  const painted = Object.entries(props).map(([name, value]) => [
+    name,
+    name === "children"
+      ? inGrey(value as ReactNode)
+      : typeof value === "string" && /^#([\da-f]{3}){1,2}$/i.test(value)
+        ? greyOf(value)
+        : value,
+  ]);
+  return createElement(type, { ...Object.fromEntries(painted), key });
+}
+
+/**
+ * The invitation as a black and white picture, for the host to send. Like the message, it leaves
+ * out the address.
+ */
 export async function GET(_: Request, { params }: { params: Promise<{ id: string }> }) {
   await requireAdmin();
   const { id } = await params;
@@ -56,15 +87,12 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
         justifyContent: "space-between",
         padding: EDGE,
         color: "#ffffff",
-        backgroundColor: "#050506",
-        backgroundImage: "linear-gradient(160deg, #3a2414 0%, #050506 45%)",
+        backgroundColor: "#000000",
         fontFamily: "Archivo",
       }}
     >
       <div style={{ display: "flex", flexDirection: "column" }}>
-        <div style={{ fontFamily: "Display", fontSize: 32, letterSpacing: -1, color: "#f7b267" }}>
-          GAMESPACE
-        </div>
+        <div style={{ fontFamily: "Display", fontSize: 32, letterSpacing: -1 }}>GAMESPACE</div>
         <div
           style={{
             display: "flex",
@@ -92,8 +120,8 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
             alignItems: "center",
             justifyContent: "center",
             borderRadius: 40,
-            color: "#0b0b12",
-            backgroundColor: "#f7b267",
+            color: "#000000",
+            backgroundColor: "#ffffff",
           }}
         >
           <span style={{ fontSize: 40 }}>{when.month.toUpperCase()}</span>
@@ -102,7 +130,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
           </span>
         </div>
         <div style={{ display: "flex", flexDirection: "column", flex: 1, minWidth: 0 }}>
-          <span style={{ fontSize: 44, color: "#b0b0ba" }}>{longDate(night)}</span>
+          <span style={{ fontSize: 44 }}>{longDate(night)}</span>
           <span style={{ fontFamily: "Display", fontSize: 84, lineHeight: 1.1, letterSpacing: -3 }}>
             {when.time}
           </span>
@@ -129,11 +157,11 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
                     paddingBottom: 26,
                     borderRadius: 36,
                     overflow: "hidden",
-                    backgroundImage: "linear-gradient(45deg, #1c1c20, #36363d)",
+                    backgroundImage: "linear-gradient(45deg, #1c1c1c, #363636)",
                   }}
                 >
                   {/* Taller than the drawing, so that the controller's cable reaches the top. */}
-                  <Art viewBox="-12 -18 124 124" width={230} height={230} />
+                  {inGrey(<Art viewBox="-12 -18 124 124" width={230} height={230} />)}
                   <span
                     style={{
                       height: 72,
@@ -161,16 +189,14 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
           viewBox={`0 0 ${code.size} ${code.size}`}
           style={{ borderRadius: 24, backgroundColor: "#ffffff" }}
         >
-          <path d={code.path} fill="#050506" shapeRendering="crispEdges" />
+          <path d={code.path} fill="#000000" shapeRendering="crispEdges" />
         </svg>
         <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
           <span style={{ fontFamily: "Display", fontSize: 50, letterSpacing: -2 }}>
-            ARE YOU IN?
+            SCAN THE CODE
           </span>
-          <span style={{ marginTop: 8, fontSize: 36, color: "#b0b0ba" }}>
-            Scan to reply, or go to
-          </span>
-          <span style={{ fontSize: 36, color: "#f7b267" }}>game.droitxenon.com</span>
+          <span style={{ marginTop: 8, fontSize: 34 }}>Or go to website in Safari or Chrome</span>
+          <span style={{ fontSize: 34 }}>game.droitxenon.com</span>
         </div>
       </div>
     </div>,
