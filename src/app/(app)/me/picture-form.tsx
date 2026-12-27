@@ -2,30 +2,9 @@
 
 import { useRef, useState, useTransition } from "react";
 import { Avatar } from "@/components/avatar";
+import { BAD_PICTURE, squarePicture } from "@/components/square-picture";
 import type { FormState } from "@/lib/form-state";
 import { removePicture, savePicture } from "./actions";
-
-const SIZE = 320;
-
-/** The middle square of a photo as a small JPEG. Redrawing also drops its location data. */
-async function squarePicture(file: File): Promise<Blob> {
-  const image = await createImageBitmap(file);
-  const side = Math.min(image.width, image.height);
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = SIZE;
-  const context = canvas.getContext("2d");
-  if (!context) throw new Error("No canvas");
-  context.fillStyle = "white";
-  context.fillRect(0, 0, SIZE, SIZE);
-  context.imageSmoothingQuality = "high";
-  const left = (image.width - side) / 2;
-  const top = (image.height - side) / 2;
-  context.drawImage(image, left, top, side, side, 0, 0, SIZE, SIZE);
-  image.close();
-  return new Promise((resolve, reject) =>
-    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("No picture"))), "image/jpeg", 0.85),
-  );
-}
 
 export function PictureForm({ name, url }: { name: string; url: string | null }) {
   const [state, setState] = useState<FormState>(null);
@@ -38,7 +17,7 @@ export function PictureForm({ name, url }: { name: string; url: string | null })
       try {
         picture = await squarePicture(file);
       } catch {
-        setState({ error: "Could not open that picture. Try a JPEG or PNG." });
+        setState({ error: BAD_PICTURE });
         return;
       }
       setState(await savePicture(picture));

@@ -3,9 +3,9 @@
 import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { Avatar } from "@/components/avatar";
 import { Choice, Dropdown } from "@/components/dropdown";
-import { ActionForm, PinField, primaryButton } from "@/components/form";
+import { PinField, primaryButton } from "@/components/form";
 import type { LoginChoice } from "@/lib/members";
-import { chooseFirstPin, logIn } from "../actions";
+import { logIn } from "../actions";
 
 /** Two steps: pick a name, then enter its PIN. */
 export function LoginForm(props: {
@@ -79,7 +79,6 @@ function PinStep(props: { member: LoginChoice; night: string | null; onBack: () 
       pin?.animate({ translate: ["0", "-8px", "8px", "-5px", "5px", "0"] }, 360);
   }, [state]);
 
-  if (state?.choosePin) return <ChoosePin member={member} night={night} />;
   return (
     <form
       ref={form}
@@ -123,32 +122,5 @@ function PinStep(props: { member: LoginChoice; night: string | null; onBack: () 
         {pending ? "Logging in..." : "Log in"}
       </button>
     </form>
-  );
-}
-
-/** After the starter PIN: no one is logged in until they have a PIN of their own. */
-function ChoosePin({ member, night }: { member: LoginChoice; night: string | null }) {
-  return (
-    <div className="rise flex flex-col gap-5">
-      <h1 className="display text-center text-4xl">Choose your PIN</h1>
-      <div className="flex items-center gap-3">
-        <Avatar name={member.name} url={member.avatarUrl} className="size-14 text-2xl" />
-        <p className="min-w-0 flex-1 truncate text-xl font-bold">{member.name}</p>
-      </div>
-      <p className="text-muted">
-        000000 only works once. Pick a PIN only you know: you&apos;ll use it to log in from now on.
-      </p>
-      <ActionForm action={chooseFirstPin} submit="Save and log in" pendingLabel="Saving...">
-        <input type="hidden" name="member" value={member.id} />
-        <input type="hidden" name="night" value={night ?? ""} />
-        <PinField
-          name="newPin"
-          label="New PIN"
-          hint="6 digits. No repeats or runs like 123456."
-          autoFocus
-        />
-        <PinField name="repeatPin" label="New PIN again" />
-      </ActionForm>
-    </div>
   );
 }
