@@ -6,9 +6,30 @@ import { createAdminClient, createUserClient } from "./supabase/server";
 /** The tables from migration 0009 are not there yet, so nothing is planned. */
 const NO_TABLE = "PGRST205";
 
-/** Nights still to come or going on, soonest first, with everyone's replies. */
-export async function listNights(): Promise<Night[]> {
-  const supabase = await createUserClient();
+const toPerson = (row: { id: string; display_name: string; avatar: string | null }): Person => ({
+  id: row.id,
+  name: row.display_name,
+  avatarUrl: avatarUrl(row.avatar),
+});
+
+/** Every member, to choose guests from. */
+export async function listPeople(): Promise<Person[]> {
+  const { data, error } = await (
+    await createUserClient()
+  )
+    .from("profiles")
+    .select("id, display_name, avatar")
+    .order("display_name");
+  if (error) throw new Error(`Could not load members: ${error.message}`);
+  return data.map(toPerson);
+}
+
+/**
+ * Nights still to come or going on, soonest first. Row level security leaves out the ones a member
+ * is not invited to; only pass `all` for the admin, who sees every night.
+ */
+export async function listNights(all: boolean): Promise<Night[]> {
+  const supabase = all ? createAdminClient() : await createUserClient();
   const { data: rows, error } = await supabase
     .from("game_nights")
     .select("id, starts_at, time_zone, place, note")
@@ -18,34 +39,27 @@ export async function listNights(): Promise<Night[]> {
   if (error) throw new Error(`Could not load game nights: ${error.message}`);
   if (rows.length === 0) return [];
 
-  const [replies, members] = await Promise.all([
+  const [guests, members] = await Promise.all([
     supabase
-      .from("game_night_replies")
+      .from("game_night_guests")
       .select("night_id, profile_id, answer")
       .in(
         "night_id",
         rows.map(({ id }) => id),
       )
       .order("updated_at"),
-    supabase.from("profiles").select("id, display_name, avatar").order("display_name"),
+    listPeople(),
   ]);
-  const problem = replies.error ?? members.error;
-  if (problem) throw new Error(`Could not load replies: ${problem.message}`);
+  if (guests.error) throw new Error(`Could not load guests: ${guests.error.message}`);
 
-  const people = new Map<string, Person>(
-    members.data!.map((row) => [
-      row.id,
-      { id: row.id, name: row.display_name, avatarUrl: avatarUrl(row.avatar) },
-    ]),
-  );
+  const people = new Map(members.map((person) => [person.id, person]));
   return rows.map((row) => {
     const answers: Night["answers"] = { yes: [], maybe: [], no: [] };
-    const waiting = new Map(people);
-    for (const { night_id, profile_id, answer } of replies.data!) {
+    const waiting: Person[] = [];
+    for (const { night_id, profile_id, answer } of guests.data) {
       const person = people.get(profile_id);
       if (night_id !== row.id || !person) continue;
-      answers[answer as Answer].push(person);
-      waiting.delete(profile_id);
+      (answer ? answers[answer as Answer] : waiting).push(person);
     }
     return {
       id: row.id,
@@ -54,28 +68,32 @@ export async function listNights(): Promise<Night[]> {
       place: row.place,
       note: row.note,
       answers,
-      waiting: [...waiting.values()],
+      waiting,
     };
   });
 }
 
-/** Row level security limits this to the member's own reply. Null clears it. */
+/** Row level security limits this to the member's own place on the list. Null clears the answer. */
 export async function saveReply(nightId: string, memberId: string, answer: Answer | null) {
-  const replies = (await createUserClient()).from("game_night_replies");
-  const { error } = answer
-    ? await replies.upsert({
-        night_id: nightId,
-        profile_id: memberId,
-        answer,
-        updated_at: new Date().toISOString(),
-      })
-    : await replies.delete().eq("night_id", nightId).eq("profile_id", memberId);
-  return !error;
+  const { data, error } = await (
+    await createUserClient()
+  )
+    .from("game_night_guests")
+    .update({ answer, updated_at: new Date().toISOString() })
+    .eq("night_id", nightId)
+    .eq("profile_id", memberId)
+    .select("night_id");
+  return !error && data.length > 0;
 }
 
 /** Callers must check requireAdmin() first. Without an id it adds a night. */
-export async function saveNight(night: NightDetails, id?: string): Promise<boolean> {
-  const nights = createAdminClient().from("game_nights");
+export async function saveNight(
+  night: NightDetails,
+  guests: string[],
+  id?: string,
+): Promise<boolean> {
+  const admin = createAdminClient();
+  const nights = admin.from("game_nights");
   const row = {
     starts_at: night.startsAt,
     time_zone: night.zone,
@@ -86,10 +104,29 @@ export async function saveNight(night: NightDetails, id?: string): Promise<boole
     ? await nights.update(row).eq("id", id).select("id")
     : await nights.insert(row).select("id");
   if (error) console.error("Could not save game night:", error.message);
-  return !error && data.length > 0;
+  if (error || data.length === 0) return false;
+
+  const nightId: string = data[0].id;
+  const list = admin.from("game_night_guests");
+  // Those already invited keep their answers.
+  const added = await list.upsert(
+    guests.map((profile_id) => ({ night_id: nightId, profile_id })),
+    { onConflict: "night_id,profile_id", ignoreDuplicates: true },
+  );
+  if (added.error) {
+    console.error("Could not invite guests:", added.error.message);
+    if (!id) await deleteNight(nightId);
+    return false;
+  }
+  if (!id) return true;
+  const removed = await list
+    .delete()
+    .eq("night_id", nightId)
+    .not("profile_id", "in", `(${guests.join(",")})`);
+  return !removed.error;
 }
 
-/** Callers must check requireAdmin() first. Everyone's replies go with it. */
+/** Callers must check requireAdmin() first. The guest list goes with it. */
 export async function deleteNight(id: string): Promise<boolean> {
   const { error } = await createAdminClient().from("game_nights").delete().eq("id", id);
   return !error;

@@ -6,10 +6,10 @@ import { isGameOpen } from "@/lib/settings";
 
 export default async function HomePage() {
   const member = await requireMember();
-  const [admin, open, [night]] = await Promise.all([
-    isAdmin(),
+  const admin = await isAdmin();
+  const [open, [night]] = await Promise.all([
     Promise.all(games.map((game) => isGameOpen(game.slug))),
-    listNights(),
+    listNights(admin),
   ]);
   const closed = games.filter((_, i) => !open[i]).map((game) => game.slug);
   return <GamePicker member={member} isAdmin={admin} closed={closed} night={night} />;

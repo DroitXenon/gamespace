@@ -18,6 +18,7 @@ export type NightDetails = {
 export type Night = NightDetails & {
   id: string;
   answers: Record<Answer, Person[]>;
+  /** Invited, but no answer yet. */
   waiting: Person[];
 };
 
@@ -29,6 +30,20 @@ export const NIGHT_LASTS = 8 * HOUR;
 export function answerOf(night: Night, memberId: string): Answer | null {
   const mine = ANSWERS.find(({ key }) => night.answers[key].some(({ id }) => id === memberId));
   return mine?.key ?? null;
+}
+
+export const guestsOf = ({ answers, waiting }: Night): Person[] => [
+  ...answers.yes,
+  ...answers.maybe,
+  ...answers.no,
+  ...waiting,
+];
+
+/** The ids to invite: the chosen members, and always the host. Null if nobody else was chosen. */
+export function parseGuests(form: FormData, members: Person[], hostId: string): string[] | null {
+  const chosen = new Set(form.getAll("guest"));
+  const guests = members.map(({ id }) => id).filter((id) => id !== hostId && chosen.has(id));
+  return guests.length > 0 ? [hostId, ...guests] : null;
 }
 
 /** The date and time a clock in `zone` shows, as "2027-01-03" and "19:00". */

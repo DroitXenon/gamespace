@@ -2,6 +2,8 @@
 
 import { ActionForm, Field } from "@/components/form";
 import type { FormState } from "@/lib/form-state";
+import type { Person } from "@/lib/nights";
+import { GuestPicker } from "./guest-picker";
 
 type Values = { date: string; time: string; zone: string; place: string; note: string | null };
 
@@ -9,9 +11,12 @@ type Values = { date: string; time: string; zone: string; place: string; note: s
 export function NightForm(props: {
   action: (state: FormState, form: FormData) => Promise<FormState>;
   submit: string;
+  /** Everyone who can be invited. The host always is, so leave them out. */
+  people: Person[];
+  invited?: string[];
   values?: Values;
 }) {
-  const { action, submit, values } = props;
+  const { action, submit, people, invited = [], values } = props;
   return (
     <ActionForm action={action} submit={submit} pendingLabel="Saving...">
       <input
@@ -45,6 +50,7 @@ export function NightForm(props: {
         defaultValue={values?.note ?? ""}
         hint="What you're playing, what to bring."
       />
+      <GuestPicker people={people} invited={invited} />
     </ActionForm>
   );
 }

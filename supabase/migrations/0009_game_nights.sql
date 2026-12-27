@@ -1,4 +1,5 @@
 -- Game nights. Only the server's secret key can write them, after checking for the admin.
+-- Only guests can see a night or who else is invited.
 create table public.game_nights (
   id uuid primary key default gen_random_uuid(),
   starts_at timestamptz not null,
@@ -10,34 +11,42 @@ create table public.game_nights (
 );
 create index game_nights_starts_at on public.game_nights (starts_at);
 
--- One answer per member per night. No row means no reply yet.
-create table public.game_night_replies (
+-- Who is invited, with their answer. Null means no reply yet.
+create table public.game_night_guests (
   night_id uuid not null references public.game_nights (id) on delete cascade,
   profile_id uuid not null references public.profiles (id) on delete cascade,
-  answer text not null check (answer in ('yes', 'maybe', 'no')),
+  answer text check (answer in ('yes', 'maybe', 'no')),
   updated_at timestamptz not null default now(),
   primary key (night_id, profile_id)
 );
-create index game_night_replies_profile on public.game_night_replies (profile_id);
+create index game_night_guests_profile on public.game_night_guests (profile_id);
 
 alter table public.game_nights enable row level security;
-alter table public.game_night_replies enable row level security;
+alter table public.game_night_guests enable row level security;
 
-revoke all on public.game_nights, public.game_night_replies from anon, authenticated;
-grant select on public.game_nights to authenticated;
-grant select, insert, update, delete on public.game_night_replies to authenticated;
-grant select, insert, update, delete on public.game_nights, public.game_night_replies to service_role;
+-- security definer avoids recursive RLS when the policy on guests calls it.
+create function public.is_night_guest(night uuid) returns boolean
+language sql stable security definer set search_path = ''
+as $$
+  select exists (
+    select 1 from public.game_night_guests
+    where night_id = night and profile_id = (select auth.uid())
+  );
+$$;
 
-create policy "members read all game nights" on public.game_nights
-  for select to authenticated using ((select public.is_member()));
+revoke all on function public.is_night_guest(uuid) from public, anon;
+grant execute on function public.is_night_guest(uuid) to authenticated;
 
-create policy "members read all replies" on public.game_night_replies
-  for select to authenticated using ((select public.is_member()));
-create policy "members reply as themselves" on public.game_night_replies
-  for insert to authenticated
-  with check (profile_id = (select auth.uid()) and (select public.is_member()));
-create policy "members change their own reply" on public.game_night_replies
+revoke all on public.game_nights, public.game_night_guests from anon, authenticated;
+grant select on public.game_nights, public.game_night_guests to authenticated;
+-- Guests can change their answer, but not add or move anyone.
+grant update (answer, updated_at) on public.game_night_guests to authenticated;
+grant select, insert, update, delete on public.game_nights, public.game_night_guests to service_role;
+
+create policy "guests read their game nights" on public.game_nights
+  for select to authenticated using (public.is_night_guest(id));
+create policy "guests read the guest list" on public.game_night_guests
+  for select to authenticated using (public.is_night_guest(night_id));
+create policy "guests change their own answer" on public.game_night_guests
   for update to authenticated
   using (profile_id = (select auth.uid())) with check (profile_id = (select auth.uid()));
-create policy "members clear their own reply" on public.game_night_replies
-  for delete to authenticated using (profile_id = (select auth.uid()));

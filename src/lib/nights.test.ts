@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { answerOf, clockIn, momentOf, parseNight, whenOf, type Night } from "./nights";
+import { answerOf, clockIn, momentOf, parseGuests, parseNight, whenOf, type Night } from "./nights";
 
 const NOW = new Date("2026-12-27T12:00:00Z");
 
@@ -89,6 +89,17 @@ describe("parseNight", () => {
   ])("rejects %j", (changes, problem) => {
     expect(parse(changes as Record<string, string>).error).toMatch(problem);
   });
+});
+
+it("invites the chosen members and the host, and nobody unknown", () => {
+  const members = ["host", "a", "b"].map((id) => ({ id, name: id, avatarUrl: null }));
+  const form = new FormData();
+  expect(parseGuests(form, members, "host")).toBeNull();
+  form.append("guest", "stranger");
+  form.append("guest", "host");
+  expect(parseGuests(form, members, "host")).toBeNull();
+  form.append("guest", "b");
+  expect(parseGuests(form, members, "host")).toEqual(["host", "b"]);
 });
 
 it("finds a member's own answer", () => {

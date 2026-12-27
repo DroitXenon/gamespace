@@ -12,7 +12,8 @@ export const metadata: Metadata = { title: "Game nights" };
 
 export default async function NightsPage() {
   const member = await requireMember();
-  const [nights, admin] = await Promise.all([listNights(), isAdmin()]);
+  const admin = await isAdmin();
+  const nights = await listNights(admin);
   return (
     <Page className="gutter mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 pt-3 pb-[max(2rem,env(safe-area-inset-bottom))]">
       <BackLink href="/" />
@@ -30,6 +31,28 @@ export default async function NightsPage() {
         </NavLink>
       )}
     </Page>
+  );
+}
+
+/** The host's note, as the part of the invitation that gets people to come. */
+function Plan({ children }: { children: string }) {
+  return (
+    <div className="rounded-xl bg-linear-to-br from-smash/25 to-smash/5 px-4 py-3.5 ring-1 ring-smash/30 ring-inset">
+      <p className="flex items-center gap-2 text-sm font-bold text-smash">
+        <svg
+          aria-hidden
+          viewBox="0 0 24 24"
+          className="size-4 fill-none stroke-current"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M5 4h14v11l-5 5H5zM14 20v-5h5M9 9h6" />
+        </svg>
+        The plan
+      </p>
+      <p className="mt-1.5 text-xl leading-snug font-bold text-balance break-words">{children}</p>
+    </div>
   );
 }
 
@@ -61,7 +84,7 @@ function NightCard(props: { night: Night; memberId: string; isAdmin: boolean }) 
           </NavLink>
         )}
       </div>
-      {night.note && <p className="break-words">{night.note}</p>}
+      {night.note && <Plan>{night.note}</Plan>}
       <ReplyButtons nightId={night.id} mine={answerOf(night, memberId)} />
       <div className="flex flex-col gap-4">
         {ANSWERS.map(
