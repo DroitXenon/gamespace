@@ -1,10 +1,10 @@
 const BANNERS = [
   { x: 262, y: 34, color: "#4574e6" },
   { x: 310, y: 14, color: "#d63c4a" },
-  { x: 358, y: 34, color: "#f2c94f" },
+  { x: 358, y: 34, color: "#3fbf7f" },
 ];
 
-/** The banners of the three kingdoms: Wei, Shu and Wu. */
+/** The banners of the three kingdoms: Wei (blue), Wu (red) and Shu (green). */
 export function KingdomsArt(props: React.SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 100 100" aria-hidden {...props}>
