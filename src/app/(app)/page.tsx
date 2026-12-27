@@ -1,14 +1,16 @@
 import { GamePicker } from "@/components/game-picker";
 import { games } from "@/games/registry";
 import { isAdmin, requireMember } from "@/lib/auth";
+import { listNights } from "@/lib/night-store";
 import { isGameOpen } from "@/lib/settings";
 
 export default async function HomePage() {
   const member = await requireMember();
-  const [admin, open] = await Promise.all([
+  const [admin, open, [night]] = await Promise.all([
     isAdmin(),
     Promise.all(games.map((game) => isGameOpen(game.slug))),
+    listNights(),
   ]);
   const closed = games.filter((_, i) => !open[i]).map((game) => game.slug);
-  return <GamePicker member={member} isAdmin={admin} closed={closed} />;
+  return <GamePicker member={member} isAdmin={admin} closed={closed} night={night} />;
 }

@@ -3,8 +3,10 @@ import { games } from "@/games/registry";
 import type { Game } from "@/games/types";
 import { upcoming } from "@/games/upcoming";
 import type { Member } from "@/lib/auth";
+import type { Night } from "@/lib/nights";
 import { Avatar } from "./avatar";
 import { InstallApp } from "./install-app";
+import { NextNight } from "./next-night";
 import { PosterArt, posterGrey } from "./poster-art";
 
 const poster = `relative flex h-full flex-col justify-end overflow-hidden rounded-2xl ${posterGrey}`;
@@ -43,12 +45,19 @@ function Poster(props: {
 }
 
 /** A game with a logo has no drawing on its page, so nothing flies there. The first game gets a full row; the rest sit in pairs, on phones too. */
-export function GamePicker(props: { member: Member; isAdmin: boolean; closed: string[] }) {
-  const { member, isAdmin, closed } = props;
+export function GamePicker(props: {
+  member: Member;
+  isAdmin: boolean;
+  closed: string[];
+  /** The next game night, if one is planned. */
+  night?: Night;
+}) {
+  const { member, isAdmin, closed, night } = props;
   const [first, ...rest] = games;
   return (
     <Page className="gutter mx-auto flex w-full max-w-5xl flex-1 flex-col pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
       <h1 className="display text-[clamp(2rem,9.5vw,4rem)]">What are we playing?</h1>
+      <NextNight night={night} memberId={member.id} isAdmin={isAdmin} />
       <ul className="mt-5 grid flex-1 auto-rows-fr grid-cols-2 gap-3 sm:max-h-[46rem]">
         <li className={`col-span-2 ${tile}`}>
           <Poster game={first} locked={closed.includes(first.slug) && !isAdmin} className="p-4 sm:p-5">
