@@ -4,7 +4,8 @@ import { randomUUID } from "node:crypto";
 import { redirect } from "next/navigation";
 import type { FormState } from "@/lib/form-state";
 import { clearGuesses, guessBlocked, inviteGuesses } from "@/lib/guesses";
-import { memberPassword, signInWithPin } from "@/lib/members";
+import { checkStarterPin, memberPassword, setPin, signInWithPin, WRONG_PIN } from "@/lib/members";
+import { ownPinProblem, STARTER } from "@/lib/pin";
 import { inviteCode, signupsOpen } from "@/lib/settings";
 import { inviteMatches, NAME_TAKEN, parseSignup } from "@/lib/signup";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
@@ -18,8 +19,36 @@ export async function logIn(_: FormState, form: FormData): Promise<FormState> {
   if (!isSupabaseConfigured) return NOT_READY;
   const memberId = String(form.get("member") ?? "");
   if (!UUID.test(memberId)) return { error: "Choose your name first." };
-  const problem = await signInWithPin(memberId, String(form.get("pin") ?? ""));
+  const pin = String(form.get("pin") ?? "");
+  if (pin === STARTER) {
+    const wrong = await checkStarterPin(memberId);
+    return wrong ? { error: wrong } : { choosePin: true };
+  }
+  const problem = await signInWithPin(memberId, pin);
   if (problem) return { error: problem };
+  redirect("/");
+}
+
+/** Replaces the starter PIN, then logs in. Does nothing for a member who already has their own. */
+export async function chooseFirstPin(_: FormState, form: FormData): Promise<FormState> {
+  if (!isSupabaseConfigured) return NOT_READY;
+  const memberId = String(form.get("member") ?? "");
+  if (!UUID.test(memberId)) return { error: "Choose your name first." };
+  const pin = String(form.get("newPin") ?? "");
+  const invalid = ownPinProblem(pin);
+  if (invalid) return { error: invalid };
+  if (pin !== String(form.get("repeatPin") ?? "")) return { error: "Those two PINs don't match." };
+
+  const wrong = await checkStarterPin(memberId);
+  if (wrong)
+    return {
+      error:
+        wrong === WRONG_PIN ? "This PIN was already changed. Go back and log in with it." : wrong,
+    };
+  if (!(await setPin(memberId, pin))) return { error: "Could not save your PIN. Try again." };
+  if (await signInWithPin(memberId, pin)) {
+    return { error: "Your PIN is saved. Go back and log in with it." };
+  }
   redirect("/");
 }
 

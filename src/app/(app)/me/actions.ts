@@ -6,8 +6,8 @@ import { redirect } from "next/navigation";
 import { requireMember } from "@/lib/auth";
 import { AVATAR_BUCKET, AVATAR_MAX_BYTES, isJpeg } from "@/lib/avatar";
 import type { FormState } from "@/lib/form-state";
-import { deleteAccount, memberPassword, setAvatar, signInWithPin, WRONG_PIN } from "@/lib/members";
-import { pinProblem } from "@/lib/pin";
+import { deleteAccount, setAvatar, setPin, signInWithPin, WRONG_PIN } from "@/lib/members";
+import { ownPinProblem } from "@/lib/pin";
 import { NAME_TAKEN, parseName } from "@/lib/signup";
 import { createAdminClient, createUserClient } from "@/lib/supabase/server";
 
@@ -30,15 +30,12 @@ export async function changeName(_: FormState, form: FormData): Promise<FormStat
 export async function changePin(_: FormState, form: FormData): Promise<FormState> {
   const member = await requireMember();
   const newPin = String(form.get("newPin") ?? "");
-  const invalid = pinProblem(newPin);
+  const invalid = ownPinProblem(newPin);
   if (invalid) return { error: invalid };
   const wrong = await signInWithPin(member.id, String(form.get("currentPin") ?? ""));
   if (wrong) return { error: wrong === WRONG_PIN ? "Your current PIN isn't right." : wrong };
 
-  const { error } = await createAdminClient().auth.admin.updateUserById(member.id, {
-    password: memberPassword(member.id, newPin),
-  });
-  if (error) return { error: "Could not change your PIN. Try again." };
+  if (!(await setPin(member.id, newPin))) return { error: "Could not change your PIN. Try again." };
   // Changing a password can end every session, so start a new one here and end the rest.
   await signInWithPin(member.id, newPin);
   const supabase = await createUserClient();

@@ -46,7 +46,7 @@ export default async function AdminMemberPage({ params }: { params: Promise<{ id
       <AdminSection title="PIN" note="For when they forget it. You can't see the old one.">
         <div className="mt-4">
           <ActionForm action={resetPin.bind(null, id)} submit="Set PIN" pendingLabel="Setting...">
-            <PinField name="newPin" label="New PIN" hint="6 digits." />
+            <PinField name="newPin" label="New PIN" hint="6 digits. With 000000 they choose their own when they log in." />
           </ActionForm>
         </div>
       </AdminSection>

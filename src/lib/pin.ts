@@ -2,8 +2,8 @@ import { createHmac } from "node:crypto";
 
 // Also loaded by scripts/set-pin.mjs, so keep this file free of other imports.
 
-/** What the host gives new members, who then change it on their profile. */
-const STARTER = "000000";
+/** What the host gives new members. It never logs anyone in: it only lets them choose their own. */
+export const STARTER = "000000";
 const RUNS = "0123456789 9876543210";
 
 export function pinProblem(pin: string): string | null {
@@ -13,6 +13,11 @@ export function pinProblem(pin: string): string | null {
     return "That PIN is too easy to guess. Avoid repeats and runs like 123456.";
   }
   return null;
+}
+
+/** For a PIN a member chooses for themselves, which cannot be the one everybody knows. */
+export function ownPinProblem(pin: string): string | null {
+  return pin === STARTER ? "That's the starter PIN. Choose one only you know." : pinProblem(pin);
 }
 
 /**

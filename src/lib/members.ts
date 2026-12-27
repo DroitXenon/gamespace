@@ -1,8 +1,8 @@
 import "server-only";
 import { AVATAR_BUCKET, avatarUrl } from "./avatar";
 import { clearGuesses, guessBlocked, pinGuesses } from "./guesses";
-import { pinPassword } from "./pin";
-import { createAdminClient, createUserClient } from "./supabase/server";
+import { pinPassword, STARTER } from "./pin";
+import { createAdminClient, createCheckClient, createUserClient } from "./supabase/server";
 
 export const WRONG_PIN = "That PIN isn't right.";
 
@@ -25,7 +25,18 @@ export function memberPassword(memberId: string, pin: string) {
 }
 
 /** Signs the visitor in as this member if the PIN is right. Returns what went wrong, or null. */
-export async function signInWithPin(memberId: string, pin: string): Promise<string | null> {
+export const signInWithPin = (memberId: string, pin: string) =>
+  tryPin(memberId, pin, createUserClient);
+
+/** Whether this member still has the starter PIN. Logs nobody in. Returns what went wrong, or null. */
+export const checkStarterPin = (memberId: string) =>
+  tryPin(memberId, STARTER, async () => createCheckClient());
+
+async function tryPin(
+  memberId: string,
+  pin: string,
+  connect: () => ReturnType<typeof createUserClient>,
+): Promise<string | null> {
   if (!/^[0-9]{6}$/.test(pin)) return "Enter your 6-digit PIN.";
   const { data } = await createAdminClient().auth.admin.getUserById(memberId);
   const email = data.user?.email;
@@ -35,7 +46,7 @@ export async function signInWithPin(memberId: string, pin: string): Promise<stri
   const blocked = await guessBlocked(key, pinGuesses.max);
   if (blocked) return blocked;
 
-  const supabase = await createUserClient();
+  const supabase = await connect();
   const { error } = await supabase.auth.signInWithPassword({
     email,
     password: memberPassword(memberId, pin),
@@ -47,6 +58,14 @@ export async function signInWithPin(memberId: string, pin: string): Promise<stri
   }
   await clearGuesses(key);
   return null;
+}
+
+/** Returns whether it was saved. Check `pinProblem()` or `ownPinProblem()` first. */
+export async function setPin(memberId: string, pin: string): Promise<boolean> {
+  const { error } = await createAdminClient().auth.admin.updateUserById(memberId, {
+    password: memberPassword(memberId, pin),
+  });
+  return !error;
 }
 
 /** Points the profile at a new picture, or none, and deletes the old file. */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pinPassword, pinProblem } from "./pin";
+import { ownPinProblem, pinPassword, pinProblem } from "./pin";
 
 describe("pinProblem", () => {
   it("accepts six digits, including a leading zero", () => {
@@ -13,6 +13,14 @@ describe("pinProblem", () => {
   });
   it.each(["111111", "777777", "123456", "012345", "987654"])("rejects easy %s", (pin) => {
     expect(pinProblem(pin)).toMatch(/easy/);
+  });
+});
+
+describe("ownPinProblem", () => {
+  it("rejects the starter PIN and anything pinProblem does", () => {
+    expect(ownPinProblem("000000")).toMatch(/starter/);
+    expect(ownPinProblem("123456")).toMatch(/easy/);
+    expect(ownPinProblem("048213")).toBeNull();
   });
 });
 

@@ -22,6 +22,12 @@ export async function createUserClient() {
   });
 }
 
+/** Checks a password without logging the visitor in: it never touches their cookies. */
+export function createCheckClient() {
+  const { url, key } = supabaseEnv();
+  return createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+}
+
 /** Bypasses row level security. Use only after checking permission yourself. */
 export function createAdminClient() {
   const secret =
