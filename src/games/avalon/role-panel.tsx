@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { posterGrey } from "@/components/poster-art";
 import { Sheet } from "@/components/sheet";
+import { AvalonArt } from "./art";
 import { ROLES } from "./engine";
 import {
   Action,
@@ -19,6 +21,8 @@ import { ROLE_HINTS } from "./text";
 import type { View } from "./view";
 
 const SHOWN_MS = 3000;
+/** How long the card takes to turn over; `.role-card` in `globals.css` has the same time. */
+const TURN_MS = 800;
 
 /** Everything this member may know. Laid out the same for every role. */
 function RoleFace({ view }: { view: View }) {
@@ -40,6 +44,26 @@ function RoleFace({ view }: { view: View }) {
   );
 }
 
+/** A card that arrives face down and turns over. Every role's card looks and moves the same. */
+function RoleCard({ view, children }: { view: View; children?: React.ReactNode }) {
+  return (
+    <div className="role-card">
+      <div className="role-card-turn">
+        <div className={`role-card-front ${panelClass} bg-surface!`}>
+          {children}
+          <RoleFace view={view} />
+        </div>
+        <div
+          aria-hidden
+          className={`role-card-back rounded-2xl border border-white/10 ${posterGrey}`}
+        >
+          <AvalonArt className="size-28" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /** The first look at your role. It stays until you confirm, so there is time to read it. */
 export function Reveal({ view, pending, send }: PhaseProps) {
   const [open, setOpen] = useState(false);
@@ -54,9 +78,7 @@ export function Reveal({ view, pending, send }: PhaseProps) {
     <Action>
       {open ? (
         <>
-          <div className={`${panelClass} flip-in bg-surface!`}>
-            <RoleFace view={view} />
-          </div>
+          <RoleCard view={view} />
           <button
             type="button"
             disabled={pending}
@@ -87,11 +109,14 @@ function MyRole({ view }: { view: View }) {
   useEffect(() => {
     if (!open) return;
     const hide = () => setOpen(false);
-    const timer = setTimeout(hide, SHOWN_MS);
+    // The three seconds start once the card has turned over.
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const delay = still ? 0 : TURN_MS;
+    const timer = setTimeout(hide, delay + SHOWN_MS);
     // A locked phone stops the timer, so hide it before anyone unlocks it.
     document.addEventListener("visibilitychange", hide);
     card.current?.scrollIntoView({ block: "nearest" });
-    bar.current?.animate({ transform: ["scaleX(1)", "scaleX(0)"] }, SHOWN_MS);
+    bar.current?.animate({ transform: ["scaleX(1)", "scaleX(0)"] }, { duration: SHOWN_MS, delay });
     return () => {
       clearTimeout(timer);
       document.removeEventListener("visibilitychange", hide);
@@ -110,9 +135,14 @@ function MyRole({ view }: { view: View }) {
         {open ? t("Hide my role") : t("Show my role")}
       </button>
       {open && (
-        <div ref={card} className="rise pt-4">
-          <span ref={bar} aria-hidden className="mb-4 block h-1 origin-left rounded-full bg-ink" />
-          <RoleFace view={view} />
+        <div ref={card} className="pt-4">
+          <RoleCard view={view}>
+            <span
+              ref={bar}
+              aria-hidden
+              className="mb-4 block h-1 origin-left rounded-full bg-ink"
+            />
+          </RoleCard>
         </div>
       )}
     </section>
@@ -140,7 +170,7 @@ export function GameButtons({ view, onNotes }: { view: View; onNotes: () => void
           <div className="flex flex-col gap-6 pt-2">
             <section>
               <h3 className={headingClass}>{t("Roles in this game")}</h3>
-              <p className="mt-2 text-lg text-avalon">{roleList(side(false))}</p>
+              <p className="mt-2 text-lg text-good">{roleList(side(false))}</p>
               <p className="mt-1 text-lg text-evil">{roleList(side(true))}</p>
             </section>
             <MyRole view={view} />

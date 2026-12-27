@@ -71,6 +71,9 @@ const ring = (lean: Note["lean"]) =>
         ? "outline-quest-lost"
         : "outline-transparent"
   }`;
+/** Everyone's picture and name lie on top of each other, so one fades into the next. */
+const layer = (on: boolean) =>
+  `col-start-1 row-start-1 transition-opacity duration-200 ${on ? "" : "opacity-0"}`;
 /** As many roles as fit on the corner of a number. */
 const SHOWN_ROLES = 2;
 
@@ -84,7 +87,7 @@ export function NotesSheet(props: {
   onClose: () => void;
 }) {
   const { view, faces, first, notes, onChange, onClose } = props;
-  const { players, me, inPlay } = view;
+  const { players, inPlay } = view;
   const [id, setId] = useState(first);
   const note = notes[id] ?? EMPTY_NOTE;
   const change = (part: Partial<Note>) => onChange(id, part);
@@ -125,57 +128,68 @@ export function NotesSheet(props: {
           );
         })}
       </div>
-      <div key={id} className="rise mt-5 flex flex-col gap-6">
+      {/* The same boxes for everyone, so going to another player only changes what is in them. */}
+      <div className="mt-5 flex flex-col gap-6">
         <div className="flex items-center gap-3">
-          <span className={`m-1 rounded-full ${ring(note.lean)}`}>
-            <Avatar
-              name={players.find((p) => p.id === id)?.name ?? ""}
-              url={faces[id] ?? null}
-              className="size-12 text-lg"
-            />
+          <span className={`m-1 grid rounded-full ${ring(note.lean)}`}>
+            {players.map((player) => (
+              <span key={player.id} className={layer(player.id === id)}>
+                <Avatar
+                  name={player.name}
+                  url={faces[player.id] ?? null}
+                  className="size-12 text-lg"
+                />
+              </span>
+            ))}
           </span>
-          <h3 className="min-w-0 truncate text-xl font-bold">{nameOf(players, id)}</h3>
+          <h3 className="grid min-w-0 flex-1 text-xl font-bold">
+            {players.map((player) => (
+              <span
+                key={player.id}
+                aria-hidden={player.id !== id}
+                className={`truncate ${layer(player.id === id)}`}
+              >
+                {nameOf(players, player.id)}
+              </span>
+            ))}
+          </h3>
         </div>
-        {id !== me.id && (
-          <>
-            <div className="flex flex-wrap gap-2">
-              {(["good", "evil"] as const).map((lean) => (
+        <div className="flex flex-wrap gap-2">
+          {(["good", "evil"] as const).map((lean) => (
+            <button
+              key={lean}
+              type="button"
+              aria-pressed={note.lean === lean}
+              onClick={() => change({ lean: note.lean === lean ? null : lean })}
+              className={chip(note.lean === lean, lean === "good" ? GREEN : RED)}
+            >
+              {lean === "good" ? t("Good (note)") : t("Evil (note)")}
+            </button>
+          ))}
+        </div>
+        <div role="group" aria-label={t("Could be")}>
+          <p className="font-semibold">{t("Could be")}</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {[...new Set(inPlay)].map((role) => {
+              const on = note.roles.includes(role);
+              return (
                 <button
-                  key={lean}
+                  key={role}
                   type="button"
-                  aria-pressed={note.lean === lean}
-                  onClick={() => change({ lean: note.lean === lean ? null : lean })}
-                  className={chip(note.lean === lean, lean === "good" ? GREEN : RED)}
+                  aria-pressed={on}
+                  onClick={() =>
+                    change({
+                      roles: on ? note.roles.filter((r) => r !== role) : [...note.roles, role],
+                    })
+                  }
+                  className={chip(on, ROLES[role].evil ? RED : GREEN)}
                 >
-                  {lean === "good" ? t("Good (note)") : t("Evil (note)")}
+                  {t(ROLES[role].name)}
                 </button>
-              ))}
-            </div>
-            <div role="group" aria-label={t("Could be")}>
-              <p className="font-semibold">{t("Could be")}</p>
-              <div className="mt-2 flex flex-wrap gap-2">
-                {[...new Set(inPlay)].map((role) => {
-                  const on = note.roles.includes(role);
-                  return (
-                    <button
-                      key={role}
-                      type="button"
-                      aria-pressed={on}
-                      onClick={() =>
-                        change({
-                          roles: on ? note.roles.filter((r) => r !== role) : [...note.roles, role],
-                        })
-                      }
-                      className={chip(on, ROLES[role].evil ? RED : GREEN)}
-                    >
-                      {t(ROLES[role].name)}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          </>
-        )}
+              );
+            })}
+          </div>
+        </div>
         <label className="flex flex-col gap-2 font-semibold">
           {t("Write it down")}
           <textarea

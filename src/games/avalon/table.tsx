@@ -10,7 +10,7 @@ import { t } from "./t";
 import type { View } from "./view";
 
 type Note = { text: string; tone: string };
-const GOOD = "text-avalon";
+const GOOD = "text-good";
 const EVIL = "text-evil";
 
 /** Whether this member chooses people at the table right now, and how many. */

@@ -105,10 +105,11 @@ body {
   transition: background-color 99999s;
 }
 
-/* Avalon: its poster blue for good, orange for evil. */
+/* Avalon: its poster blue for buttons and marks, green for good, red for evil. */
 @theme {
   --color-avalon: #9fd0ff;
-  --color-evil: #f7b267;
+  --color-good: #5fd38d;
+  --color-evil: #ff6b6b;
   --color-quest-won: #5fd38d;
   --color-quest-lost: #ff6b6b;
 }
@@ -265,15 +266,53 @@ details[open] > :not(summary) {
   opacity: 0;
   animation: ripple 1100ms var(--ease-out);
 }
-@keyframes flip-in {
+/*
+ * Avalon's role card: it comes up face down, turns over, and its lines follow. The same for every
+ * role. `TURN_MS` in `role-panel.tsx` has the same time.
+ */
+@keyframes role-turn {
   from {
-    opacity: 0;
-    transform: perspective(50rem) rotateX(-80deg);
+    transform: translateY(2.5rem) rotateY(-180deg) scale(0.8);
+  }
+  30% {
+    transform: rotateY(-180deg) scale(0.94);
+  }
+  80% {
+    transform: rotateY(8deg) scale(1.02);
   }
 }
-.flip-in {
-  transform-origin: 50% 100%;
-  animation: flip-in 450ms var(--ease-out) backwards;
+.role-card {
+  perspective: 60rem;
+  animation: fade 200ms backwards;
+}
+.role-card-turn {
+  position: relative;
+  animation: role-turn 800ms ease-in-out backwards;
+}
+/* Lies over the front until the card is edge-on. Safari ignores `backface-visibility` here. */
+@keyframes role-back {
+  from,
+  54% {
+    visibility: visible;
+  }
+  54.01%,
+  to {
+    visibility: hidden;
+  }
+}
+.role-card-back {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  visibility: hidden;
+  transform: rotateY(180deg);
+  animation: role-back 800ms linear;
+}
+.role-card-front > p {
+  animation: rise 320ms var(--ease-out) backwards;
+  animation-delay: calc(sibling-index() * 60ms + 420ms);
 }
 @keyframes turn-over {
   from {

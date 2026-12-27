@@ -32,7 +32,7 @@ function Roles({ evil }: { evil: boolean }) {
         .filter((role) => ROLES[role].evil === evil)
         .map((role) => (
           <div key={role} className="py-3">
-            <dt className={`text-lg font-semibold ${evil ? "text-evil" : "text-avalon"}`}>
+            <dt className={`text-lg font-semibold ${evil ? "text-evil" : "text-good"}`}>
               {t(ROLES[role].name)}
             </dt>
             <dd>{t(ROLE_RULES[role])}</dd>
@@ -121,7 +121,7 @@ export function Rules() {
           {COUNTS.map((count) => (
             <div key={count} className="py-3">
               <dt className="text-lg font-semibold">{t("{n} players", { n: count })}</dt>
-              <dd className="text-avalon">{rolesOf(count, false)}</dd>
+              <dd className="text-good">{rolesOf(count, false)}</dd>
               <dd className="text-evil">{rolesOf(count, true)}</dd>
             </div>
           ))}

@@ -77,7 +77,7 @@ function LobbyRoles({ view, pending, send }: Omit<PhaseProps, "picked">) {
         <p className="mt-2 text-muted">{t(problem.text, problem.values)}</p>
       ) : (
         <>
-          <p className="mt-2 text-avalon">{side(false)}</p>
+          <p className="mt-2 text-good">{side(false)}</p>
           <p className="mt-1 text-evil">{side(true)}</p>
         </>
       )}
@@ -97,7 +97,7 @@ function LobbyRoles({ view, pending, send }: Omit<PhaseProps, "picked">) {
                     options: on ? options.filter((r) => r !== role) : [...options, role],
                   })
                 }
-                className={`${choiceClass(on)} text-base!`}
+                className={`${choiceClass(on)} text-base! ${on ? "border-evil! bg-evil!" : ""}`}
               >
                 {t(ROLES[role].name)}
                 <span className="shrink-0 text-sm font-normal">{on ? t("In") : t("Out")}</span>

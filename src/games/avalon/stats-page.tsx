@@ -11,7 +11,7 @@ function Bar({ tally, evil }: { tally: Tally; evil: boolean }) {
   return (
     <div aria-hidden className="mt-2.5 h-1 overflow-hidden rounded-full bg-white/10">
       <div
-        className={`bar h-full rounded-full ${evil ? "bg-evil" : "bg-avalon"}`}
+        className={`bar h-full rounded-full ${evil ? "bg-evil" : "bg-good"}`}
         style={{ width: `${tally.played ? (tally.won / tally.played) * 100 : 0}%` }}
       />
     </div>
@@ -24,7 +24,7 @@ function Side(props: { label: string; tally: Tally; evil: boolean }) {
     <div>
       <dt>{label}</dt>
       <dd>
-        <span className={`display block py-1 text-3xl ${evil ? "text-evil" : "text-avalon"}`}>
+        <span className={`display block py-1 text-3xl ${evil ? "text-evil" : "text-good"}`}>
           {winRate(tally) ?? t("None")}
         </span>
         <span className="text-muted">
@@ -69,7 +69,7 @@ export async function StatsPage({ member }: { member: Member }) {
             <li key={role} className="flex min-h-14 items-center justify-between gap-3 py-2">
               <span>
                 <span className="block text-lg font-semibold">{t(ROLES[role].name)}</span>
-                <span className={ROLES[role].evil ? "text-evil" : "text-avalon"}>
+                <span className={ROLES[role].evil ? "text-evil" : "text-good"}>
                   {ROLES[role].evil ? t("Evil") : t("Good")}
                 </span>
               </span>
