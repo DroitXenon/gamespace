@@ -93,7 +93,11 @@ export function NotesSheet(props: {
   const change = (part: Partial<Note>) => onChange(id, part);
   return (
     <Sheet title={t("Notes")} done={t("Close")} onClose={onClose}>
-      <div role="group" aria-label={t("Player")} className="flex flex-wrap gap-3 px-1 pt-3">
+      <div
+        role="group"
+        aria-label={t("Player")}
+        className="grid grid-cols-5 justify-items-center gap-y-4 pt-3"
+      >
         {players.map((player, i) => {
           const { lean, roles, text } = notes[player.id] ?? EMPTY_NOTE;
           return (
@@ -149,7 +153,7 @@ export function NotesSheet(props: {
                 aria-hidden={player.id !== id}
                 className={`truncate ${layer(player.id === id)}`}
               >
-                {nameOf(players, player.id)}
+                {player.name}
               </span>
             ))}
           </h3>

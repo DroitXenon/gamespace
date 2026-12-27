@@ -243,7 +243,10 @@ export function useGlide<T extends HTMLElement>() {
       }
       frame = glides.size > 0 ? requestAnimationFrame(step) : 0;
     };
-    const measure = () => new Map(partsOf(page).map((part) => [part, part.offsetTop]));
+    // Counted from the page's own top, which `offsetTop` does only while the page is animating in.
+    const topOf = (part: HTMLElement) =>
+      part.offsetTop - (part.offsetParent === page ? 0 : page.offsetTop);
+    const measure = () => new Map(partsOf(page).map((part) => [part, topOf(part)]));
     let tops = measure();
     let width = window.innerWidth;
     // A `Fold` carries what is below it along as it opens, so there is nothing to glide.

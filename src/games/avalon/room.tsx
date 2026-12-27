@@ -12,7 +12,15 @@ import {
   useTrip,
 } from "@/components/motion";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useOptimistic,
+  useRef,
+  useState,
+  useTransition,
+} from "react";
 import { play, rematch } from "./actions";
 import { teamSizes, type Move } from "./engine";
 import { NotesSheet, useNotes } from "./notes-sheet";
@@ -120,7 +128,13 @@ export function Room({
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const startTrip = useTrip(pending);
-  const { view, faces, now } = snapshot;
+  const { faces, now } = snapshot;
+  // Adding a role shows at once, while the server is still being told.
+  const [view, showOptions] = useOptimistic(snapshot.view, (view, options: View["options"]) => ({
+    ...view,
+    options,
+  }));
+  const [quiet, setQuiet] = useState(false);
   const { phase, turn, me, talk } = view;
   const Phase = PHASES[phase];
   const step = `${phase}-${turn}`;
@@ -165,11 +179,17 @@ export function Room({
       }
     });
   }
-  const send = (move: Move) =>
+  function send(move: Move) {
+    // Nothing else has to wait for this one, so the other buttons do not dim.
+    setQuiet(move.type === "options");
     run<{ snapshot: Snapshot }>(
-      () => play(id, turn, move),
+      () => {
+        if (move.type === "options") showOptions(move.options);
+        return play(id, turn, move);
+      },
       (reply) => accept(reply.snapshot),
     );
+  }
   /** A full team is shown to everyone at once, and taken back when the leader changes it. */
   function pick(ids: string[]) {
     setChoice({ step, ids });
@@ -223,7 +243,7 @@ export function Room({
       {/* The key clears half-made choices whenever the game moves on. */}
       <div key={step} className={`contents ${moved ? "phase-in" : ""}`}>
         <Together>
-          <Phase view={view} pending={pending} send={send} picked={picked} />
+          <Phase view={view} pending={pending && !quiet} send={send} picked={picked} />
         </Together>
       </div>
 
