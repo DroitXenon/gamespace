@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { ACHIEVEMENTS } from "./achievements";
 import { ROLES } from "./engine";
 import { t } from "./t";
-import { OPTION_HINTS, ROLE_HINTS, ROLE_RULES } from "./text";
+import { ROLE_HINTS, ROLE_RULES } from "./text";
 import { zh } from "./zh";
 
 // The admin panel is in English.
@@ -22,7 +22,7 @@ const used = [
   ),
   ...literals.filter((s) => /^[A-Z{ ].* .*[.}]$/.test(s) || /\{\w+\}/.test(s)),
   ...Object.values(ROLES).map((r) => r.name),
-  ...[ROLE_RULES, ROLE_HINTS, OPTION_HINTS].flatMap((table) => Object.values(table)),
+  ...[ROLE_RULES, ROLE_HINTS].flatMap((table) => Object.values(table)),
   ...ACHIEVEMENTS.flatMap((a) => [a.name, a.how]),
 ];
 const holes = (text: string) => (text.match(/\{\w+\}/g) ?? []).sort();

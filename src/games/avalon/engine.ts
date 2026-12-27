@@ -175,7 +175,8 @@ export function startProblem(players: number, options: OptionalRole[]): Message 
   return null;
 }
 
-function dealtRoles(players: number, options: OptionalRole[]): Role[] {
+/** Every role a table of this size plays with. */
+export function dealtRoles(players: number, options: OptionalRole[]): Role[] {
   const evil: Role[] = ["assassin", "morgana", ...optionalOnly(options)];
   const good: Role[] = ["merlin", "percival"];
   while (evil.length < evilCount(players)) evil.push("minion");

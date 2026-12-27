@@ -7,10 +7,11 @@ import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { play, rematch } from "./actions";
 import type { Move } from "./engine";
 import { buttonClass, History, QuestTrack, quietButtonClass } from "./parts";
-import { Assassin, Lobby, PickTeam, Quest, Result, Reveal, Vote } from "./phases";
+import { Assassin, Guide, Lobby, PickTeam, Quest, Result, Vote } from "./phases";
 import { GameButtons } from "./role-panel";
 import { BackToAvalon } from "./sub-page";
 import { t } from "./t";
+import { Table } from "./table";
 import type { Snapshot, View } from "./view";
 
 const POLL_MS = 2000;
@@ -81,7 +82,7 @@ function title(view: View) {
 
 const PHASES = {
   lobby: Lobby,
-  reveal: Reveal,
+  reveal: () => null,
   team: PickTeam,
   vote: Vote,
   quest: Quest,
@@ -103,11 +104,15 @@ export function Room({
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const startTrip = useTrip(pending);
-  const { view } = snapshot;
+  const { view, faces } = snapshot;
   const { phase, turn, me } = view;
   const Phase = PHASES[phase];
   const step = `${phase}-${turn}`;
   const moved = useChanged(step);
+  // Half-made choices are forgotten whenever the game moves on.
+  const [choice, setChoice] = useState<{ step: string; ids: string[] }>({ step, ids: [] });
+  const picked = choice.step === step ? choice.ids : [];
+  const [seen, setSeen] = useState(false);
   const underway = phase !== "lobby" && phase !== "done";
 
   function run<T extends object>(
@@ -139,16 +144,19 @@ export function Room({
   };
 
   return (
-    <Page className="gutter mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 pt-3 pb-[max(2rem,env(safe-area-inset-bottom))]">
+    <Page className="gutter mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 pt-3 pb-[max(2rem,env(safe-area-inset-bottom))]">
       <BackToAvalon />
       <h1
         aria-live="polite"
-        className={`display text-[clamp(1.75rem,8.5vw,2.75rem)] ${view.outcome?.winner === "evil" ? "text-evil" : "text-avalon"}`}
+        className={`display text-[clamp(1.6rem,7.5vw,2.5rem)] ${view.outcome?.winner === "evil" ? "text-evil" : "text-avalon"}`}
       >
         <span key={title(view)} className={`block ${moved ? "rise" : ""}`}>
           {title(view)}
         </span>
       </h1>
+      <p className="-mt-3 text-lg empty:hidden">
+        <Guide view={view} />
+      </p>
       {offline && (
         <p role="status" className="font-semibold text-evil">
           {t("Connection lost. Trying again.")}
@@ -157,10 +165,34 @@ export function Room({
       {phase !== "lobby" && phase !== "reveal" && view.leader && <QuestTrack view={view} />}
       {underway && !me.seated && <p className="text-muted">{t("You are watching this game.")}</p>}
 
+      {!(phase === "done" && !view.roles?.[view.host]) && (
+        <Table
+          view={view}
+          faces={faces}
+          picked={picked}
+          onPick={(ids) => setChoice({ step, ids })}
+        />
+      )}
+
+      {phase === "reveal" && (
+        <div className="flex flex-col gap-3">
+          <GameButtons view={view} onSeen={() => setSeen(true)} />
+          {me.seated && !view.acted.includes(me.id) && (
+            <button
+              disabled={pending || !seen}
+              onClick={() => send({ type: "ready" })}
+              className={buttonClass}
+            >
+              {t("I know my role")}
+            </button>
+          )}
+        </div>
+      )}
+
       {/* The key clears half-made choices whenever the game moves on. */}
-      <div key={step} className={`flex flex-col gap-6 ${moved ? "rise" : ""}`}>
+      <div key={step} className="contents">
         <Together>
-          <Phase view={view} pending={pending} send={send} />
+          <Phase view={view} pending={pending} send={send} picked={picked} />
         </Together>
       </div>
 

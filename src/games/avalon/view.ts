@@ -47,4 +47,9 @@ export function viewFor(state: State, viewer: string) {
 
 export type View = ReturnType<typeof viewFor>;
 /** A view plus the row version it came from, so older replies can be ignored. */
-export type Snapshot = { version: number; view: View };
+export type Snapshot = {
+  version: number;
+  view: View;
+  /** Each player's picture, for those who have one. */
+  faces: Record<string, string>;
+};

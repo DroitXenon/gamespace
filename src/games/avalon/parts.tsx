@@ -5,7 +5,13 @@ import { failsNeeded, MAX_REJECTIONS, ROLES, teamSizes, type Move, type Player, 
 import { t } from "./t";
 import type { View } from "./view";
 
-export type PhaseProps = { view: View; pending: boolean; send: (move: Move) => void };
+export type PhaseProps = {
+  view: View;
+  pending: boolean;
+  send: (move: Move) => void;
+  /** Whoever has been tapped at the table. */
+  picked: string[];
+};
 
 export const buttonClass =
   "min-h-14 w-full rounded-full bg-ink px-6 text-lg font-bold text-ground disabled:opacity-50";
@@ -23,8 +29,11 @@ export const rowsClass = "divide-y divide-white/10 border-y border-white/10";
 export const panelClass = "rounded-2xl border border-white/10 bg-surface/60 p-4";
 export const headingClass = "text-xl font-bold";
 
-export const nameOf = (players: Player[], id: string) =>
-  players.find((p) => p.id === id)?.name ?? t("Someone");
+/** "No. 3 Anna". The number is the seat, counted from 1. */
+export function nameOf(players: Player[], id: string) {
+  const seat = players.findIndex((p) => p.id === id);
+  return seat < 0 ? t("Someone") : t("No. {n} {name}", { n: seat + 1, name: players[seat].name });
+}
 
 export const names = (view: View, ids: string[]) =>
   t.list(ids.map((id) => (id === view.me.id ? t("you") : nameOf(view.players, id))));
@@ -38,27 +47,19 @@ export const roleList = (roles: Role[]) =>
     }),
   );
 
-export function Waiting({ view, on }: { view: View; on: string[] }) {
-  const left = on.filter((id) => !view.acted.includes(id));
-  return (
-    left.length > 0 && (
-      <p className="text-muted break-words">
-        <span
-          aria-hidden
-          className="breathe mr-2 inline-block size-2 rounded-full bg-avalon align-middle"
-        />
-        {t("Waiting for {names}.", { names: names(view, left) })}
-      </p>
-    )
-  );
-}
+/** What this member can do now. It stays in reach at the bottom of the screen. */
+export const Action = ({ children }: { children: React.ReactNode }) => (
+  <div className="sticky bottom-0 z-10 -mb-2 flex flex-col gap-3 bg-ground pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+    {children}
+  </div>
+);
 
 /** Lands with a thump when its quest is decided, not when an old result is shown again. */
 function Stone(props: { settled: boolean; className: string; children: React.ReactNode }) {
   const landed = useChanged(props.settled);
   return (
     <span
-      className={`relative grid size-12 place-items-center rounded-full border-2 text-xl font-bold transition-colors duration-300 ${
+      className={`relative grid size-10 place-items-center rounded-full border-2 text-lg font-bold transition-colors duration-300 ${
         landed ? "stamp" : ""
       } ${props.className}`}
     >
@@ -67,16 +68,16 @@ function Stone(props: { settled: boolean; className: string; children: React.Rea
   );
 }
 
-/** The five quests: how many go, and how each one went. */
+/** The five quests: how many go, and a tick or a cross once decided. */
 export function QuestTrack({ view }: { view: View }) {
   const count = view.players.length;
+  const now = view.quests.length;
   return (
     <section aria-label={t("Quests")}>
-      <ol className="relative grid grid-cols-5 before:absolute before:inset-x-[10%] before:top-6 before:h-px before:bg-white/25">
+      <ol className="relative grid grid-cols-5 before:absolute before:inset-x-[10%] before:top-5 before:h-px before:bg-white/25">
         {teamSizes(count).map((size, i) => {
           const result = view.quests[i];
-          const current =
-            i === view.quests.length && ["team", "vote", "quest"].includes(view.phase);
+          const current = i === now && ["team", "vote", "quest"].includes(view.phase);
           const colour = result
             ? result.success
               ? "border-avalon bg-avalon text-on-art"
@@ -85,55 +86,54 @@ export function QuestTrack({ view }: { view: View }) {
               ? "border-ink bg-ground"
               : "border-white/25 bg-ground text-muted";
           return (
-            <li
-              key={i}
-              aria-current={current ? "step" : undefined}
-              className="relative flex flex-col items-center gap-1.5"
-            >
+            <li key={i} aria-current={current ? "step" : undefined} className="grid place-items-center">
               <span className="sr-only">{t("Quest {n}", { n: i + 1 })}: </span>
               <Stone
                 settled={result !== undefined}
                 className={`${colour} ${current ? "beacon" : ""}`}
               >
-                {size}
+                {result ? (
+                  <>
+                    <svg
+                      viewBox="0 0 24 24"
+                      aria-hidden
+                      className="size-5 fill-none stroke-current"
+                      strokeWidth="4"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d={result.success ? "M5 13l4.5 4.5L19 7" : "M6 6l12 12M18 6L6 18"} />
+                    </svg>
+                    <span className="sr-only">{result.success ? t("Success") : t("Failed")}</span>
+                  </>
+                ) : (
+                  size
+                )}
               </Stone>
-              <span className={`text-xs ${result || current ? "font-semibold" : "text-muted"}`}>
-                {result ? (result.success ? t("Success") : t("Failed")) : t("players")}
-              </span>
             </li>
           );
         })}
       </ol>
-      <p className="mt-4 text-sm text-muted">
+      <p className="mt-2 text-center text-sm text-muted">
         {t("Rejected teams in a row: {n} of {max}.", { n: view.rejections, max: MAX_REJECTIONS })}
-        {failsNeeded(count, 3) === 2 &&
-          view.quests.length <= 3 &&
-          t(" Quest 4 needs two Fails to fail.")}
+        {now === 3 && failsNeeded(count, 3) === 2 && t(" Quest 4 needs two Fails to fail.")}
       </p>
     </section>
   );
 }
 
+/** The seats show who voted which way. */
 function LastVote({ view }: { view: View }) {
   const last = view.proposals.at(-1);
-  if (!last) return null;
-  const against = view.players.map((p) => p.id).filter((id) => !last.approvals.includes(id));
+  if (!last || last.approved) return null;
   return (
-    <div className={panelClass}>
-      <h2 className="font-bold">
-        {t("{leader} proposed {team}: {result}", {
-          leader: last.leader === view.me.id ? t("You") : nameOf(view.players, last.leader),
-          team: names(view, last.team),
-          result: last.approved ? t("approved") : t("rejected"),
-        })}
-      </h2>
-      <p className="mt-1 break-words">
-        {t("For: {names}", { names: names(view, last.approvals) || t("nobody") })}
-      </p>
-      <p className="break-words">
-        {t("Against: {names}", { names: names(view, against) || t("nobody") })}
-      </p>
-    </div>
+    <p className="font-semibold break-words">
+      {t("{leader} proposed {team}: {result}", {
+        leader: names(view, [last.leader]),
+        team: names(view, last.team),
+        result: t("rejected"),
+      })}
+    </p>
   );
 }
 
@@ -188,6 +188,15 @@ export function History({ view }: { view: View }) {
             <p>{t("Team: {names}", { names: names(view, p.team) })}</p>
             <p className="text-muted">
               {t("For: {names}", { names: names(view, p.approvals) || t("nobody") })}
+            </p>
+            <p className="text-muted">
+              {t("Against: {names}", {
+                names:
+                  names(
+                    view,
+                    view.players.map((one) => one.id).filter((id) => !p.approvals.includes(id)),
+                  ) || t("nobody"),
+              })}
             </p>
           </li>
         ))}

@@ -1,4 +1,4 @@
-import type { OptionalRole, Role } from "./engine";
+import type { Role } from "./engine";
 
 /** What each role does, for the rules page. */
 export const ROLE_RULES: Record<Role, string> = {
@@ -10,12 +10,6 @@ export const ROLE_RULES: Record<Role, string> = {
   mordred: "Stays hidden from Merlin.",
   oberon: "Doesn't know the other evil players, and they don't know him. Merlin sees him.",
   minion: "Has no special power, but knows the other evil players.",
-};
-
-/** For the host, when choosing which roles to add. */
-export const OPTION_HINTS: Record<OptionalRole, string> = {
-  mordred: "Evil. Hidden from Merlin.",
-  oberon: "Evil. He and the other evil players don't know each other.",
 };
 
 /** On a player's own role card. */

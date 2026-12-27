@@ -146,7 +146,7 @@ export function SeatList({
               </svg>
             </button>
             <span className="min-w-0 flex-1 text-lg font-semibold break-words select-none">
-              {player.name}
+              {t("No. {n} {name}", { n: i + 1, name: player.name })}
               {player.id === me && <span className="font-normal text-muted">{t(" (host)")}</span>}
             </span>
             {player.id !== me && (

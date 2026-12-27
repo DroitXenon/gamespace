@@ -1,43 +1,149 @@
 "use client";
 
-import { AskFirst } from "@/components/ask-first";
 import { useState } from "react";
-import { MAX_PLAYERS, OPTIONAL_ROLES, ROLES, startProblem, teamSizes } from "./engine";
+import { AskFirst } from "@/components/ask-first";
+import { Sheet } from "@/components/sheet";
+import { dealtRoles, MAX_PLAYERS, OPTIONAL_ROLES, ROLES, startProblem, teamSizes } from "./engine";
 import {
+  Action,
   buttonClass,
   choiceClass,
   headingClass,
   LatestNews,
   nameOf,
   quietButtonClass,
-  rowsClass,
-  Waiting,
+  roleList,
   type PhaseProps,
 } from "./parts";
-import { GameButtons } from "./role-panel";
 import { SeatList } from "./seat-list";
 import { t } from "./t";
-import { OPTION_HINTS } from "./text";
 import type { View } from "./view";
+
+/** One line under the title: what is happening, and what this member should do about it. */
+export function Guide({ view }: { view: View }) {
+  const { phase, me, players, host, leader, acted, team } = view;
+  const size = teamSizes(players.length)[view.quests.length];
+  const done = acted.includes(me.id);
+  const others = t("Waiting for the others.");
+  switch (phase) {
+    case "lobby":
+      if (!me.seated) return t("Join to take a seat.");
+      return me.id === host
+        ? t("Your friends open Avalon and join. Deal once everyone is here.")
+        : t("Waiting for {name} to start the game.", { name: nameOf(players, host) });
+    case "reveal":
+      return !me.seated || done ? others : t("Look at your role in secret, then confirm.");
+    case "team":
+      return leader === me.id
+        ? t("You are the leader. Talk it over, then tap {size} players.", { size })
+        : t("{name} is choosing {size} players.", { name: nameOf(players, leader ?? ""), size });
+    case "vote":
+      if (!me.seated) return others;
+      return done
+        ? t("Vote saved. You can change it until everyone has voted.")
+        : t("Should the marked players go on this quest?");
+    case "quest":
+      if (!team.includes(me.id)) return t("The team was approved, and is playing its cards.");
+      return done ? others : t("You are on this quest. Pick a card in secret.");
+    case "assassin":
+      return me.role === "assassin"
+        ? t("You are the Assassin. Tap who you think is Merlin.")
+        : t("Good has won three quests. If the Assassin finds Merlin, evil still wins.");
+    case "done":
+      return null;
+  }
+}
+
+function LobbyRoles({ view, pending, send }: Omit<PhaseProps, "picked">) {
+  const { players, options, me, host } = view;
+  const problem = startProblem(players.length, options);
+  const roles = problem ? [] : dealtRoles(players.length, options);
+  const side = (evil: boolean) => roleList(roles.filter((role) => ROLES[role].evil === evil));
+  return (
+    <section>
+      <h2 className={headingClass}>{t("Roles in this game")}</h2>
+      {problem ? (
+        <p className="mt-2 text-muted">{t(problem.text, problem.values)}</p>
+      ) : (
+        <>
+          <p className="mt-2 text-avalon">{side(false)}</p>
+          <p className="mt-1 text-evil">{side(true)}</p>
+        </>
+      )}
+      {me.id === host && (
+        <div className="mt-4 grid grid-cols-2 gap-3">
+          {OPTIONAL_ROLES.map((role) => {
+            const on = options.includes(role);
+            return (
+              <button
+                key={role}
+                role="switch"
+                aria-checked={on}
+                disabled={pending}
+                onClick={() =>
+                  send({
+                    type: "options",
+                    options: on ? options.filter((r) => r !== role) : [...options, role],
+                  })
+                }
+                className={`${choiceClass(on)} text-base!`}
+              >
+                {t(ROLES[role].name)}
+                <span className="shrink-0 text-sm font-normal">{on ? t("In") : t("Out")}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </section>
+  );
+}
 
 export function Lobby({ view, pending, send }: PhaseProps) {
   const { me, players, host, options } = view;
-  const isHost = me.id === host;
-  // Whoever sits down after this was opened comes in with a movement.
-  const [early] = useState(() => players.map((p) => p.id));
-  const problem = startProblem(players.length, options);
+  const [seating, setSeating] = useState(false);
+  const full = players.length >= MAX_PLAYERS;
+  const roles = <LobbyRoles view={view} pending={pending} send={send} />;
+  if (!me.seated) {
+    return (
+      <>
+        <button
+          disabled={pending || full}
+          onClick={() => send({ type: "join" })}
+          className={buttonClass}
+        >
+          {full ? t("This game is full") : t("Join this game")}
+        </button>
+        {roles}
+      </>
+    );
+  }
+  if (me.id !== host) {
+    return (
+      <>
+        {roles}
+        <button
+          disabled={pending}
+          onClick={() => send({ type: "leave" })}
+          className={quietButtonClass}
+        >
+          {t("Leave this game")}
+        </button>
+      </>
+    );
+  }
   return (
     <>
-      <section>
-        <h2 className={headingClass}>
-          {t("{n} of {max} players", { n: players.length, max: MAX_PLAYERS })}
-        </h2>
-        {isHost && (
-          <p className="mt-1 text-muted">
-            {t("Drag people into the order they are sitting. The leader passes down this list.")}
+      <button type="button" onClick={() => setSeating(true)} className={quietButtonClass}>
+        {t("Arrange the seats")}
+      </button>
+      {seating && (
+        <Sheet title={t("Arrange the seats")} done={t("Close")} onClose={() => setSeating(false)}>
+          <p className="text-muted">
+            {t(
+              "Drag people into the order they are sitting, clockwise. The leader passes down this list.",
+            )}
           </p>
-        )}
-        {isHost ? (
           <SeatList
             players={players}
             me={me.id}
@@ -45,199 +151,50 @@ export function Lobby({ view, pending, send }: PhaseProps) {
             onOrder={(order) => send({ type: "seats", order })}
             onRemove={(player) => send({ type: "remove", player })}
           />
-        ) : (
-          <ol className={`mt-4 ${rowsClass}`}>
-            {players.map((player) => (
-              <li
-                key={player.id}
-                className={`flex min-h-14 items-center py-1.5 text-lg font-semibold ${early.includes(player.id) ? "" : "rise"}`}
-              >
-                <span className="min-w-0 break-words">
-                  {player.name}
-                  {player.id === host && (
-                    <span className="font-normal text-muted">{t(" (host)")}</span>
-                  )}
-                </span>
-              </li>
-            ))}
-          </ol>
-        )}
-      </section>
-
-      <section>
-        <h2 className={headingClass}>{t("Special roles")}</h2>
-        <p className="mt-1 text-muted">{t("Merlin, Percival, the Assassin and Morgana are always in.")}</p>
-        {isHost ? (
-          <div className="mt-3 flex flex-col gap-2">
-            {OPTIONAL_ROLES.map((role) => {
-              const on = options.includes(role);
-              return (
-                <button
-                  key={role}
-                  role="switch"
-                  aria-checked={on}
-                  disabled={pending}
-                  onClick={() =>
-                    send({
-                      type: "options",
-                      options: on ? options.filter((r) => r !== role) : [...options, role],
-                    })
-                  }
-                  className={choiceClass(on)}
-                >
-                  <span>
-                    {t(ROLES[role].name)}
-                    <span className="block text-base font-normal">{t(OPTION_HINTS[role])}</span>
-                  </span>
-                  <span className="shrink-0 text-base">{on ? t("In") : t("Out")}</span>
-                </button>
-              );
-            })}
-          </div>
-        ) : (
-          <p className="mt-2 font-semibold">
-            {options.length > 0
-              ? t("Also in: {roles}", { roles: t.list(options.map((r) => t(ROLES[r].name))) })
-              : t("No others yet.")}
-          </p>
-        )}
-      </section>
-
-      {!me.seated ? (
+        </Sheet>
+      )}
+      {roles}
+      <div className="flex flex-col gap-3">
         <button
-          disabled={pending || players.length >= MAX_PLAYERS}
-          onClick={() => send({ type: "join" })}
+          disabled={pending || startProblem(players.length, options) !== null}
+          onClick={() => send({ type: "start" })}
           className={buttonClass}
         >
-          {players.length >= MAX_PLAYERS ? t("This game is full") : t("Join this game")}
+          {t("Deal the roles")}
         </button>
-      ) : (
-        <div className="flex flex-col gap-3">
-          {problem && <p className="text-muted">{t(problem.text, problem.values)}</p>}
-          {isHost ? (
-            <button
-              disabled={pending || problem !== null}
-              onClick={() => send({ type: "start" })}
-              className={buttonClass}
-            >
-              {t("Deal the roles")}
-            </button>
-          ) : (
-            <p className="text-muted">
-              {t("Waiting for {name} to start the game.", { name: nameOf(players, host) })}
-            </p>
-          )}
-          {isHost ? (
-            <AskFirst
-              question={t("Close this game for everyone?")}
-              cancel={t("Cancel")}
-              disabled={pending}
-              onYes={() => send({ type: "end" })}
-              className={quietButtonClass}
-            >
-              {t("Close this game")}
-            </AskFirst>
-          ) : (
-            <button
-              disabled={pending}
-              onClick={() => send({ type: "leave" })}
-              className={quietButtonClass}
-            >
-              {t("Leave this game")}
-            </button>
-          )}
-        </div>
-      )}
-    </>
-  );
-}
-
-export function Reveal({ view, pending, send }: PhaseProps) {
-  const [seen, setSeen] = useState(false);
-  const ready = view.acted.includes(view.me.id);
-  return (
-    <>
-      <p className="text-lg">{t("Keep your screen to yourself.")}</p>
-      <GameButtons view={view} onSeen={() => setSeen(true)} />
-      {view.me.seated && !ready && (
-        <button
-          disabled={pending || !seen}
-          onClick={() => send({ type: "ready" })}
-          className={buttonClass}
+        <AskFirst
+          question={t("Close this game for everyone?")}
+          cancel={t("Cancel")}
+          disabled={pending}
+          onYes={() => send({ type: "end" })}
+          className={quietButtonClass}
         >
-          {t("I know my role")}
-        </button>
-      )}
-      <Waiting view={view} on={view.players.map((p) => p.id)} />
-    </>
-  );
-}
-
-export function PickTeam({ view, pending, send }: PhaseProps) {
-  const [team, setTeam] = useState<string[]>([]);
-  const size = teamSizes(view.players.length)[view.quests.length];
-  if (view.leader !== view.me.id) {
-    return (
-      <>
-        <LatestNews view={view} />
-        <p className="text-lg">
-          <strong>{nameOf(view.players, view.leader ?? "")}</strong>
-          {t(" is choosing {size} players.", { size })}
-        </p>
-      </>
-    );
-  }
-  return (
-    <>
-      <LatestNews view={view} />
-      <p className="text-lg">
-        {t("You are the leader. Talk it over, then pick {size} players.", { size })}
-      </p>
-      <div className="flex flex-col gap-2">
-        {view.players.map(({ id, name }) => {
-          const picked = team.includes(id);
-          return (
-            <button
-              key={id}
-              aria-pressed={picked}
-              disabled={!picked && team.length >= size}
-              onClick={() => setTeam(picked ? team.filter((other) => other !== id) : [...team, id])}
-              className={`${choiceClass(picked)} disabled:opacity-50`}
-            >
-              <span className="min-w-0 break-words">
-                {name}
-                {id === view.me.id && t(" (you)")}
-              </span>
-              {picked && <span className="rise shrink-0 text-base">{t("Going")}</span>}
-            </button>
-          );
-        })}
+          {t("Close this game")}
+        </AskFirst>
       </div>
-      <button
-        disabled={pending || team.length !== size}
-        onClick={() => send({ type: "team", team })}
-        className={buttonClass}
-      >
-        {team.length === size
-          ? t("Propose this team")
-          : t("{n} of {size} picked", { n: team.length, size })}
-      </button>
     </>
   );
 }
 
-function TeamList({ view }: { view: View }) {
+export function PickTeam({ view, pending, send, picked }: PhaseProps) {
+  const size = teamSizes(view.players.length)[view.quests.length];
   return (
-    <ul className="stagger flex flex-wrap gap-2">
-      {view.team.map((id) => (
-        <li
-          key={id}
-          className="max-w-full rounded-full border border-avalon px-4 py-2 text-lg font-semibold break-words text-avalon"
-        >
-          {nameOf(view.players, id)}
-        </li>
-      ))}
-    </ul>
+    <>
+      {view.leader === view.me.id && (
+        <Action>
+          <button
+            disabled={pending || picked.length !== size}
+            onClick={() => send({ type: "team", team: picked })}
+            className={buttonClass}
+          >
+            {picked.length === size
+              ? t("Propose this team")
+              : t("{n} of {size} picked", { n: picked.length, size })}
+          </button>
+        </Action>
+      )}
+      <LatestNews view={view} />
+    </>
   );
 }
 
@@ -245,16 +202,11 @@ export function Vote({ view, pending, send }: PhaseProps) {
   const { vote, seated } = view.me;
   return (
     <>
-      <p className="text-lg">
-        <strong>{nameOf(view.players, view.leader ?? "")}</strong>
-        {t(" wants to send:")}
-      </p>
-      <TeamList view={view} />
       {view.rejections === 4 && (
         <p className="font-bold text-evil">{t("If this team is rejected, evil wins the game.")}</p>
       )}
       {seated && (
-        <>
+        <Action>
           <div className="grid grid-cols-2 gap-3">
             {[true, false].map((approve) => (
               <button
@@ -262,20 +214,14 @@ export function Vote({ view, pending, send }: PhaseProps) {
                 aria-pressed={vote === approve}
                 disabled={pending}
                 onClick={() => send({ type: "vote", approve })}
-                className={`${choiceClass(vote === approve)} min-h-24 justify-center!`}
+                className={`${choiceClass(vote === approve)} min-h-16 justify-center!`}
               >
                 {approve ? t("Approve") : t("Reject")}
               </button>
             ))}
           </div>
-          <p className="text-muted">
-            {vote === null
-              ? t("Everyone's vote is shown once all are in.")
-              : t("Vote saved. You can change it until everyone has voted.")}
-          </p>
-        </>
+        </Action>
       )}
-      <Waiting view={view} on={view.players.map((p) => p.id)} />
     </>
   );
 }
@@ -283,73 +229,43 @@ export function Vote({ view, pending, send }: PhaseProps) {
 export function Quest({ view, pending, send }: PhaseProps) {
   const [success, setSuccess] = useState<boolean | null>(null);
   const { id, role } = view.me;
-  const playing = view.team.includes(id) && !view.acted.includes(id);
+  if (!view.team.includes(id) || view.acted.includes(id)) return null;
   // Both cards look the same for everyone; only the note below differs.
   const barred = success === false && role !== null && !ROLES[role].evil;
   return (
-    <>
-      <p className="text-lg">{t("The team was approved. On this quest:")}</p>
-      <TeamList view={view} />
-      {playing && (
-        <>
-          <p>
-            {t("Pick a card in secret. The cards are shuffled, so nobody sees who played what.")}
-          </p>
-          <div className="grid grid-cols-2 gap-3">
-            {[true, false].map((card) => (
-              <button
-                key={String(card)}
-                aria-pressed={success === card}
-                onClick={() => setSuccess(card)}
-                className={`${choiceClass(success === card)} min-h-24 justify-center!`}
-              >
-                {card ? t("Success") : t("Fail")}
-              </button>
-            ))}
-          </div>
-          {barred && <p role="alert">{t("You are good, so you can only play Success.")}</p>}
+    <Action>
+      <div className="grid grid-cols-2 gap-3">
+        {[true, false].map((card) => (
           <button
-            disabled={pending || success === null || barred}
-            onClick={() => success !== null && send({ type: "card", success })}
-            className={buttonClass}
+            key={String(card)}
+            aria-pressed={success === card}
+            onClick={() => setSuccess(card)}
+            className={`${choiceClass(success === card)} min-h-16 justify-center!`}
           >
-            {t("Play this card")}
+            {card ? t("Success") : t("Fail")}
           </button>
-        </>
+        ))}
+      </div>
+      {barred && <p role="alert">{t("You are good, so you can only play Success.")}</p>}
+      {success !== null && (
+        <button
+          disabled={pending || barred}
+          onClick={() => send({ type: "card", success })}
+          className={buttonClass}
+        >
+          {t("Play this card")}
+        </button>
       )}
-      <Waiting view={view} on={view.team} />
-    </>
+    </Action>
   );
 }
 
-export function Assassin({ view, pending, send }: PhaseProps) {
-  const [target, setTarget] = useState<string | null>(null);
-  const { id, role, knows } = view.me;
+export function Assassin({ view, pending, send, picked }: PhaseProps) {
+  const [target] = picked;
   return (
     <>
-      <LatestNews view={view} />
-      <p className="text-lg">
-        {t(
-          "Good has won three quests, but evil can still steal the game by naming Merlin. Evil players may now reveal themselves and talk it over.",
-        )}
-      </p>
-      {role === "assassin" ? (
-        <>
-          <p className="font-bold">{t("You are the Assassin. Who is Merlin?")}</p>
-          <div className="flex flex-col gap-2">
-            {view.players
-              .filter((p) => p.id !== id && !knows?.players.includes(p.id))
-              .map((p) => (
-                <button
-                  key={p.id}
-                  aria-pressed={target === p.id}
-                  onClick={() => setTarget(p.id)}
-                  className={choiceClass(target === p.id)}
-                >
-                  <span className="min-w-0 break-words">{p.name}</span>
-                </button>
-              ))}
-          </div>
+      {view.me.role === "assassin" && (
+        <Action>
           <button
             disabled={pending || !target}
             onClick={() => target && send({ type: "assassinate", player: target })}
@@ -357,14 +273,14 @@ export function Assassin({ view, pending, send }: PhaseProps) {
           >
             {target ? t("Name {name}", { name: nameOf(view.players, target) }) : t("Pick a player")}
           </button>
-        </>
-      ) : (
-        <p className="text-muted">{t("Waiting for the Assassin to choose.")}</p>
+        </Action>
       )}
+      <LatestNews view={view} />
     </>
   );
 }
 
+/** Everyone's role is under their name at the table. */
 export function Result({ view }: { view: View }) {
   const { outcome, roles, players } = view;
   if (!outcome || !roles) return null;
@@ -379,27 +295,5 @@ export function Result({ view }: { view: View }) {
     "merlin-missed": t("The Assassin named {name}, who was not Merlin.", { name: target }),
     ended: t("The host ended the game early."),
   }[outcome.reason];
-  return (
-    <>
-      <p className="text-lg">{why}</p>
-      <ul className={`stagger ${rowsClass}`}>
-        {players.map(({ id, name }) => {
-          const { name: role, evil } = ROLES[roles[id]];
-          return (
-            <li
-              key={id}
-              className="flex min-h-14 flex-wrap items-center justify-between gap-x-3 py-2"
-            >
-              <span className="min-w-0 text-lg font-semibold break-words">{name}</span>
-              <span className={evil ? "text-evil" : "text-avalon"}>
-                {t(role)}
-                {t(", ")}
-                {evil ? t("evil") : t("good")}
-              </span>
-            </li>
-          );
-        })}
-      </ul>
-    </>
-  );
+  return <p className="text-lg">{why}</p>;
 }

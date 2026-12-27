@@ -25,8 +25,6 @@ export const zh: Dictionary = {
   "Doesn't know the other evil players, and they don't know him. Merlin sees him.":
     "和其他坏人互不认识，但梅林能看到他。",
   "Has no special power, but knows the other evil players.": "没有特殊能力，但认识其他坏人。",
-  "Evil. Hidden from Merlin.": "坏人。梅林看不到他。",
-  "Evil. He and the other evil players don't know each other.": "坏人。和其他坏人互不认识。",
   "You know who is evil. Guide the others without giving yourself away.":
     "你知道谁是坏人。引导大家，但别暴露自己。",
   "Protect Merlin.": "保护梅林。",
@@ -62,22 +60,13 @@ export const zh: Dictionary = {
 
   // Lobby
   "Gather the table": "等待玩家",
-  "{n} of {max} players": "{n} / {max} 名玩家",
-  "Drag people into the order they are sitting. The leader passes down this list.":
-    "按座位顺序拖动玩家。队长会按这个顺序轮换。",
   " (host)": "（房主）",
-  " (you)": "（你）",
   "Move {name}, seat {n} of {total}. Use the up and down arrow keys.":
     "移动 {name}，座位 {n}，共 {total} 个。请使用上下方向键。",
   "Remove {name}": "移除 {name}",
   Remove: "移除",
-  "Special roles": "特殊角色",
-  "Merlin, Percival, the Assassin and Morgana are always in.":
-    "梅林、派西维尔、刺客和莫甘娜必定在场。",
   In: "已加入",
   Out: "未加入",
-  "Also in: {roles}": "另有：{roles}",
-  "No others yet.": "暂无其他角色。",
   "This game is full": "本局已满",
   "Join this game": "加入本局",
   "Deal the roles": "分配身份",
@@ -93,6 +82,37 @@ export const zh: Dictionary = {
   "With {players} players, pick only one of Mordred and Oberon.":
     "{players} 人局中，莫德雷德和奥伯伦只能选一个。",
 
+  // The table
+  "The table": "圆桌",
+  "No. {n} {name}": "{n}号 {name}",
+  Host: "房主",
+  Leader: "队长",
+  Done: "已完成",
+  "players here": "人已加入",
+  ready: "已确认",
+  picked: "已选队员",
+  "to go on the quest": "人出任务",
+  voted: "已投票",
+  "cards played": "已出牌",
+  "Success : Failed": "成功 : 失败",
+  "Arrange the seats": "调整座位",
+  "Waiting for the others.": "等待其他人。",
+  "Join to take a seat.": "加入后即可入座。",
+  "Your friends open Avalon and join. Deal once everyone is here.":
+    "让朋友打开 Avalon 加入，人齐后分配身份。",
+  "Look at your role in secret, then confirm.": "先点“身份”偷偷查看，再确认。",
+  "You are the leader. Talk it over, then tap {size} players.":
+    "你是队长。讨论后，在圆桌上点选 {size} 名队员。",
+  "{name} is choosing {size} players.": "{name} 正在选择 {size} 名队员。",
+  "Should the marked players go on this quest?": "是否同意圈出的玩家出任务？",
+  "The team was approved, and is playing its cards.": "队伍已通过，正在出牌。",
+  "You are on this quest. Pick a card in secret.": "你要出任务。秘密选择一张牌。",
+  "You are the Assassin. Tap who you think is Merlin.": "你是刺客。点选你认为是梅林的人。",
+  "Good has won three quests. If the Assassin finds Merlin, evil still wins.":
+    "好人已完成三次任务。如果刺客找出梅林，坏人仍会获胜。",
+  "Drag people into the order they are sitting, clockwise. The leader passes down this list.":
+    "按座位顺时针拖动玩家，编号随之改变。队长会按这个顺序轮换。",
+
   // During a game
   "Your role": "你的身份",
   Role: "身份",
@@ -102,20 +122,17 @@ export const zh: Dictionary = {
   "Hide my role": "隐藏我的身份",
   "You are evil.": "你是坏人。",
   "You are good.": "你是好人。",
-  "Keep your screen to yourself.": "别让其他人看到你的屏幕。",
   "I know my role": "我已确认身份",
   Someone: "某人",
   you: "你",
   You: "你",
   nobody: "无",
-  "Waiting for {names}.": "等待：{names}。",
   Quests: "任务",
   "Quest {n}": "任务 {n}",
   "Quest {n}: the team": "任务 {n}：组队",
   Success: "成功",
   Fail: "失败",
   Failed: "失败",
-  players: "人",
   "Rejected teams in a row: {n} of {max}.": "连续否决队伍：{n} / {max}。",
   " Quest 4 needs two Fails to fail.": "任务 4 需要两张失败牌才会失败。",
   "{leader} proposed {team}: {result}": "{leader} 提议：{team}（{result}）",
@@ -131,31 +148,19 @@ export const zh: Dictionary = {
   "1 Fail card from {names}.": "{names}：共 1 张失败牌。",
   "{n} Fail cards from {names}.": "{names}：共 {n} 张失败牌。",
   "Every vote so far": "历次投票",
-  " is choosing {size} players.": " 正在选择 {size} 名队员。",
-  "You are the leader. Talk it over, then pick {size} players.":
-    "你是队长。先和大家讨论，再选择 {size} 名队员。",
   Going: "出任务",
   "Propose this team": "提议这支队伍",
   "{n} of {size} picked": "已选 {n} / {size}",
   "Vote on the team": "队伍表决",
-  " wants to send:": " 提议的队伍：",
   "If this team is rejected, evil wins the game.": "如果这支队伍被否决，坏人直接获胜。",
   Approve: "赞成",
   Reject: "反对",
-  "Everyone's vote is shown once all are in.": "所有人投完后才会公开投票。",
   "Vote saved. You can change it until everyone has voted.": "投票已保存。所有人投完之前可以更改。",
-  "The team was approved. On this quest:": "队伍已通过。本次出任务的人：",
-  "Pick a card in secret. The cards are shuffled, so nobody sees who played what.":
-    "秘密选择一张牌。牌会打乱，没人知道是谁出的。",
   "You are good, so you can only play Success.": "你是好人，只能出成功牌。",
   "Play this card": "出这张牌",
   "Find Merlin": "刺杀梅林",
-  "Good has won three quests, but evil can still steal the game by naming Merlin. Evil players may now reveal themselves and talk it over.":
-    "好人已完成三次任务，但坏人只要找出梅林，仍能反败为胜。坏人现在可以亮明身份，一起商量。",
-  "You are the Assassin. Who is Merlin?": "你是刺客。谁是梅林？",
   "Name {name}": "刺杀 {name}",
   "Pick a player": "选择一名玩家",
-  "Waiting for the Assassin to choose.": "等待刺客选择。",
   "You are watching this game.": "你正在观战。",
   "Connection lost. Trying again.": "连接中断，正在重试。",
   "End the game early": "提前结束游戏",

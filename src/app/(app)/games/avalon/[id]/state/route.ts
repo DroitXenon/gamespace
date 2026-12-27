@@ -1,4 +1,4 @@
-import { getSnapshot } from "@/games/avalon/store";
+import { getNews } from "@/games/avalon/store";
 import { getMember } from "@/lib/auth";
 
 const headers = { "Cache-Control": "private, no-store" };
@@ -7,10 +7,9 @@ const headers = { "Cache-Control": "private, no-store" };
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const member = await getMember();
   if (!member) return new Response(null, { status: 401, headers });
-  const snapshot = await getSnapshot((await params).id, member);
-  if (!snapshot) return new Response(null, { status: 404, headers });
-  if (new URL(request.url).searchParams.get("version") === String(snapshot.version)) {
-    return new Response(null, { status: 204, headers });
-  }
-  return Response.json(snapshot, { headers });
+  const seen = new URL(request.url).searchParams.get("version");
+  const news = await getNews((await params).id, member, seen);
+  if (!news) return new Response(null, { status: 404, headers });
+  if (news === "same") return new Response(null, { status: 204, headers });
+  return Response.json(news, { headers });
 }

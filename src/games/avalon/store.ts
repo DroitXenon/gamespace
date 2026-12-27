@@ -1,6 +1,7 @@
 import "server-only";
 import { randomInt } from "node:crypto";
 import type { Member } from "@/lib/auth";
+import { avatarUrl } from "@/lib/avatar";
 import { createAdminClient } from "@/lib/supabase/server";
 import { achievementsFor } from "./achievements";
 import { applyMove, createGame, MoveError, type Move, type Player, type State } from "./engine";
@@ -71,9 +72,41 @@ async function save(row: Row, state: State): Promise<boolean> {
 
 const pause = () => new Promise((resolve) => setTimeout(resolve, randomInt(10, 80)));
 
+/** Pictures are read fresh, because changing one deletes the old file. */
+async function facesOf(players: Player[]): Promise<Record<string, string>> {
+  const { data, error } = await createAdminClient()
+    .from("profiles")
+    .select("id, avatar")
+    .in("id", players.map((p) => p.id));
+  // The game goes on without them; everyone still has a number and a name.
+  if (error) console.error("Could not load pictures:", error.message);
+  const faces = (data ?? []).flatMap(({ id, avatar }) => {
+    const url = avatarUrl(avatar);
+    return url ? [[id, url]] : [];
+  });
+  return Object.fromEntries(faces);
+}
+
+const snapshot = async (version: number, state: State, viewer: string): Promise<Snapshot> => ({
+  version,
+  view: viewFor(state, viewer),
+  faces: await facesOf(state.players),
+});
+
 export async function getSnapshot(id: string, member: Member): Promise<Snapshot | null> {
   const row = await load(id);
-  return row && { version: row.version, view: viewFor(row.state, member.id) };
+  return row && snapshot(row.version, row.state, member.id);
+}
+
+/** For polling: "same" when nothing has changed since the version this phone has. */
+export async function getNews(
+  id: string,
+  member: Member,
+  seen: string | null,
+): Promise<Snapshot | "same" | null> {
+  const row = await load(id);
+  if (!row) return null;
+  return seen === String(row.version) ? "same" : snapshot(row.version, row.state, member.id);
 }
 
 export const openGame = async (member: Member) =>
@@ -90,10 +123,8 @@ export async function makeMove(
     if (!row) throw new MoveError("This game no longer exists.");
     if (row.state.turn !== turn) throw new MoveError("The game has moved on.");
     const state = applyMove(row.state, asPlayer(member), move, (max) => randomInt(max));
-    if (state === row.state) return { version: row.version, view: viewFor(state, member.id) };
-    if (await save(row, state)) {
-      return { version: row.version + 1, view: viewFor(state, member.id) };
-    }
+    if (state === row.state) return snapshot(row.version, state, member.id);
+    if (await save(row, state)) return snapshot(row.version + 1, state, member.id);
     await pause();
   }
   throw new MoveError("The table is busy. Try again.");
