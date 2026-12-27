@@ -89,13 +89,8 @@ export function OnboardForm(props: {
         maxLength={30}
         value={name}
         onChange={(event) => setName(event.target.value)}
-        hint="Your friends see this, and you pick it when you log in."
       />
-      <PinField
-        name="newPin"
-        label="New PIN"
-        hint="6 digits. No repeats or runs like 123456. You'll use it to log in."
-      />
+      <PinField name="newPin" label="New PIN" />
       <PinField name="repeatPin" label="New PIN again" />
     </ActionForm>
   );
