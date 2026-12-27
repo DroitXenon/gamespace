@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import type { FormState } from "@/lib/form-state";
 import { clearGuesses, guessBlocked, inviteGuesses } from "@/lib/guesses";
 import { checkStarterPin, memberPassword, setPin, signInWithPin, WRONG_PIN } from "@/lib/members";
+import { afterLogin, askedNight, withNight } from "@/lib/night-invite";
 import { ownPinProblem, STARTER } from "@/lib/pin";
 import { inviteCode, signupsOpen } from "@/lib/settings";
 import { inviteMatches, NAME_TAKEN, parseSignup } from "@/lib/signup";
@@ -26,7 +27,7 @@ export async function logIn(_: FormState, form: FormData): Promise<FormState> {
   }
   const problem = await signInWithPin(memberId, pin);
   if (problem) return { error: problem };
-  redirect("/");
+  redirect(afterLogin(form.get("night")));
 }
 
 /** Replaces the starter PIN, then logs in. Does nothing for a member who already has their own. */
@@ -49,7 +50,7 @@ export async function chooseFirstPin(_: FormState, form: FormData): Promise<Form
   if (await signInWithPin(memberId, pin)) {
     return { error: "Your PIN is saved. Go back and log in with it." };
   }
-  redirect("/");
+  redirect(afterLogin(form.get("night")));
 }
 
 export async function signUp(_: FormState, form: FormData): Promise<FormState> {
@@ -85,7 +86,12 @@ export async function signUp(_: FormState, form: FormData): Promise<FormState> {
     return profileError.code === "23505" ? { error: NAME_TAKEN } : FAILED;
   }
 
-  redirect((await signInWithPin(id, values.pin)) ? "/login" : "/");
+  const night = form.get("night");
+  redirect(
+    (await signInWithPin(id, values.pin))
+      ? withNight("/login", askedNight(night))
+      : afterLogin(night),
+  );
 }
 
 export async function logOut() {

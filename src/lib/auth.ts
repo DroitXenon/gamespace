@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 import { avatarUrl } from "./avatar";
 import { isHostEmail } from "./host";
+import { withNight } from "./night-invite";
 import { isGameOpen } from "./settings";
 import { isSupabaseConfigured } from "./supabase/env";
 import { createUserClient } from "./supabase/server";
@@ -27,10 +28,13 @@ export const getMember = cache(async (): Promise<Member | null> => {
   return { id: data.id, displayName: data.display_name, avatarUrl: avatarUrl(data.avatar) };
 });
 
-/** Call in every protected page and action; layouts alone do not protect pages. */
-export async function requireMember(): Promise<Member> {
+/**
+ * Call in every protected page and action; layouts alone do not protect pages. With a night, logging
+ * in leads back to its invitation.
+ */
+export async function requireMember(night: string | null = null): Promise<Member> {
   const member = await getMember();
-  if (!member) redirect("/login");
+  if (!member) redirect(withNight("/login", night));
   return member;
 }
 

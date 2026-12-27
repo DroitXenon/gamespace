@@ -7,6 +7,7 @@ import { findPlayable } from "@/games/playable";
 import { isAdmin, requireMember } from "@/lib/auth";
 import { calendarPath } from "@/lib/calendar-key";
 import { googleCalendarLink, mapLinks } from "@/lib/night-links";
+import { askedNight } from "@/lib/night-invite";
 import { listNights } from "@/lib/night-store";
 import { answerOf, whenOf, type Night } from "@/lib/nights";
 import { GuestReplies } from "./guest-replies";
@@ -17,14 +18,25 @@ import { ReplyButtons } from "./reply-buttons";
 
 export const metadata: Metadata = { title: "Game nights" };
 
-export default async function NightsPage() {
-  const member = await requireMember();
+export default async function NightsPage(props: {
+  searchParams: Promise<{ night?: string | string[] }>;
+}) {
+  const asked = askedNight((await props.searchParams).night);
+  const member = await requireMember(asked);
   const admin = await isAdmin();
-  const nights = await listNights(admin);
+  const planned = await listNights(admin);
+  // The one a shared link is about comes first.
+  const found = planned.find(({ id }) => id === asked);
+  const nights = found ? [found, ...planned.filter((night) => night !== found)] : planned;
   return (
     <Page className="gutter mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 pt-3 pb-[max(2rem,env(safe-area-inset-bottom))]">
       <BackLink href="/" />
       <h1 className="display text-[clamp(1.75rem,8.5vw,2.5rem)]">Game nights</h1>
+      {asked && !found && (
+        <p className="rounded-xl bg-smash/15 px-4 py-3 leading-snug font-semibold">
+          You&apos;re not on the guest list for that game night, or it&apos;s over. Ask the host.
+        </p>
+      )}
       {nights.length === 0 && <p className="text-lg">No game night is planned yet.</p>}
       {nights.map((night) => (
         <NightCard key={night.id} night={night} memberId={member.id} isAdmin={admin} />
@@ -85,12 +97,20 @@ function NightCard(props: { night: Night; memberId: string; isAdmin: boolean }) 
           {night.address && <p className="text-sm break-words text-muted">{night.address}</p>}
         </div>
         {isAdmin && (
-          <NavLink
-            href={`/nights/${night.id}`}
-            className="flex min-h-11 shrink-0 items-center rounded-full border border-line px-4 font-semibold"
-          >
-            Edit
-          </NavLink>
+          <div className="flex shrink-0 flex-col gap-2">
+            {[
+              { label: "Share", href: `/nights/${night.id}/share` },
+              { label: "Edit", href: `/nights/${night.id}` },
+            ].map(({ label, href }) => (
+              <NavLink
+                key={label}
+                href={href}
+                className="flex min-h-11 items-center justify-center rounded-full border border-line px-4 font-semibold"
+              >
+                {label}
+              </NavLink>
+            ))}
+          </div>
         )}
       </div>
       <NightLinks
