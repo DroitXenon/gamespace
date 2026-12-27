@@ -12,7 +12,7 @@ const WIDTH = 1080;
 const EDGE = 72;
 const GAP = 24;
 /** The poster's own colour, chosen by the user. */
-const MAIN = "#7692ff";
+const MAIN = "#9fd0ff";
 /** Tiles in each row, by how many games there are. */
 const ROWS: Record<number, number[]> = { 1: [1], 2: [2], 3: [3], 4: [2, 2], 5: [3, 2], 6: [3, 3] };
 const ROW_HEIGHT = 330;
@@ -59,7 +59,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
         padding: EDGE,
         color: "#ffffff",
         backgroundColor: "#050506",
-        backgroundImage: "linear-gradient(160deg, #1a2552 0%, #050506 45%)",
+        backgroundImage: "linear-gradient(160deg, #12283f 0%, #050506 45%)",
         fontFamily: "Archivo",
       }}
     >
