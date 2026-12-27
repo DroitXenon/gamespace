@@ -19,13 +19,7 @@ export default async function SignupPage(props: {
       {open ? (
         <ActionForm action={signUp} submit="Create account" pendingLabel="Creating account...">
           <input type="hidden" name="night" value={night ?? ""} />
-          <Field
-            name="displayName"
-            label="Name"
-            autoComplete="nickname"
-            maxLength={30}
-            hint="What your friends will see."
-          />
+          <Field name="displayName" label="Name" autoComplete="nickname" maxLength={30} />
           <PinField name="pin" label="6-digit PIN" hint="You'll enter this each time you log in." />
           <Field name="invite" label="Invite code" autoComplete="off" autoCapitalize="none" />
         </ActionForm>

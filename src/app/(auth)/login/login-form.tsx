@@ -141,12 +141,7 @@ function ChoosePin({ member, night }: { member: LoginChoice; night: string | nul
       <ActionForm action={chooseFirstPin} submit="Save and log in" pendingLabel="Saving...">
         <input type="hidden" name="member" value={member.id} />
         <input type="hidden" name="night" value={night ?? ""} />
-        <PinField
-          name="newPin"
-          label="New PIN"
-          hint="6 digits. No repeats or runs like 123456."
-          autoFocus
-        />
+        <PinField name="newPin" label="New PIN" autoFocus />
         <PinField name="repeatPin" label="New PIN again" />
       </ActionForm>
     </div>
