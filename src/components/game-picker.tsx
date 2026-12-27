@@ -7,6 +7,7 @@ import type { Night } from "@/lib/nights";
 import { Avatar } from "./avatar";
 import { InstallApp } from "./install-app";
 import { NextNight } from "./next-night";
+import { NotificationsRow } from "./notifications-row";
 import { PosterArt, posterGrey } from "./poster-art";
 
 const poster = `relative flex h-full flex-col justify-end overflow-hidden rounded-2xl ${posterGrey}`;
@@ -51,13 +52,17 @@ export function GamePicker(props: {
   closed: string[];
   /** The next game night, if one is planned. */
   night?: Night;
+  /** How many notifications the admin has not seen. */
+  unread: number;
 }) {
-  const { member, isAdmin, closed, night } = props;
+  const { member, isAdmin, closed, night, unread } = props;
   const [first, ...rest] = games;
   return (
     <Page className="gutter mx-auto flex w-full max-w-5xl flex-1 flex-col pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
       <h1 className="display text-[clamp(2rem,9.5vw,4rem)]">What are we playing?</h1>
       <NextNight night={night} memberId={member.id} isAdmin={isAdmin} />
+      {/* At the top while there is news, otherwise down beside the admin panel. */}
+      {isAdmin && unread > 0 && <NotificationsRow unread={unread} />}
       <ul className="mt-5 grid flex-1 auto-rows-fr grid-cols-2 gap-3 sm:max-h-[46rem]">
         <li className={`col-span-2 ${tile}`}>
           <Poster game={first} locked={closed.includes(first.slug) && !isAdmin} className="p-4 sm:p-5">
@@ -108,6 +113,7 @@ export function GamePicker(props: {
           <span className="block text-muted">Profile Setting</span>
         </span>
       </NavLink>
+      {isAdmin && unread === 0 && <NotificationsRow unread={0} />}
       {isAdmin && (
         <NavLink href="/admin" className="mt-3 flex items-center gap-3 rounded-2xl bg-surface p-3.5">
           <span

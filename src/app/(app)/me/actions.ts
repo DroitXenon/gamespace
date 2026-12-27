@@ -13,6 +13,7 @@ import {
   uploadPicture,
   WRONG_PIN,
 } from "@/lib/members";
+import { notifyAdmin } from "@/lib/notification-store";
 import { FIXED_PIN, hasFixedPin, ownPinProblem } from "@/lib/pin";
 import { NAME_TAKEN, parseName } from "@/lib/signup";
 import { createUserClient } from "@/lib/supabase/server";
@@ -43,6 +44,7 @@ export async function changePin(_: FormState, form: FormData): Promise<FormState
   if (wrong) return { error: wrong === WRONG_PIN ? "Your current PIN isn't right." : wrong };
 
   if (!(await setPin(member.id, newPin))) return { error: "Could not change your PIN. Try again." };
+  await notifyAdmin({ kind: "pin", memberId: member.id });
   // Changing a password can end every session, so start a new one here and end the rest.
   await signInWithPin(member.id, newPin);
   const supabase = await createUserClient();

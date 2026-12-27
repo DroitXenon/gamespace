@@ -15,6 +15,7 @@ import {
   WRONG_PIN,
 } from "@/lib/members";
 import { afterLogin, askedNight, withNight } from "@/lib/night-invite";
+import { notifyAdmin } from "@/lib/notification-store";
 import { allowOnboarding, endOnboarding, onboardTicket } from "@/lib/onboard";
 import { FIXED_PIN, hasFixedPin, ownPinProblem, STARTER } from "@/lib/pin";
 import { inviteCode, signupsOpen } from "@/lib/settings";
@@ -41,6 +42,7 @@ export async function logIn(_: FormState, form: FormData): Promise<FormState> {
   }
   const problem = await signInWithPin(memberId, pin);
   if (problem) return { error: problem };
+  await notifyAdmin({ kind: "login", memberId });
   redirect(afterLogin(form.get("night")));
 }
 
@@ -76,13 +78,12 @@ export async function finishOnboarding(_: FormState, form: FormData): Promise<Fo
   if (problem) return { error: problem };
 
   await endOnboarding();
+  if (kind === "starter") await notifyAdmin({ kind: "pin", memberId });
   const night = form.get("night");
   // Their PIN is saved by now, so if this fails they can simply log in with it.
-  redirect(
-    (await signInWithPin(memberId, pin))
-      ? withNight("/login", askedNight(night))
-      : afterLogin(night),
-  );
+  if (await signInWithPin(memberId, pin)) redirect(withNight("/login", askedNight(night)));
+  await notifyAdmin({ kind: "login", memberId });
+  redirect(afterLogin(night));
 }
 
 type Details = { memberId: string; name: string; pin: string; picture: unknown };

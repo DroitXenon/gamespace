@@ -12,6 +12,7 @@ const fake = vi.hoisted(() => ({
   profile: null as Record<string, unknown> | null,
   users: [] as string[],
   files: [] as string[],
+  told: [] as string[],
 }));
 
 vi.mock("server-only", () => ({}));
@@ -34,6 +35,10 @@ vi.mock("@/lib/guesses", () => ({
   inviteGuesses: { key: "invite", max: 10 },
   guessBlocked: async () => null,
   clearGuesses: async () => {},
+}));
+vi.mock("@/lib/notification-store", () => ({
+  notifyAdmin: async ({ kind, memberId }: { kind: string; memberId: string }) =>
+    void fake.told.push(`${kind} ${memberId}`),
 }));
 vi.mock("@/lib/supabase/env", () => ({ isSupabaseConfigured: true }));
 vi.mock("@/lib/supabase/server", () => {
@@ -127,6 +132,7 @@ beforeEach(() => {
     profile: { display_name: "Old", avatar: null },
     users: [],
     files: [],
+    told: [],
   });
 });
 
@@ -223,4 +229,17 @@ it("does nothing without a ticket", async () => {
   fake.ticket = null;
   expect((await finish())?.error).toMatch(/too long/);
   expect(fake).toMatchObject({ users: [], loggedIn: false });
+});
+
+it("tells the admin who logged in or replaced the starter PIN, but not about failed tries", async () => {
+  await expect(logIn(null, form({ pin: "000000" }))).rejects.toThrow("redirect /onboard");
+  await logIn(null, form({ pin: "482916" }));
+  fake.saveFails = true;
+  await choose("482915");
+  expect(fake.told).toEqual([]);
+  fake.saveFails = false;
+  await expect(choose("482915")).rejects.toThrow("redirect /");
+  expect(fake.told).toEqual([`pin ${MEMBER}`, `login ${MEMBER}`]);
+  await expect(logIn(null, form({ pin: "482915" }))).rejects.toThrow("redirect /");
+  expect(fake.told).toHaveLength(3);
 });
