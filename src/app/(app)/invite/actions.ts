@@ -22,6 +22,6 @@ export async function react(nightId: string, emoji: unknown): Promise<FormState>
   if (emoji !== null && (typeof emoji !== "string" || findEmoji(emoji) !== emoji))
     return { error: "Choose one emoji." };
   const saved = await saveReply(String(nightId), member.id, { emoji });
-  revalidatePath("/nights");
+  revalidatePath("/invite");
   return saved ? null : { error: "Could not save your emoji. Try again." };
 }

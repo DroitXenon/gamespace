@@ -29,7 +29,7 @@ export default async function NightsPage(props: {
   const found = planned.find(({ id }) => id === asked);
   const nights = found ? [found, ...planned.filter((night) => night !== found)] : planned;
   return (
-    <Page className="gutter mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 pt-3 pb-[max(2rem,env(safe-area-inset-bottom))]">
+    <Page className="gutter mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 pt-3 pb-24">
       <BackLink href="/" />
       <h1 className="display text-[clamp(1.75rem,8.5vw,2.5rem)]">Game nights</h1>
       {asked && !found && (
@@ -43,7 +43,7 @@ export default async function NightsPage(props: {
       ))}
       {admin && (
         <NavLink
-          href="/nights/new"
+          href="/invite/new"
           className="flex h-14 items-center justify-center rounded-full bg-ink px-6 text-lg font-bold text-ground"
         >
           Plan a game night
@@ -99,8 +99,8 @@ function NightCard(props: { night: Night; memberId: string; isAdmin: boolean }) 
         {isAdmin && (
           <div className="flex shrink-0 flex-col gap-2">
             {[
-              { label: "Share", href: `/nights/${night.id}/share` },
-              { label: "Edit", href: `/nights/${night.id}` },
+              { label: "Share", href: `/invite/${night.id}/share` },
+              { label: "Edit", href: `/invite/${night.id}` },
             ].map(({ label, href }) => (
               <NavLink
                 key={label}

@@ -16,8 +16,8 @@ export default async function ShareNightPage({ params }: { params: Promise<{ id:
   if (!night) notFound();
   const { time } = whenOf(night, new Date());
   return (
-    <AdminPage title="Share" back="/nights">
-      <ShareInvite poster={`/nights/${night.id}/poster`} message={inviteMessage(night, time)} />
+    <AdminPage title="Share" back="/invite">
+      <ShareInvite poster={`/invite/${night.id}/poster`} message={inviteMessage(night, time)} />
     </AdminPage>
   );
 }

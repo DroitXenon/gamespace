@@ -9,7 +9,7 @@ export function NextNight(props: { night?: Night; memberId: string; isAdmin: boo
     if (!isAdmin) return null;
     return (
       <NavLink
-        href="/nights/new"
+        href="/invite/new"
         className="mt-5 flex min-h-14 items-center justify-between gap-3 rounded-2xl bg-surface px-4 font-semibold"
       >
         Plan a game night
@@ -23,7 +23,7 @@ export function NextNight(props: { night?: Night; memberId: string; isAdmin: boo
   const coming = night.answers.yes;
   const mine = answerOf(night, memberId);
   return (
-    <NavLink href="/nights" className="mt-5 block rounded-2xl bg-surface p-3.5">
+    <NavLink href="/invite" className="mt-5 block rounded-2xl bg-surface p-3.5">
       <span className="flex items-center gap-3">
         <DateTile {...when} />
         <span className="min-w-0 flex-1">

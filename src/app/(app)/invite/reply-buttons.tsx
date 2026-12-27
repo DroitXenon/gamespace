@@ -3,7 +3,7 @@
 import { useEffect, useOptimistic, useState, useTransition } from "react";
 import { ANSWERS, type Answer } from "@/lib/nights";
 import { reply } from "./actions";
-import { SPRING, still } from "./pop";
+import { holdPageHeight, SPRING, still } from "./pop";
 import { playReplyEffect, stopReplyEffect } from "./reply-effect";
 
 export function ReplyButtons({ nightId, mine }: { nightId: string; mine: Answer | null }) {
@@ -33,6 +33,7 @@ export function ReplyButtons({ nightId, mine }: { nightId: string; mine: Answer 
             type="button"
             aria-pressed={shown === key}
             onClick={(event) => {
+              holdPageHeight(event.currentTarget);
               if (shown !== key && !still())
                 event.currentTarget.animate([{ transform: "scale(0.88)" }, {}], SPRING);
               choose(key);

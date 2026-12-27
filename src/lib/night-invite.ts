@@ -1,7 +1,7 @@
 import type { Night } from "./nights";
 
 /** Opens the invitation itself, through the login page if need be. */
-export const invitePath = (nightId: string) => `/nights?night=${encodeURIComponent(nightId)}`;
+export const invitePath = (nightId: string) => `/invite?night=${encodeURIComponent(nightId)}`;
 export const inviteLink = (nightId: string) => `https://game.droitxenon.com${invitePath(nightId)}`;
 
 /** The night a link asked for, or null for anything that is not an id. It ends up in redirects. */

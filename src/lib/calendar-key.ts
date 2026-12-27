@@ -12,7 +12,7 @@ function calendarKey(nightId: string, memberId: string) {
 }
 
 export const calendarPath = (nightId: string, memberId: string) =>
-  `/nights/${nightId}/calendar?${new URLSearchParams({ guest: memberId, key: calendarKey(nightId, memberId) })}`;
+  `/invite/${nightId}/calendar?${new URLSearchParams({ guest: memberId, key: calendarKey(nightId, memberId) })}`;
 
 export function keyMatches(nightId: string, memberId: string, key: string) {
   const [given, wanted] = [key, calendarKey(nightId, memberId)].map((text) => Buffer.from(text));

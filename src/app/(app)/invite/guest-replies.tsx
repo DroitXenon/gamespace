@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useOptimistic, useRef, useState, useTransit
 import { Avatar } from "@/components/avatar";
 import { ANSWERS, type Night } from "@/lib/nights";
 import { react } from "./actions";
-import { CLOSE, SPRING, still } from "./pop";
+import { CLOSE, holdPageHeight, SPRING, still } from "./pop";
 import { ReactButton } from "./react-button";
 
 const GLIDE = { duration: 320, easing: "cubic-bezier(0.22, 1, 0.36, 1)" };
@@ -46,6 +46,7 @@ export function GuestReplies({ night, memberId }: { night: Night; memberId: stri
   async function choose(emoji: string, from: DOMRect) {
     const next = mine === emoji ? null : emoji;
     tapped.current = from;
+    holdPageHeight(root.current);
     if (!next && !still())
       await Promise.all(
         myEmoji().map((one) =>

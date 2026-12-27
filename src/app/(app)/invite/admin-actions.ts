@@ -21,7 +21,7 @@ export async function postNight(_: FormState, form: FormData): Promise<FormState
   if (!guests) return NO_GUESTS;
   if (!(await saveNight(night, guests))) return { error: "Could not post it. Try again." };
   revalidatePath("/", "layout");
-  redirect("/nights");
+  redirect("/invite");
 }
 
 export async function changeNight(id: string, _: FormState, form: FormData): Promise<FormState> {
@@ -32,12 +32,12 @@ export async function changeNight(id: string, _: FormState, form: FormData): Pro
   if (!guests) return NO_GUESTS;
   if (!(await saveNight(night, guests, id))) return { error: "Could not save it. Try again." };
   revalidatePath("/", "layout");
-  redirect("/nights");
+  redirect("/invite");
 }
 
 export async function cancelNight(id: string): Promise<FormState> {
   await requireAdmin();
   if (!(await deleteNight(id))) return { error: "Could not cancel it. Try again." };
   revalidatePath("/", "layout");
-  redirect("/nights");
+  redirect("/invite");
 }
