@@ -1,4 +1,4 @@
-import { games } from "@/games/registry";
+import { playable } from "@/games/playable";
 import type { Game } from "@/games/types";
 
 /** A game's drawing over its name. Whatever it sits in gives the background. */
@@ -16,4 +16,4 @@ export function GameTile({ game: { Art, name } }: { game: Pick<Game, "Art" | "na
 
 /** Drawn on the server, so the form does not load every game in the browser. */
 export const gameChoices = () =>
-  games.map((game) => ({ slug: game.slug, tile: <GameTile game={game} /> }));
+  playable.map((game) => ({ slug: game.slug, tile: <GameTile game={game} /> }));

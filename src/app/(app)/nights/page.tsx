@@ -3,7 +3,7 @@ import { BackLink } from "@/components/back-link";
 import { NavLink, Page } from "@/components/motion";
 import { DateTile } from "@/components/night-parts";
 import { posterGrey } from "@/components/poster-art";
-import { findGame } from "@/games/registry";
+import { findPlayable } from "@/games/playable";
 import { isAdmin, requireMember } from "@/lib/auth";
 import { calendarPath } from "@/lib/calendar-key";
 import { googleCalendarLink, mapLinks } from "@/lib/night-links";
@@ -43,7 +43,7 @@ export default async function NightsPage() {
 
 /** What is being played, in order, as small versions of the posters on the main page. */
 function Playing({ slugs }: { slugs: string[] }) {
-  const playing = slugs.map(findGame).filter((game) => game !== undefined);
+  const playing = slugs.map(findPlayable).filter((game) => game !== undefined);
   if (playing.length === 0) return null;
   return (
     <ol
@@ -97,7 +97,7 @@ function NightCard(props: { night: Night; memberId: string; isAdmin: boolean }) 
         calendar={calendarPath(night.id, memberId)}
         googleCalendar={googleCalendarLink(
           night,
-          night.games.flatMap((slug) => findGame(slug)?.name ?? []),
+          night.games.flatMap((slug) => findPlayable(slug)?.name ?? []),
         )}
         maps={night.address ? mapLinks(night.address) : null}
       />

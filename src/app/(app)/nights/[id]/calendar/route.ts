@@ -1,5 +1,5 @@
 import type { NextRequest } from "next/server";
-import { findGame } from "@/games/registry";
+import { findPlayable } from "@/games/playable";
 import { keyMatches } from "@/lib/calendar-key";
 import { calendarFile } from "@/lib/night-links";
 import { nightForGuest } from "@/lib/night-store";
@@ -15,7 +15,7 @@ export async function GET(request: NextRequest, context: { params: Promise<{ id:
   // Asked again each time, so the link stops working for someone who is no longer invited.
   const night = await nightForGuest(id, guest);
   if (!night) return missing();
-  const games = night.games.flatMap((slug) => findGame(slug)?.name ?? []);
+  const games = night.games.flatMap((slug) => findPlayable(slug)?.name ?? []);
   return new Response(calendarFile({ ...night, id }, games, new Date()), {
     headers: {
       "Content-Type": "text/calendar; charset=utf-8",
