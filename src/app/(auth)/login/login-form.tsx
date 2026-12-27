@@ -88,7 +88,7 @@ function PinStep(props: { member: LoginChoice; night: string | null; onBack: () 
     const pin = form.current?.querySelector<HTMLInputElement>("#pin");
     pin?.focus();
     if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches)
-      pin?.animate({ translate: ["0", "-8px", "8px", "-5px", "5px", "0"] }, 360);
+      pin?.parentElement?.animate({ translate: ["0", "-8px", "8px", "-5px", "5px", "0"] }, 360);
   }, [state]);
 
   return (

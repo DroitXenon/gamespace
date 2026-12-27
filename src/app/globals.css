@@ -91,6 +91,20 @@ body {
   outline-offset: 3px;
 }
 
+/* The see-through input over a PIN's blocks. The block it has reached shows the focus instead. */
+.pin-input {
+  outline: none;
+  caret-color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+.pin-input::selection {
+  background: transparent;
+}
+/* Browsers paint a colour over a filled-in input and ignore any other, so it never gets to appear. */
+.pin-input:autofill {
+  transition: background-color 99999s;
+}
+
 /* Avalon: its poster blue for good, orange for evil. */
 @theme {
   --color-avalon: #9fd0ff;

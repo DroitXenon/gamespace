@@ -1,6 +1,6 @@
 "use client";
 
-import { startTransition, useActionState, useEffect, useRef } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import type { FormState } from "@/lib/form-state";
 import { useTrip } from "./motion";
 import type { Way } from "./progress";
@@ -33,17 +33,83 @@ export function Field({ label, hint, ...input }: FieldProps) {
   );
 }
 
-export function PinField(props: FieldProps) {
+const PIN_LENGTH = 6;
+
+/**
+ * Six blocks with one real input lying unseen over them, so pasting, password managers and screen
+ * readers work as in any other field. It is see-through rather than hidden: password managers skip
+ * hidden ones.
+ */
+export function PinField({ label, hint, onChange, ...input }: FieldProps) {
+  const { name } = input;
+  const field = useRef<HTMLInputElement>(null);
+  const [filled, setFilled] = useState(0);
+
+  useEffect(() => {
+    const count = () => setFilled(field.current?.value.length ?? 0);
+    // A browser may fill it in before the page is ready.
+    count();
+    // The input is emptied just after this event.
+    const later = () => setTimeout(count);
+    const form = field.current?.form;
+    form?.addEventListener("reset", later);
+    return () => form?.removeEventListener("reset", later);
+  }, []);
+
   return (
-    <Field
-      type="password"
-      inputMode="numeric"
-      pattern="[0-9]{6}"
-      title="6 digits"
-      maxLength={6}
-      autoComplete="new-password"
-      {...props}
-    />
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={name} className="font-medium">
+        {label}
+      </label>
+      <div className="relative">
+        <input
+          ref={field}
+          id={name}
+          required
+          type="password"
+          inputMode="numeric"
+          pattern={`[0-9]{${PIN_LENGTH}}`}
+          title="6 digits"
+          autoComplete="new-password"
+          aria-describedby={hint ? `${name}-hint` : undefined}
+          onChange={(event) => {
+            // No maxLength, which would cut a pasted "123 456" short before the space is dropped.
+            const digits = event.target.value.replace(/[^0-9]/g, "").slice(0, PIN_LENGTH);
+            if (digits !== event.target.value) event.target.value = digits;
+            setFilled(digits.length);
+            onChange?.(event);
+          }}
+          // Typing always goes on from the last block, wherever the tap was.
+          onSelect={({ currentTarget: { value, selectionStart, selectionEnd }, currentTarget }) => {
+            if (selectionStart === selectionEnd && selectionEnd !== value.length)
+              currentTarget.setSelectionRange(value.length, value.length);
+          }}
+          className="pin-input peer absolute inset-0 z-1 size-full rounded-xl bg-transparent text-lg"
+          {...input}
+        />
+        <div
+          aria-hidden
+          className="grid grid-cols-6 gap-2 peer-focus:*:data-now:border-ink peer-focus:*:data-now:ring-1 peer-focus:*:data-now:ring-ink"
+        >
+          {Array.from({ length: PIN_LENGTH }, (_, i) => (
+            <span
+              key={i}
+              data-now={i === Math.min(filled, PIN_LENGTH - 1) || undefined}
+              className="flex h-14 items-center justify-center rounded-xl border border-line bg-surface transition-colors"
+            >
+              <span
+                className={`size-3 rounded-full bg-ink transition-transform duration-200 ease-(--ease-out) motion-reduce:transition-none ${i < filled ? "" : "scale-0"}`}
+              />
+            </span>
+          ))}
+        </div>
+      </div>
+      {hint && (
+        <p id={`${name}-hint`} className="text-sm text-muted">
+          {hint}
+        </p>
+      )}
+    </div>
   );
 }
 
