@@ -6,7 +6,7 @@ export function DateTile({ day, month }: { day: string; month: string }) {
   return (
     <span
       aria-hidden
-      className="flex size-14 shrink-0 flex-col items-center justify-center rounded-xl bg-smash text-on-art"
+      className="flex size-14 shrink-0 flex-col items-center justify-center rounded-xl bg-secondary text-on-art"
     >
       <span className="text-xs leading-none font-bold uppercase">{month}</span>
       <span className="display mt-1 text-2xl leading-none">{day}</span>

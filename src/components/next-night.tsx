@@ -13,7 +13,7 @@ export function NextNight(props: { night?: Night; memberId: string; isAdmin: boo
         className="mt-5 flex min-h-14 items-center justify-between gap-3 rounded-2xl bg-surface px-4 font-semibold"
       >
         Plan a game night
-        <span aria-hidden className="text-2xl leading-none font-normal text-smash">
+        <span aria-hidden className="text-2xl leading-none font-normal text-secondary">
           +
         </span>
       </NavLink>
@@ -27,7 +27,7 @@ export function NextNight(props: { night?: Night; memberId: string; isAdmin: boo
       <span className="flex items-center gap-3">
         <DateTile {...when} />
         <span className="min-w-0 flex-1">
-          <span className="block text-sm font-semibold text-smash">
+          <span className="block text-sm font-semibold text-secondary">
             {when.soon ?? "Next game night"}
           </span>
           <span className="block truncate text-lg leading-snug font-bold">

@@ -18,7 +18,8 @@ export function PlacePicker({ saved, current }: { saved: Place[]; current?: Plac
     <div className="flex flex-col gap-5">
       {saved.length > 0 && (
         <div>
-          <div className="relative grid">
+          {/* The shared menu ticks in orange; here it matches the page. */}
+          <div className="relative grid [--color-smash:var(--color-secondary)]">
             <Dropdown
               label="Place"
               value={place?.place ?? "Somewhere else"}

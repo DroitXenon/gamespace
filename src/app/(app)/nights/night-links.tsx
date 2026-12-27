@@ -23,7 +23,7 @@ function Icon({ children }: { children: React.ReactNode }) {
     <svg
       aria-hidden
       viewBox="0 0 24 24"
-      className="size-5 shrink-0 fill-none stroke-smash"
+      className="size-5 shrink-0 fill-none stroke-secondary"
       strokeWidth="2.25"
       strokeLinecap="round"
       strokeLinejoin="round"

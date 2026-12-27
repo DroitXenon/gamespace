@@ -30,7 +30,7 @@ export function GuestPicker({ people, invited }: { people: Person[]; invited: st
         {people.map(({ id, name, avatarUrl }) => (
           <label
             key={id}
-            className="relative flex min-h-14 min-w-0 cursor-pointer items-center gap-2 rounded-xl border border-transparent bg-surface px-2.5 py-1.5 transition-colors has-checked:border-smash has-checked:bg-smash/15 has-focus-visible:outline-2 has-focus-visible:outline-offset-2"
+            className="relative flex min-h-14 min-w-0 cursor-pointer items-center gap-2 rounded-xl border border-transparent bg-surface px-2.5 py-1.5 transition-colors has-checked:border-secondary has-checked:bg-secondary/15 has-focus-visible:outline-2 has-focus-visible:outline-offset-2"
           >
             <input
               type="checkbox"
@@ -51,7 +51,7 @@ export function GuestPicker({ people, invited }: { people: Person[]; invited: st
             <svg
               aria-hidden
               viewBox="0 0 14 12"
-              className="absolute top-2 right-2 w-3 scale-0 fill-none stroke-smash opacity-0 transition duration-200 peer-checked:scale-100 peer-checked:opacity-100"
+              className="absolute top-2 right-2 w-3 scale-0 fill-none stroke-secondary opacity-0 transition duration-200 peer-checked:scale-100 peer-checked:opacity-100"
               strokeWidth="2.5"
               strokeLinecap="round"
               strokeLinejoin="round"

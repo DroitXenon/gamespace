@@ -110,7 +110,7 @@ export function ShareInvite({ poster, message }: { poster: string; message: stri
       <div ref={panel} className="flex flex-col gap-5">
         {way === "message" ? (
           <>
-            <p className="rounded-2xl rounded-br-sm bg-smash px-4 py-3 leading-snug break-words whitespace-pre-line text-on-art select-text">
+            <p className="rounded-2xl rounded-br-sm bg-secondary px-4 py-3 leading-snug break-words whitespace-pre-line text-on-art select-text">
               {message}
             </p>
             <button type="button" onClick={sendMessage} className={primaryButton}>
