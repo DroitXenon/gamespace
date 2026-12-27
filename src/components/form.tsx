@@ -33,14 +33,28 @@ export function Field({ label, hint, ...input }: FieldProps) {
   );
 }
 
+export function PinField(props: FieldProps) {
+  return (
+    <Field
+      type="password"
+      inputMode="numeric"
+      pattern="[0-9]{6}"
+      title="6 digits"
+      maxLength={6}
+      autoComplete="new-password"
+      {...props}
+    />
+  );
+}
+
 const PIN_LENGTH = 6;
 
 /**
- * Six blocks with one real input lying unseen over them, so pasting, password managers and screen
+ * The PIN on the login page: six blocks with one real input lying unseen over them, so pasting, password managers and screen
  * readers work as in any other field. It is see-through rather than hidden: password managers skip
  * hidden ones.
  */
-export function PinField({ label, hint, onChange, ...input }: FieldProps) {
+export function PinBlocks({ label, hint, onChange, ...input }: FieldProps) {
   const { name } = input;
   const field = useRef<HTMLInputElement>(null);
   const [filled, setFilled] = useState(0);
@@ -70,7 +84,6 @@ export function PinField({ label, hint, onChange, ...input }: FieldProps) {
           inputMode="numeric"
           pattern={`[0-9]{${PIN_LENGTH}}`}
           title="6 digits"
-          autoComplete="new-password"
           aria-describedby={hint ? `${name}-hint` : undefined}
           onChange={(event) => {
             // No maxLength, which would cut a pasted "123 456" short before the space is dropped.

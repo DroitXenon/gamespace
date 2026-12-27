@@ -3,7 +3,7 @@
 import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { Avatar } from "@/components/avatar";
 import { Choice, Dropdown } from "@/components/dropdown";
-import { PinField, primaryButton } from "@/components/form";
+import { PinBlocks, primaryButton } from "@/components/form";
 import { useTrip } from "@/components/motion";
 import type { LoginChoice } from "@/lib/members";
 import { logIn } from "../actions";
@@ -118,7 +118,7 @@ function PinStep(props: { member: LoginChoice; night: string | null; onBack: () 
       </div>
       <input type="hidden" name="member" value={member.id} />
       <input type="hidden" name="night" value={night ?? ""} />
-      <PinField
+      <PinBlocks
         name="pin"
         label="6-digit PIN"
         autoComplete="current-password"
