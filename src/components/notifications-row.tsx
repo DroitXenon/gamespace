@@ -24,7 +24,7 @@ export function NotificationsRow({ unread }: { unread: number }) {
     >
       <span
         aria-hidden
-        className="flex size-12 shrink-0 items-center justify-center rounded-full bg-secondary text-on-art"
+        className="flex size-12 shrink-0 items-center justify-center rounded-full bg-rule"
       >
         <svg
           viewBox="0 0 24 24"

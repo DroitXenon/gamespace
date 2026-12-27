@@ -118,7 +118,7 @@ export function GamePicker(props: {
         <NavLink href="/admin" className="mt-3 flex items-center gap-3 rounded-2xl bg-surface p-3.5">
           <span
             aria-hidden
-            className="flex size-12 shrink-0 items-center justify-center rounded-full bg-smash text-on-art"
+            className="flex size-12 shrink-0 items-center justify-center rounded-full bg-rule"
           >
             <svg
               viewBox="0 0 24 24"
