@@ -5,8 +5,8 @@ import { primaryButton } from "@/components/form";
 import { still } from "../../pop";
 
 const WAYS = [
-  { key: "message", label: "Message" },
   { key: "poster", label: "Poster" },
+  { key: "message", label: "Message" },
 ] as const;
 type Way = (typeof WAYS)[number]["key"];
 
@@ -21,9 +21,9 @@ async function share(data: ShareData) {
   }
 }
 
-/** Two ways to send an invitation: words with a link, or a picture with a code to scan. */
+/** Two ways to send an invitation: a picture with a code to scan, or words with a link. */
 export function ShareInvite({ poster, message }: { poster: string; message: string }) {
-  const [way, setWay] = useState<Way>("message");
+  const [way, setWay] = useState<Way>("poster");
   const [status, setStatus] = useState("");
   const [picture, setPicture] = useState<{ file: File; url: string } | "failed">();
   const panel = useRef<HTMLDivElement>(null);
@@ -53,7 +53,7 @@ export function ShareInvite({ poster, message }: { poster: string; message: stri
   useEffect(() => {
     if (way !== before.current && !still())
       panel.current?.animate(
-        [{ opacity: 0, transform: `translateX(${way === "poster" ? 24 : -24}px)` }, {}],
+        [{ opacity: 0, transform: `translateX(${way === "message" ? 24 : -24}px)` }, {}],
         { duration: 260, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
       );
     before.current = way;
@@ -90,7 +90,7 @@ export function ShareInvite({ poster, message }: { poster: string; message: stri
       >
         <span
           aria-hidden
-          className={`absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-full bg-rule transition-transform duration-300 ease-(--ease-out) ${way === "poster" ? "translate-x-full" : ""}`}
+          className={`absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-full bg-rule transition-transform duration-300 ease-(--ease-out) ${way === "message" ? "translate-x-full" : ""}`}
         />
         {WAYS.map(({ key, label }) => (
           <button
@@ -132,7 +132,7 @@ export function ShareInvite({ poster, message }: { poster: string; message: stri
                 className="mx-auto max-h-[60dvh] w-auto rounded-2xl ring-1 ring-rule"
               />
             ) : (
-              <p role="status" className="py-24 text-center text-muted">
+              <p role="status" className="grid h-[60dvh] place-items-center text-muted">
                 Making the poster...
               </p>
             )}
