@@ -15,7 +15,7 @@ export default async function LoginPage(props: {
   return (
     <Page as="div" className="flex flex-col gap-6">
       <LoginForm members={members} night={night} />
-      <p className="text-center text-muted">
+      <p data-glide="foot" className="text-center text-muted">
         Have an invite code?{" "}
         <NavLink
           href={withNight("/signup", night)}
