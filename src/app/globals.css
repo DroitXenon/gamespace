@@ -111,7 +111,6 @@ body {
   --color-evil: #f7b267;
   --color-quest-won: #5fd38d;
   --color-quest-lost: #ff6b6b;
-  --color-table: #d9b45f;
 }
 
 /*
@@ -235,9 +234,6 @@ details[open] > :not(summary) {
 }
 [data-spinning] .seat {
   transition: none;
-}
-.table-top {
-  transform: rotate(var(--turn, 0rad));
 }
 @keyframes ripple {
   from {

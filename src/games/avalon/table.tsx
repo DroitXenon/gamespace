@@ -92,25 +92,6 @@ const Tick = () => (
   </svg>
 );
 
-const WEDGES = Array.from({ length: 12 }, (_, i) => i * 30);
-
-/** The round table itself, which turns with the seats. */
-const Top = () => (
-  <svg viewBox="-100 -100 200 200" aria-hidden className="absolute inset-0 size-full">
-    <g className="table-top">
-      {WEDGES.map((angle, i) => (
-        <path
-          key={angle}
-          d="M0 0L-25.4 -94.7A98 98 0 0 1 25.4 -94.7Z"
-          transform={`rotate(${angle})`}
-          className={i % 2 ? "fill-poster" : "fill-surface"}
-        />
-      ))}
-    </g>
-    <circle r="98.5" className="fill-none stroke-table" strokeWidth="2" />
-  </svg>
-);
-
 /** How long this person has been talking. Counts on from the server's clock. */
 function Clock({ since, now }: { since: number; now: number }) {
   const [passed, setPassed] = useState(now - since);
@@ -181,7 +162,7 @@ export function Table(props: {
       className={`relative mx-auto w-full max-w-88 cursor-grab touch-pan-y pt-8 pb-16 active:cursor-grabbing ${seats > 8 ? "px-5" : "px-8"}`}
     >
       <div className="relative grid aspect-square place-items-center">
-        <Top />
+        <span aria-hidden className="absolute inset-0 rounded-full border-3 border-ink bg-ground" />
         {news && (
           <span
             key={decided}
@@ -260,7 +241,7 @@ export function Table(props: {
                 </span>
                 {/* Its own ground, so the table's rim never runs through a name. */}
                 <span
-                  className={`block max-w-full rounded-lg bg-ground/85 px-1.5 text-center ${talk?.speaker === id ? "mt-2" : "mt-0.5"}`}
+                  className={`block max-w-full rounded-lg bg-ground px-1.5 text-center ${talk?.speaker === id ? "mt-2" : "mt-0.5"}`}
                 >
                   <span
                     className={`block truncate text-sm leading-5 ${id === me.id ? "font-bold" : "font-semibold"}`}

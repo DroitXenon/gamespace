@@ -153,10 +153,7 @@ export function Room({
   return (
     <Page className="gutter mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 pt-3 pb-[max(2rem,env(safe-area-inset-bottom))]">
       {phase === "done" && <BackToAvalon />}
-      <h1
-        aria-live="polite"
-        className={`display text-[clamp(1.6rem,7.5vw,2.5rem)] ${view.outcome?.winner === "evil" ? "text-evil" : "text-avalon"}`}
-      >
+      <h1 aria-live="polite" className="display text-[clamp(1.6rem,7.5vw,2.5rem)]">
         <span key={title(view)} className={`block ${moved ? "rise" : ""}`}>
           {title(view)}
         </span>
