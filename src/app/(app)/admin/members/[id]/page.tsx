@@ -5,6 +5,7 @@ import { AdminLink, AdminPage, adminRows, AdminSection } from "@/components/admi
 import { ActionForm, Field, PinField } from "@/components/form";
 import { requireAdmin } from "@/lib/auth";
 import { listLoginChoices } from "@/lib/members";
+import { FIXED_PIN, hasFixedPin } from "@/lib/pin";
 import { deleteMember, removeMemberPicture, renameMember, resetPin } from "../../actions";
 
 export const metadata: Metadata = { title: "Admin" };
@@ -43,13 +44,17 @@ export default async function AdminMemberPage({ params }: { params: Promise<{ id
           </ActionForm>
         </div>
       </AdminSection>
-      <AdminSection title="PIN" note="For when they forget it. You can't see the old one.">
-        <div className="mt-4">
-          <ActionForm action={resetPin.bind(null, id)} submit="Set PIN" pendingLabel="Setting...">
-            <PinField name="newPin" label="New PIN" hint="6 digits. With 000000 they choose their own when they log in." />
-          </ActionForm>
-        </div>
-      </AdminSection>
+      {hasFixedPin(id) ? (
+        <AdminSection title="PIN" note={FIXED_PIN} />
+      ) : (
+        <AdminSection title="PIN" note="For when they forget it. You can't see the old one.">
+          <div className="mt-4">
+            <ActionForm action={resetPin.bind(null, id)} submit="Set PIN" pendingLabel="Setting...">
+              <PinField name="newPin" label="New PIN" hint="6 digits. With 000000 they choose their own when they log in." />
+            </ActionForm>
+          </div>
+        </AdminSection>
+      )}
       <AdminSection title="Remove">
         <div className={`${adminRows} [&>*]:py-4`}>
           {member.avatarUrl && (
