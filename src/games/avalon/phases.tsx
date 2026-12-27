@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { AskFirst } from "@/components/ask-first";
 import { Late } from "@/components/motion";
 import { Sheet } from "@/components/sheet";
@@ -192,6 +192,10 @@ export function Lobby({ view, pending, send }: PhaseProps) {
 export function PickTeam({ view, pending, send, picked }: PhaseProps) {
   const size = teamSizes(view.players.length)[view.quests.length];
   const { talk, me } = view;
+  const chosen = picked.length === size;
+  const confirmed = chosen && view.team.length === size;
+  // Both buttons stand in the same place, so a double tap on the first must not open the vote.
+  const confirmedAt = useRef(-Infinity);
   return (
     <>
       {talk?.speaker === me.id && (
@@ -208,13 +212,21 @@ export function PickTeam({ view, pending, send, picked }: PhaseProps) {
       )}
       {view.leader === view.me.id && (
         <button
-          disabled={pending || picked.length !== size || view.team.length !== size}
-          onClick={() => send({ type: "call" })}
+          type="button"
+          disabled={pending || !chosen}
+          onClick={(event) => {
+            if (!confirmed) {
+              confirmedAt.current = event.timeStamp;
+              send({ type: "team", team: picked });
+            } else if (event.timeStamp - confirmedAt.current > 600) send({ type: "call" });
+          }}
           className={buttonClass}
         >
-          {picked.length === size
+          {confirmed
             ? t("Start the vote")
-            : t("{n} of {size} picked", { n: picked.length, size })}
+            : chosen
+              ? t("Confirm")
+              : t("{n} of {size} picked", { n: picked.length, size })}
         </button>
       )}
     </>

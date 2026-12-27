@@ -22,7 +22,7 @@ import {
   useTransition,
 } from "react";
 import { play, rematch } from "./actions";
-import { teamSizes, type Move } from "./engine";
+import { type Move } from "./engine";
 import { NotesSheet, useNotes } from "./notes-sheet";
 import { buttonClass, History, QuestTrack, quietButtonClass } from "./parts";
 import { Assassin, Guide, Lobby, PickTeam, Quest, Result, Vote } from "./phases";
@@ -190,13 +190,10 @@ export function Room({
       (reply) => accept(reply.snapshot),
     );
   }
-  /** A full team is shown to everyone at once, and taken back when the leader changes it. */
+  /** The table sees a team once the leader confirms it; changing it afterwards takes it back. */
   function pick(ids: string[]) {
     setChoice({ step, ids });
-    if (phase !== "team") return;
-    const size = teamSizes(view.players.length)[view.quests.length];
-    if (ids.length === size) send({ type: "team", team: ids });
-    else if (picked.length === size) send({ type: "team", team: [] });
+    if (phase === "team" && view.team.length > 0) send({ type: "team", team: [] });
   }
   const playAgain = () => {
     startTrip("forward");
