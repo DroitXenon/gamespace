@@ -8,13 +8,18 @@ import type { LoginChoice } from "@/lib/members";
 import { chooseFirstPin, logIn } from "../actions";
 
 /** Two steps: pick a name, then enter its PIN. */
-export function LoginForm({ members }: { members: LoginChoice[] }) {
+export function LoginForm(props: {
+  members: LoginChoice[];
+  /** The invitation to open afterwards. */
+  night: string | null;
+}) {
+  const { members, night } = props;
   const [chosenId, setChosenId] = useState("");
   const [enteringPin, setEnteringPin] = useState(false);
   const chosen = members.find((member) => member.id === chosenId);
 
   if (chosen && enteringPin) {
-    return <PinStep member={chosen} onBack={() => setEnteringPin(false)} />;
+    return <PinStep member={chosen} night={night} onBack={() => setEnteringPin(false)} />;
   }
   if (members.length === 0) {
     return (
@@ -59,7 +64,8 @@ export function LoginForm({ members }: { members: LoginChoice[] }) {
   );
 }
 
-function PinStep({ member, onBack }: { member: LoginChoice; onBack: () => void }) {
+function PinStep(props: { member: LoginChoice; night: string | null; onBack: () => void }) {
+  const { member, night, onBack } = props;
   const [state, action, pending] = useActionState(logIn, null);
   const form = useRef<HTMLFormElement>(null);
 
@@ -73,7 +79,7 @@ function PinStep({ member, onBack }: { member: LoginChoice; onBack: () => void }
       pin?.animate({ translate: ["0", "-8px", "8px", "-5px", "5px", "0"] }, 360);
   }, [state]);
 
-  if (state?.choosePin) return <ChoosePin member={member} />;
+  if (state?.choosePin) return <ChoosePin member={member} night={night} />;
   return (
     <form
       ref={form}
@@ -99,6 +105,7 @@ function PinStep({ member, onBack }: { member: LoginChoice; onBack: () => void }
         </button>
       </div>
       <input type="hidden" name="member" value={member.id} />
+      <input type="hidden" name="night" value={night ?? ""} />
       <PinField
         name="pin"
         label="6-digit PIN"
@@ -120,7 +127,7 @@ function PinStep({ member, onBack }: { member: LoginChoice; onBack: () => void }
 }
 
 /** After the starter PIN: no one is logged in until they have a PIN of their own. */
-function ChoosePin({ member }: { member: LoginChoice }) {
+function ChoosePin({ member, night }: { member: LoginChoice; night: string | null }) {
   return (
     <div className="rise flex flex-col gap-5">
       <h1 className="display text-center text-4xl">Choose your PIN</h1>
@@ -133,6 +140,7 @@ function ChoosePin({ member }: { member: LoginChoice }) {
       </p>
       <ActionForm action={chooseFirstPin} submit="Save and log in" pendingLabel="Saving...">
         <input type="hidden" name="member" value={member.id} />
+        <input type="hidden" name="night" value={night ?? ""} />
         <PinField
           name="newPin"
           label="New PIN"

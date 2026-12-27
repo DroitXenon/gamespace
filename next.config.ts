@@ -18,6 +18,8 @@ const nextConfig: NextConfig = {
     imageSizes: [128, 384],
     deviceSizes: [828, 1200, 1600],
   },
+  // The poster of a game night reads these from disk.
+  outputFileTracingIncludes: { "/nights/*/poster": ["./assets/fonts/*.ttf"] },
   turbopack: {
     rules: {
       "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" },

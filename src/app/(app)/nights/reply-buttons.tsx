@@ -1,22 +1,22 @@
 "use client";
 
-import { useOptimistic, useState, useTransition } from "react";
+import { useEffect, useOptimistic, useState, useTransition } from "react";
 import { ANSWERS, type Answer } from "@/lib/nights";
 import { reply } from "./actions";
-
-const chosen: Record<Answer, string> = {
-  yes: "aria-pressed:bg-smash aria-pressed:text-on-art",
-  maybe: "aria-pressed:bg-secondary aria-pressed:text-on-art",
-  no: "aria-pressed:bg-ink aria-pressed:text-ground",
-};
+import { SPRING, still } from "./pop";
+import { playReplyEffect, stopReplyEffect } from "./reply-effect";
 
 export function ReplyButtons({ nightId, mine }: { nightId: string; mine: Answer | null }) {
   const [shown, show] = useOptimistic(mine);
   const [error, setError] = useState<string>();
   const [, start] = useTransition();
 
+  useEffect(() => stopReplyEffect, []);
+
   function choose(answer: Answer) {
     const next = shown === answer ? null : answer;
+    if (next) playReplyEffect(next);
+    else stopReplyEffect();
     start(async () => {
       show(next);
       const result = await reply(nightId, next);
@@ -32,8 +32,12 @@ export function ReplyButtons({ nightId, mine }: { nightId: string; mine: Answer 
             key={key}
             type="button"
             aria-pressed={shown === key}
-            onClick={() => choose(key)}
-            className={`min-h-12 rounded-xl bg-rule font-semibold transition-colors ${chosen[key]}`}
+            onClick={(event) => {
+              if (shown !== key && !still())
+                event.currentTarget.animate([{ transform: "scale(0.88)" }, {}], SPRING);
+              choose(key);
+            }}
+            className="min-h-12 rounded-xl bg-rule font-semibold transition-colors aria-pressed:bg-ink aria-pressed:text-ground"
           >
             {label}
           </button>

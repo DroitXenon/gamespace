@@ -8,11 +8,12 @@ export const isAnswer = (value: unknown): value is Answer =>
   ANSWERS.some(({ key }) => key === value);
 
 export type Person = { id: string; name: string; avatarUrl: string | null };
-export type NightDetails = {
+/** `place` is its nickname; `address` is what maps and calendars use. */
+export type Place = { place: string; address: string | null };
+export type NightDetails = Place & {
   startsAt: string;
   /** Where the night is. Everyone sees the clock time there, wherever they are. */
   zone: string;
-  place: string;
   note: string | null;
   /** Slugs, in the order they will be played. */
   games: string[];
@@ -22,6 +23,8 @@ export type Night = NightDetails & {
   answers: Record<Answer, Person[]>;
   /** Invited, but no answer yet. */
   waiting: Person[];
+  /** Each guest's emoji, by their id. */
+  emoji: Record<string, string>;
 };
 
 const HOUR = 3_600_000;
@@ -32,6 +35,16 @@ export const NIGHT_LASTS = 8 * HOUR;
 export function answerOf(night: Night, memberId: string): Answer | null {
   const mine = ANSWERS.find(({ key }) => night.answers[key].some(({ id }) => id === memberId));
   return mine?.key ?? null;
+}
+
+/** The saved places in the settings, leaving out anything that is not one. */
+export function parsePlaces(value: unknown): Place[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((one) =>
+    typeof one?.place === "string" && one.place && typeof one.address === "string" && one.address
+      ? [{ place: one.place, address: one.address }]
+      : [],
+  );
 }
 
 export const guestsOf = ({ answers, waiting }: Night): Person[] => [
@@ -114,6 +127,7 @@ export function parseNight(
 ): { night?: NightDetails; error?: string } {
   const text = (name: string) => String(form.get(name) ?? "").trim();
   const place = text("place");
+  const address = text("address");
   const note = text("note");
   const zone = text("zone");
   const at = momentOf(text("date"), text("time"), zone);
@@ -121,11 +135,19 @@ export function parseNight(
   if (at.getTime() < now.getTime() - NIGHT_LASTS) return { error: "That date has already passed." };
   if (at.getTime() > now.getTime() + 366 * DAY) return { error: "Choose a date within a year." };
   if (!place || place.length > 80) return { error: "Enter a place of up to 80 characters." };
+  if (address.length > 200) return { error: "Keep the address under 200 characters." };
   if (note.length > 200) return { error: "Keep the note under 200 characters." };
   const playing = [...new Set(form.getAll("game").map(String))].filter((slug) =>
     games.includes(slug),
   );
   return {
-    night: { startsAt: at.toISOString(), zone, place, note: note || null, games: playing },
+    night: {
+      startsAt: at.toISOString(),
+      zone,
+      place,
+      address: address || null,
+      note: note || null,
+      games: playing,
+    },
   };
 }

@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { answerOf, clockIn, momentOf, parseGuests, parseNight, whenOf, type Night } from "./nights";
+import {
+  answerOf,
+  clockIn,
+  momentOf,
+  parseGuests,
+  parseNight,
+  parsePlaces,
+  whenOf,
+  type Night,
+} from "./nights";
 
 const NOW = new Date("2026-12-27T12:00:00Z");
 
@@ -76,6 +85,7 @@ describe("parseNight", () => {
       startsAt: "2027-01-03T19:00:00.000Z",
       zone: "Europe/London",
       place: "Justin's",
+      address: null,
       note: null,
       games: [],
     });
@@ -93,6 +103,7 @@ describe("parseNight", () => {
     [{ date: "2028-06-01" }, /within a year/],
     [{ place: " " }, /place/],
     [{ place: "x".repeat(81) }, /place/],
+    [{ address: "x".repeat(201) }, /address/],
     [{ note: "x".repeat(201) }, /note/],
   ])("rejects %j", (changes, problem) => {
     expect(parse(changes as Record<string, string>).error).toMatch(problem);
@@ -108,6 +119,12 @@ it("invites the chosen members and the host, and nobody unknown", () => {
   expect(parseGuests(form, members, "host")).toBeNull();
   form.append("guest", "b");
   expect(parseGuests(form, members, "host")).toEqual(["host", "b"]);
+});
+
+it("reads saved places and skips anything else", () => {
+  const home = { place: "Home", address: "1 High St" };
+  expect(parsePlaces([home, null, { place: "No address" }, "x"])).toEqual([home]);
+  expect(parsePlaces(undefined)).toEqual([]);
 });
 
 it("finds a member's own answer", () => {
