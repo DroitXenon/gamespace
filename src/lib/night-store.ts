@@ -42,7 +42,7 @@ export async function listNights(all: boolean): Promise<Night[]> {
   const [guests, members] = await Promise.all([
     supabase
       .from("game_night_guests")
-      .select("night_id, profile_id, answer")
+      .select("night_id, profile_id, answer, emoji, message")
       .in(
         "night_id",
         rows.map(({ id }) => id),
@@ -56,10 +56,12 @@ export async function listNights(all: boolean): Promise<Night[]> {
   return rows.map((row) => {
     const answers: Night["answers"] = { yes: [], maybe: [], no: [] };
     const waiting: Person[] = [];
-    for (const { night_id, profile_id, answer } of guests.data) {
+    const reactions: Night["reactions"] = [];
+    for (const { night_id, profile_id, answer, emoji, message } of guests.data) {
       const person = people.get(profile_id);
       if (night_id !== row.id || !person) continue;
       (answer ? answers[answer as Answer] : waiting).push(person);
+      if (emoji || message) reactions.push({ person, emoji, message });
     }
     return {
       id: row.id,
@@ -71,6 +73,7 @@ export async function listNights(all: boolean): Promise<Night[]> {
       games: row.games,
       answers,
       waiting,
+      reactions,
     };
   });
 }
@@ -100,13 +103,16 @@ export async function nightForGuest(id: string, memberId: string): Promise<Night
   };
 }
 
-/** Row level security limits this to the member's own place on the list. Null clears the answer. */
-export async function saveReply(nightId: string, memberId: string, answer: Answer | null) {
+export type Reply =
+  { answer: Answer | null } | { emoji: string | null } | { message: string | null };
+
+/** Row level security limits this to the member's own place on the list. Null clears that part. */
+export async function saveReply(nightId: string, memberId: string, reply: Reply) {
   const { data, error } = await (
     await createUserClient()
   )
     .from("game_night_guests")
-    .update({ answer, updated_at: new Date().toISOString() })
+    .update("answer" in reply ? { ...reply, updated_at: new Date().toISOString() } : reply)
     .eq("night_id", nightId)
     .eq("profile_id", memberId)
     .select("night_id");
