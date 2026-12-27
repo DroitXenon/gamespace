@@ -89,21 +89,53 @@ const failsText = (view: View, { fails, team }: QuestResult) =>
     { n: fails, names: names(view, team) },
   );
 
-/** Who led, and how everyone voted. */
-function Ballot({ view, proposal }: { view: View; proposal: Proposal }) {
-  const { leader, approvals } = proposal;
-  const against = view.players.map((p) => p.id).filter((id) => !approvals.includes(id));
+/** Players as the numbers they have at the table; white is you, as it is there. */
+function Numbers({ view, ids }: { view: View; ids: string[] }) {
+  if (ids.length === 0) return <span className="text-muted">{t("nobody")}</span>;
   return (
-    <>
-      <p>{t("Leader: {names}", { names: names(view, [leader]) })}</p>
-      <p>{t("Team: {names}", { names: names(view, proposal.team) })}</p>
-      <p className="text-muted">
-        {t("For: {names}", { names: names(view, approvals) || t("nobody") })}
-      </p>
-      <p className="text-muted">
-        {t("Against: {names}", { names: names(view, against) || t("nobody") })}
-      </p>
-    </>
+    <ul className="flex flex-wrap gap-1.5">
+      {view.players.map(
+        ({ id }, i) =>
+          ids.includes(id) && (
+            <li
+              key={id}
+              className={`grid size-7 place-items-center rounded-full text-sm font-bold tabular-nums ${
+                id === view.me.id ? "bg-ink text-ground" : "bg-line text-ink"
+              }`}
+            >
+              <span aria-hidden>{i + 1}</span>
+              <span className="sr-only">{names(view, [id])}</span>
+            </li>
+          ),
+      )}
+    </ul>
+  );
+}
+
+/** Who led, who was picked, and how everyone voted. */
+function Ballot({ view, proposal }: { view: View; proposal: Proposal }) {
+  const { leader, team, approvals } = proposal;
+  const against = view.players.map((p) => p.id).filter((id) => !approvals.includes(id));
+  const rows: [string, string[]][] = [
+    [t("Leader"), [leader]],
+    [t("Team"), team],
+    [t("Agreed"), approvals],
+    [t("Disagreed"), against],
+  ];
+  return (
+    <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-2 gap-y-2">
+      {rows.map(([label, ids]) => (
+        <div key={label} className="contents">
+          <dt className="leading-7 text-muted">
+            {label}
+            {t(": ")}
+          </dt>
+          <dd className="min-w-0 leading-7">
+            <Numbers view={view} ids={ids} />
+          </dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 
