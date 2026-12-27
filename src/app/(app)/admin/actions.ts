@@ -7,6 +7,7 @@ import { requireAdmin } from "@/lib/auth";
 import type { FormState } from "@/lib/form-state";
 import { clearGuesses, inviteGuesses, pinGuesses } from "@/lib/guesses";
 import { deleteAccount, memberPassword, setAvatar } from "@/lib/members";
+import { markRead } from "@/lib/notification-store";
 import { FIXED_PIN, hasFixedPin, pinProblem } from "@/lib/pin";
 import { saveGameOpen, saveInviteCode, saveSignups } from "@/lib/settings";
 import { NAME_TAKEN, parseName } from "@/lib/signup";
@@ -79,6 +80,16 @@ export async function removeMemberPicture(id: string): Promise<FormState> {
   if (!(await setAvatar(id, null))) return { error: "Could not remove the picture. Try again." };
   refresh();
   return { saved: "Picture removed." };
+}
+
+/** `newest` is the last one the admin has seen, so one that arrives meanwhile stays new. */
+export async function markNotificationsRead(newest: number): Promise<FormState> {
+  await requireAdmin();
+  if (!Number.isSafeInteger(newest) || !(await markRead(newest))) {
+    return { error: "Could not mark them as read." };
+  }
+  refresh();
+  return null;
 }
 
 export async function deleteMember(id: string): Promise<FormState> {
