@@ -5,19 +5,19 @@
  */
 export function WeChatGate() {
   return (
-    <main className="gutter mx-auto flex w-full max-w-md flex-1 flex-col gap-6 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(2rem,env(safe-area-inset-bottom))]">
-      {/* Points at WeChat's menu button. */}
+    <main className="gutter mx-auto relative flex w-full max-w-md flex-1 flex-col justify-center gap-6 py-24">
+      {/* Points at WeChat's menu button, so it stays in the corner. */}
       <svg
         aria-hidden
         viewBox="0 0 48 48"
-        className="size-16 self-end fill-none stroke-smash"
+        className="absolute top-[max(1rem,env(safe-area-inset-top))] right-4 size-16 fill-none stroke-smash"
         strokeWidth="4"
         strokeLinecap="round"
         strokeLinejoin="round"
       >
         <path d="M6 42C8 24 20 12 40 8M28 4l13 4-7 12" />
       </svg>
-      <h1 className="display text-3xl">Open in Browser</h1>
+      <h1 className="display text-center text-3xl">Open in Browser</h1>
       <ol className="space-y-4 rounded-2xl bg-surface p-4 text-lg leading-snug">
         <li className="flex gap-3">
           <Step>1</Step>
