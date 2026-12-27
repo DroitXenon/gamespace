@@ -7,7 +7,7 @@ import { requireMember } from "@/lib/auth";
 import { AVATAR_BUCKET, AVATAR_MAX_BYTES, isJpeg } from "@/lib/avatar";
 import type { FormState } from "@/lib/form-state";
 import { deleteAccount, setAvatar, setPin, signInWithPin, WRONG_PIN } from "@/lib/members";
-import { ownPinProblem } from "@/lib/pin";
+import { FIXED_PIN, hasFixedPin, ownPinProblem } from "@/lib/pin";
 import { NAME_TAKEN, parseName } from "@/lib/signup";
 import { createAdminClient, createUserClient } from "@/lib/supabase/server";
 
@@ -29,6 +29,7 @@ export async function changeName(_: FormState, form: FormData): Promise<FormStat
 
 export async function changePin(_: FormState, form: FormData): Promise<FormState> {
   const member = await requireMember();
+  if (hasFixedPin(member.id)) return { error: FIXED_PIN };
   const newPin = String(form.get("newPin") ?? "");
   const invalid = ownPinProblem(newPin);
   if (invalid) return { error: invalid };
