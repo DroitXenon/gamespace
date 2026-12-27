@@ -7,6 +7,7 @@ import { PinField, primaryButton } from "@/components/form";
 import { useTrip } from "@/components/motion";
 import type { LoginChoice } from "@/lib/members";
 import { logIn } from "../actions";
+import { useStepGlide } from "./step-glide";
 
 /** Two steps: pick a name, then enter its PIN. */
 export function LoginForm(props: {
@@ -17,7 +18,7 @@ export function LoginForm(props: {
   const { members, night } = props;
   const [chosenId, setChosenId] = useState("");
   const [enteringPin, setEnteringPin] = useState(false);
-  const [returned, setReturned] = useState(false);
+  const beforeStep = useStepGlide(enteringPin);
   const chosen = members.find((member) => member.id === chosenId);
 
   if (chosen && enteringPin) {
@@ -26,8 +27,8 @@ export function LoginForm(props: {
         member={chosen}
         night={night}
         onBack={() => {
+          beforeStep();
           setEnteringPin(false);
-          setReturned(true);
         }}
       />
     );
@@ -44,15 +45,26 @@ export function LoginForm(props: {
     <form
       onSubmit={(event) => {
         event.preventDefault();
+        beforeStep();
         setEnteringPin(true);
       }}
-      className={`flex flex-col gap-5 ${returned ? "rise" : ""}`}
+      className="flex flex-col gap-5"
     >
-      <h1 className="display text-center text-4xl">Who are you?</h1>
-      <div className="relative grid">
+      <h1 data-swap className="display text-center text-4xl">
+        Who are you?
+      </h1>
+      <div data-swap className="relative grid">
         <Dropdown
           label="Your name"
-          value={chosen?.name ?? "Choose your name"}
+          value={
+            chosen ? (
+              <span data-glide="name" className="inline-block">
+                {chosen.name}
+              </span>
+            ) : (
+              "Choose your name"
+            )
+          }
           columns="grid-cols-1"
           closeOnChoose
         >
@@ -68,7 +80,7 @@ export function LoginForm(props: {
           ))}
         </Dropdown>
       </div>
-      <button disabled={!chosen} className={primaryButton}>
+      <button data-glide="go" disabled={!chosen} className={primaryButton}>
         Log in
       </button>
     </form>
@@ -102,13 +114,18 @@ function PinStep(props: { member: LoginChoice; night: string | null; onBack: () 
         startTrip("in");
         startTransition(() => action(data));
       }}
-      className="rise flex flex-col gap-5"
+      className="flex flex-col gap-5"
     >
       <h1 className="sr-only">Enter your PIN</h1>
       <div className="flex items-center gap-3">
-        <Avatar name={member.name} url={member.avatarUrl} className="size-14 text-2xl" />
-        <p className="min-w-0 flex-1 truncate text-xl font-bold">{member.name}</p>
+        <div data-swap>
+          <Avatar name={member.name} url={member.avatarUrl} className="size-14 text-2xl" />
+        </div>
+        <p data-glide="name" className="min-w-0 flex-1 truncate text-xl font-bold">
+          {member.name}
+        </p>
         <button
+          data-swap
           type="button"
           onClick={onBack}
           className="min-h-11 shrink-0 text-muted underline underline-offset-4"
@@ -118,20 +135,22 @@ function PinStep(props: { member: LoginChoice; night: string | null; onBack: () 
       </div>
       <input type="hidden" name="member" value={member.id} />
       <input type="hidden" name="night" value={night ?? ""} />
-      <PinField
-        name="pin"
-        label="6-digit PIN"
-        autoComplete="current-password"
-        autoFocus
-        readOnly={pending}
-        onChange={(event) => {
-          if (/^[0-9]{6}$/.test(event.target.value)) event.target.form?.requestSubmit();
-        }}
-      />
+      <div data-swap>
+        <PinField
+          name="pin"
+          label="6-digit PIN"
+          autoComplete="current-password"
+          autoFocus
+          readOnly={pending}
+          onChange={(event) => {
+            if (/^[0-9]{6}$/.test(event.target.value)) event.target.form?.requestSubmit();
+          }}
+        />
+      </div>
       <p role="alert" className="text-danger empty:hidden">
         {state?.error}
       </p>
-      <button disabled={pending} className={primaryButton}>
+      <button data-glide="go" disabled={pending} className={primaryButton}>
         {pending ? "Logging in..." : "Log in"}
       </button>
     </form>
