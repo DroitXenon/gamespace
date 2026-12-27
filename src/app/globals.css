@@ -221,19 +221,15 @@ body {
 details[open] > :not(summary) {
   animation: rise 280ms var(--ease-out) backwards;
 }
-/* Avalon's table. `use-spin.ts` turns it by changing --turn; pictures are centred on the rim. */
+/* Avalon's table: pictures are centred on the rim, --at round from the bottom. */
 .seat {
-  --angle: calc(var(--at) + var(--turn, 0rad));
   position: absolute;
-  left: calc(50% - sin(var(--angle)) * 50%);
-  top: calc(50% + cos(var(--angle)) * 50% - var(--half));
+  left: calc(50% - sin(var(--at)) * 50%);
+  top: calc(50% + cos(var(--at)) * 50% - var(--half));
   translate: -50% 0;
   transition:
     left 300ms,
     top 300ms;
-}
-[data-spinning] .seat {
-  transition: none;
 }
 @keyframes ripple {
   from {

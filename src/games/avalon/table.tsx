@@ -6,7 +6,6 @@ import { useChanged } from "@/components/motion";
 import { MIN_PLAYERS, ROLES, teamSizes, type Role } from "./engine";
 import { nameOf } from "./parts";
 import { t } from "./t";
-import { useSpin } from "./use-spin";
 import type { View } from "./view";
 
 type Note = { text: string; tone: string };
@@ -107,9 +106,8 @@ function Clock({ since, now }: { since: number; now: number }) {
 }
 
 /**
- * Everyone at the table, clockwise in seating order. Whoever is talking is at the bottom, and
- * otherwise the person holding the phone. A finger can turn it. A seat's number is that player's ID
- * for the game.
+ * Everyone at the table, clockwise in seating order, with the person holding the phone at the
+ * bottom, as they sit. A seat's number is that player's ID for the game.
  */
 export function Table(props: {
   view: View;
@@ -119,7 +117,7 @@ export function Table(props: {
   onPick: (picked: string[]) => void;
 }) {
   const { view, faces, now, picked, onPick } = props;
-  const { players, me, phase, turn, leader, team, acted, talk } = view;
+  const { players, me, phase, leader, team, acted, talk } = view;
   // Whoever sits down after this was opened comes in with a movement.
   const [early] = useState(() => players.map((p) => p.id));
   const seats = phase === "lobby" ? Math.max(players.length, MIN_PLAYERS) : players.length;
@@ -129,12 +127,6 @@ export function Table(props: {
   );
   const place = (i: number) =>
     ({ "--at": `${(((i - mine) * 360) / seats).toFixed(2)}deg` }) as React.CSSProperties;
-  const speaking = players.findIndex((p) => p.id === talk?.speaker);
-  const spin = useSpin(
-    speaking < 0 ? 0 : ((mine - speaking) * 2 * Math.PI) / seats,
-    `${phase}-${turn}-${seats}-${talk?.speaker}`,
-    phase === "reveal",
-  );
   // A won or lost quest sends a ring of its colour out from the table.
   const decided = view.quests.length;
   const news = useChanged(decided);
@@ -146,7 +138,7 @@ export function Table(props: {
   const onTeam = pick || phase === "assassin" ? picked : team;
   const face = seats > 8 ? "size-11 text-lg" : "size-14 text-xl";
   const half = seats > 8 ? "1.375rem" : "1.75rem";
-  const seatClass = "seat flex w-16 touch-none flex-col items-center select-none";
+  const seatClass = "seat flex w-16 flex-col items-center select-none";
 
   function toggle(id: string) {
     if (!pick) return;
@@ -157,9 +149,8 @@ export function Table(props: {
 
   return (
     <section
-      {...spin}
       aria-label={t("The table")}
-      className={`relative mx-auto w-full max-w-88 cursor-grab touch-pan-y pt-8 pb-16 active:cursor-grabbing ${seats > 8 ? "px-5" : "px-8"}`}
+      className={`relative mx-auto w-full max-w-88 pt-8 pb-16 ${seats > 8 ? "px-5" : "px-8"}`}
     >
       <div className="relative grid aspect-square place-items-center">
         <span aria-hidden className="absolute inset-0 rounded-full border-3 border-ink bg-ground" />
