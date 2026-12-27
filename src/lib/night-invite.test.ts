@@ -15,7 +15,7 @@ it("writes the message without the address or the note", () => {
   expect(inviteMessage(night, "19:00")).toBe(
     `Time: Wednesday 30 December, 19:00
 Location: Justin's place
-Website: https://game.droitxenon.com/nights?night=${ID}`,
+Detail: https://game.droitxenon.com/nights?night=${ID}`,
   );
 });
 

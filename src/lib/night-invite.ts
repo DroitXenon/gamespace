@@ -36,6 +36,6 @@ export function inviteMessage(
   return [
     `Time: ${longDate(night)}, ${time}`,
     `Location: ${night.place}`,
-    `Website: ${inviteLink(night.id)}`,
+    `Detail: ${inviteLink(night.id)}`,
   ].join("\n");
 }
