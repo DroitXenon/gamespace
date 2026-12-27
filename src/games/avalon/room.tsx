@@ -1,7 +1,15 @@
 "use client";
 
 import { AskFirst } from "@/components/ask-first";
-import { NavLink, Page, Together, useChanged, useNews, useTrip } from "@/components/motion";
+import {
+  NavLink,
+  Page,
+  Together,
+  useChanged,
+  useGlide,
+  useNews,
+  useTrip,
+} from "@/components/motion";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
 import { play, rematch } from "./actions";
@@ -128,6 +136,7 @@ export function Room({
     reporting.current = phase === "report";
     window.scrollTo(0, 0);
   }, [phase]);
+  const glide = useGlide<HTMLHeadingElement>();
   // The parts of the game that change what the guide says.
   const guide = useNews<HTMLParagraphElement>(
     `${step}-${talk?.speaker === me.id}-${view.team.length > 0}`,
@@ -172,16 +181,12 @@ export function Room({
   return (
     <Page className="gutter mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 pt-3 pb-[max(2rem,env(safe-area-inset-bottom))]">
       {phase === "done" && <BackToAvalon />}
-      <h1 aria-live="polite" className="display text-[clamp(1.6rem,7.5vw,2.5rem)]">
+      <h1 ref={glide} aria-live="polite" className="display text-[clamp(1.6rem,7.5vw,2.5rem)]">
         <span key={title(view)} className={`block ${moved ? "rise" : ""}`}>
           {title(view)}
         </span>
       </h1>
-      {/* Always two lines high while teams are picked, so that the table stays where it is. */}
-      <p
-        ref={guide}
-        className={`-mt-3 text-lg empty:hidden ${atTable && phase !== "reveal" ? "min-h-[2lh]" : ""}`}
-      >
+      <p ref={guide} className="-mt-3 text-lg empty:hidden">
         <Guide view={view} />
       </p>
       {offline && (

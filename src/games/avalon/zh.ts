@@ -96,7 +96,7 @@ export const zh: Dictionary = {
   "{name} is talking": "{name} 发言中",
   "Finish talking": "结束发言",
   "Skip no. {n}": "跳过{n}号发言",
-  "Your turn to talk. Tap the button when you finish.": "轮到你发言。说完后按“结束发言”。",
+  "Your turn to talk. Tap the button when you finish.": "轮到你发言。",
   "It is not your turn to talk.": "还没轮到你发言。",
   "No. {n} {name}": "{n}号 {name}",
   Host: "房主",
@@ -117,12 +117,12 @@ export const zh: Dictionary = {
   "Don't let anyone see your screen.": "别让其他人看到你的屏幕。",
   "Reveal my role": "展示角色",
   "Everyone can see your team. Talk it over, then start the vote.":
-    "大家已看到你的队伍。讨论后按“投票”，也可以改选。",
+    "讨论后按“投票”，也可以改选。",
   "{name} has chosen a team. Talk it over until the vote starts.":
-    "{name} 已选好队伍。先讨论，等队长开始投票。",
+    "{name} 已选好队伍，先讨论。",
   "Only the leader opens the vote.": "只有队长可以开始投票。",
   "You are the leader. Talk it over, then tap {size} players.":
-    "你是队长。讨论后，在圆桌上点选 {size} 名队员。",
+    "你是队长，点选 {size} 名队员。",
   "{name} is choosing {size} players.": "{name} 正在选择 {size} 名队员。",
   "Should the marked players go on this quest?": "是否同意圈出的玩家出任务？",
   "The team was approved, and is playing its cards.": "队伍已通过，正在出牌。",

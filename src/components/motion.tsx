@@ -205,32 +205,70 @@ const MOVES = {
   pop: { transform: ["scale(0.8)", "scale(1.08)", "none"] },
 };
 
+/** The parts laid out one below another, looking through wrappers that have no box of their own. */
+const partsOf = (box: Element): HTMLElement[] =>
+  [...box.children].flatMap((part) => {
+    if (!(part instanceof HTMLElement)) return [];
+    const { display, position } = getComputedStyle(part);
+    if (display === "contents") return partsOf(part);
+    // Whatever sticks to an edge moves with scrolling, not with its neighbours.
+    return position === "sticky" || display === "none" ? [] : [part];
+  });
+
+const GLIDE_MS = 450;
+
 /**
- * For something that others above it push up and down: it glides to its new place instead of
- * jumping there. Returns a ref for the element, which must sit directly in the page.
+ * When something on a page comes, goes or changes height, everything below it glides to its new
+ * place instead of jumping. Returns a ref for any element that sits directly in the page.
+ *
+ * It sets `translate` frame by frame: with `animate()`, Safari's engine now and then showed a
+ * finished glide at its starting place again for one frame.
  */
 export function useGlide<T extends HTMLElement>() {
   const element = useRef<T>(null);
   useEffect(() => {
-    const node = element.current;
-    if (!node?.parentElement) return;
-    let top = node.offsetTop;
+    const page = element.current?.parentElement;
+    if (!page) return;
+    const glides = new Map<HTMLElement, { from: number; since: number; at: number }>();
+    let frame = 0;
+    const place = (part: HTMLElement, y: number) => {
+      part.style.translate = y === 0 ? "" : `0 ${y.toFixed(2)}px`;
+    };
+    const step = (now: number) => {
+      for (const [part, glide] of glides) {
+        const left = 1 - Math.min(Math.max(now - glide.since, 0) / GLIDE_MS, 1);
+        glide.at = glide.from * left ** 3;
+        place(part, glide.at);
+        if (left === 0) glides.delete(part);
+      }
+      frame = glides.size > 0 ? requestAnimationFrame(step) : 0;
+    };
+    const measure = () => new Map(partsOf(page).map((part) => [part, part.offsetTop]));
+    let tops = measure();
     let width = window.innerWidth;
     // Runs before the change is painted, so the jump is never seen.
     const watch = new MutationObserver(() => {
-      const moved = top - node.offsetTop;
+      const before = tops;
       const turned = width !== window.innerWidth;
-      top = node.offsetTop;
+      tops = measure();
       width = window.innerWidth;
-      if (moved === 0 || turned) return;
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      node.animate(
-        { transform: [`translateY(${moved}px)`, "none"] },
-        { duration: 420, easing: "cubic-bezier(0.22, 1, 0.36, 1)", composite: "add" },
-      );
+      if (turned || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      for (const [part, top] of tops) {
+        const by = (before.get(part) ?? top) - top;
+        if (by === 0) continue;
+        // A second change halfway carries on from where things are.
+        const from = by + (glides.get(part)?.at ?? 0);
+        glides.set(part, { from, since: performance.now(), at: from });
+        place(part, from);
+      }
+      if (glides.size > 0 && frame === 0) frame = requestAnimationFrame(step);
     });
-    watch.observe(node.parentElement, { childList: true, subtree: true, characterData: true });
-    return () => watch.disconnect();
+    watch.observe(page, { childList: true, subtree: true, characterData: true });
+    return () => {
+      watch.disconnect();
+      cancelAnimationFrame(frame);
+      for (const part of glides.keys()) place(part, 0);
+    };
   }, []);
   return element;
 }
@@ -246,6 +284,7 @@ export function useNews<T extends Element>(news: unknown, how: keyof typeof MOVE
     element.current?.animate(MOVES[how], {
       duration: 320,
       easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+      fill: "backwards",
     });
   }, [news, how]);
   return element;

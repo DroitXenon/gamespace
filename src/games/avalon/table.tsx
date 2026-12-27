@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Avatar } from "@/components/avatar";
-import { Late, useChanged, useGlide } from "@/components/motion";
+import { Late, useChanged } from "@/components/motion";
 import { MIN_PLAYERS, ROLES, teamSizes, type Role } from "./engine";
 import { nameOf } from "./parts";
 import { t } from "./t";
@@ -158,7 +158,6 @@ export function Table(props: {
   );
   const crowned = useChanged(leader);
   const spoke = useChanged(talk?.speaker);
-  const glide = useGlide<HTMLElement>();
   const ticked = useChanged(acted.length);
   const counted = useChanged(middleOf(view, picked)?.big);
   const pick = picking(view);
@@ -177,7 +176,6 @@ export function Table(props: {
 
   return (
     <section
-      ref={glide}
       aria-label={t("The table")}
       className={`relative mx-auto w-full max-w-88 pt-8 pb-16 ${seats > 8 ? "px-5" : "px-8"} ${late ? "rise" : ""}`}
     >
