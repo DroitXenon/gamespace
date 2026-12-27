@@ -5,7 +5,7 @@ const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf
 
 it.each([
   "./(app)/admin/actions.ts",
-  "./(app)/nights/admin-actions.ts",
+  "./(app)/invite/admin-actions.ts",
   "../games/avalon/admin-actions.ts",
   "../games/smash/admin-actions.ts",
 ])("checks for the admin first in every action in %s", (path) => {

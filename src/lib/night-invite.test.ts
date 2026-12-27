@@ -15,12 +15,12 @@ it("writes the message without the address or the note", () => {
   expect(inviteMessage(night, "19:00")).toBe(
     `Time: Wednesday 30 December, 19:00
 Location: Justin's place
-Detail: https://game.droitxenon.com/nights?night=${ID}`,
+Detail: https://game.droitxenon.com/invite?night=${ID}`,
   );
 });
 
 it("goes on to the invitation after logging in, and never to another site", () => {
-  expect(afterLogin(ID)).toBe(`/nights?night=${ID}`);
+  expect(afterLogin(ID)).toBe(`/invite?night=${ID}`);
   for (const bad of [
     null,
     undefined,

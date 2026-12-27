@@ -1,9 +1,14 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { askedNight, NIGHT_HEADER } from "@/lib/night-invite";
 import { isSupabaseConfigured, supabaseEnv } from "@/lib/supabase/env";
 
 // Keeps the session cookie fresh. Access is decided in lib/auth.ts, not here.
 export async function proxy(request: NextRequest) {
+  const night = askedNight(request.nextUrl.searchParams.get("night"));
+  if (night) request.headers.set(NIGHT_HEADER, night);
+  else request.headers.delete(NIGHT_HEADER);
+
   let response = NextResponse.next({ request });
   if (!isSupabaseConfigured) return response;
 

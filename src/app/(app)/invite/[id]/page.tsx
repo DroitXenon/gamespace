@@ -20,7 +20,7 @@ export default async function EditNightPage({ params }: { params: Promise<{ id: 
   const people = (await listPeople()).filter((person) => person.id !== admin.id);
   const { date, time } = clockIn(night.zone, new Date(night.startsAt));
   return (
-    <AdminPage title="Edit game night" back="/nights">
+    <AdminPage title="Edit game night" back="/invite">
       <NightForm
         action={changeNight.bind(null, id)}
         submit="Save"
