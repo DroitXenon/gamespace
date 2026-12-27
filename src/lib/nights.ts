@@ -8,13 +8,12 @@ export const isAnswer = (value: unknown): value is Answer =>
   ANSWERS.some(({ key }) => key === value);
 
 export type Person = { id: string; name: string; avatarUrl: string | null };
-export type NightDetails = {
+/** `place` is its nickname; `address` is what maps and calendars use. */
+export type Place = { place: string; address: string | null };
+export type NightDetails = Place & {
   startsAt: string;
   /** Where the night is. Everyone sees the clock time there, wherever they are. */
   zone: string;
-  place: string;
-  /** For maps and calendars. */
-  address: string | null;
   note: string | null;
   /** Slugs, in the order they will be played. */
   games: string[];
@@ -34,6 +33,16 @@ export const NIGHT_LASTS = 8 * HOUR;
 export function answerOf(night: Night, memberId: string): Answer | null {
   const mine = ANSWERS.find(({ key }) => night.answers[key].some(({ id }) => id === memberId));
   return mine?.key ?? null;
+}
+
+/** The saved places in the settings, leaving out anything that is not one. */
+export function parsePlaces(value: unknown): Place[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((one) =>
+    typeof one?.place === "string" && one.place && typeof one.address === "string" && one.address
+      ? [{ place: one.place, address: one.address }]
+      : [],
+  );
 }
 
 export const guestsOf = ({ answers, waiting }: Night): Person[] => [

@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { answerOf, clockIn, momentOf, parseGuests, parseNight, whenOf, type Night } from "./nights";
+import {
+  answerOf,
+  clockIn,
+  momentOf,
+  parseGuests,
+  parseNight,
+  parsePlaces,
+  whenOf,
+  type Night,
+} from "./nights";
 
 const NOW = new Date("2026-12-27T12:00:00Z");
 
@@ -110,6 +119,12 @@ it("invites the chosen members and the host, and nobody unknown", () => {
   expect(parseGuests(form, members, "host")).toBeNull();
   form.append("guest", "b");
   expect(parseGuests(form, members, "host")).toEqual(["host", "b"]);
+});
+
+it("reads saved places and skips anything else", () => {
+  const home = { place: "Home", address: "1 High St" };
+  expect(parsePlaces([home, null, { place: "No address" }, "x"])).toEqual([home]);
+  expect(parsePlaces(undefined)).toEqual([]);
 });
 
 it("finds a member's own answer", () => {

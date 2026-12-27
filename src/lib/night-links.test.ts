@@ -18,8 +18,9 @@ it("writes the event with the right times, place and reminder", () => {
       "UID:n1@game.droitxenon.com",
       "DTSTART:20270103T190000Z",
       "DTEND:20270103T230000Z",
-      "LOCATION:Justin's place\\, 1 High St\\, London",
-      "DESCRIPTION:Playing: Avalon\\, Smash Ultimate\\nBring snacks\\; and 饮料.\\nRing twice\\nhttps://game.droitxenon.com/nights",
+      "LOCATION:1 High St\\, London",
+      "DESCRIPTION:Where: Justin's place\\nPlaying: Avalon\\, Smash Ultimate\\nBring snacks\\; and 饮料.\\nRing twice",
+      "URL:https://game.droitxenon.com",
       "TRIGGER:-PT3H",
     ]),
   );
@@ -42,6 +43,12 @@ it("fills in Google Calendar and both maps", () => {
   const google = new URL(googleCalendarLink({ ...night, address: null, note: null }, []));
   expect(google.searchParams.get("dates")).toBe("20270103T190000Z/20270103T230000Z");
   expect(google.searchParams.get("location")).toBe("Justin's place");
+  expect(google.searchParams.get("details")).toBe("https://game.droitxenon.com");
+  const full = new URL(googleCalendarLink(night, ["Avalon"])).searchParams;
+  expect(full.get("location")).toBe("1 High St, London");
+  expect(full.get("details")).toBe(
+    "Where: Justin's place\nPlaying: Avalon\nBring snacks; and 饮料.\nRing twice\nhttps://game.droitxenon.com",
+  );
   expect(new URL(mapLinks("1 High St & Co").apple).searchParams.get("q")).toBe("1 High St & Co");
   expect(new URL(mapLinks("1 High St & Co").google).searchParams.get("query")).toBe(
     "1 High St & Co",

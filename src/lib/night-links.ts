@@ -1,6 +1,6 @@
 import type { Night } from "./nights";
 
-const SITE = "https://game.droitxenon.com/nights";
+const SITE = "https://game.droitxenon.com";
 /** The host only sets a start, and calendars want an end. */
 const LENGTH = 4 * 3_600_000;
 
@@ -8,9 +8,16 @@ type Event = Pick<Night, "id" | "startsAt" | "place" | "address" | "note">;
 
 /** "20270103T190000Z" */
 const stamp = (at: Date) => at.toISOString().replace(/[-:]|\.\d{3}/g, "");
-const whereOf = ({ place, address }: Event) => (address ? `${place}, ${address}` : place);
+/** Only the address, so that calendars can find it on a map. The nickname goes in the notes. */
+const whereOf = ({ place, address }: Event) => address ?? place;
 const aboutOf = (event: Event, games: string[]) =>
-  [games.length > 0 && `Playing: ${games.join(", ")}`, event.note, SITE].filter(Boolean).join("\n");
+  [
+    event.address && `Where: ${event.place}`,
+    games.length > 0 && `Playing: ${games.join(", ")}`,
+    event.note,
+  ]
+    .filter(Boolean)
+    .join("\n");
 const timesOf = ({ startsAt }: Event) => {
   const start = new Date(startsAt);
   return [stamp(start), stamp(new Date(start.getTime() + LENGTH))];
@@ -52,6 +59,7 @@ export function calendarFile(event: Event, games: string[], now: Date): string {
     "SUMMARY:Game night",
     `LOCATION:${escaped(whereOf(event))}`,
     `DESCRIPTION:${escaped(aboutOf(event, games))}`,
+    `URL:${SITE}`,
     "BEGIN:VALARM",
     "ACTION:DISPLAY",
     "DESCRIPTION:Game night",
@@ -71,7 +79,8 @@ export function googleCalendarLink(event: Event, games: string[]) {
     text: "Game night",
     dates: timesOf(event).join("/"),
     location: whereOf(event),
-    details: aboutOf(event, games),
+    // Google's link has no field for a website, so it goes at the end of the notes.
+    details: [aboutOf(event, games), SITE].filter(Boolean).join("\n"),
   });
   return `https://calendar.google.com/calendar/render?${query}`;
 }

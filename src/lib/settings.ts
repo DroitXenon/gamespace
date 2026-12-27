@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import type { FormState } from "./form-state";
+import { parsePlaces } from "./nights";
 import { createAdminClient } from "./supabase/server";
 
 /** The table from migration 0007 is not there yet, so every setting keeps its default. */
@@ -49,3 +50,9 @@ export async function inviteCode(): Promise<string | undefined> {
   return typeof saved === "string" && saved ? saved : process.env.INVITE_CODE;
 }
 export const saveInviteCode = (code: string) => saveSetting(INVITE, code);
+
+/**
+ * Places the host can pick for a game night, usual one first. They are real addresses and this
+ * repo is public, so they live only in the database: never write one in the code or a migration.
+ */
+export const savedPlaces = async () => parsePlaces((await load()).get("nights.places"));
