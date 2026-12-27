@@ -6,7 +6,7 @@ import type { FormState } from "@/lib/form-state";
 import { clearGuesses, guessBlocked, inviteGuesses } from "@/lib/guesses";
 import { checkStarterPin, memberPassword, setPin, signInWithPin, WRONG_PIN } from "@/lib/members";
 import { afterLogin, askedNight, withNight } from "@/lib/night-invite";
-import { ownPinProblem, STARTER } from "@/lib/pin";
+import { FIXED_PIN, hasFixedPin, ownPinProblem, STARTER } from "@/lib/pin";
 import { inviteCode, signupsOpen } from "@/lib/settings";
 import { inviteMatches, NAME_TAKEN, parseSignup } from "@/lib/signup";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
@@ -21,7 +21,7 @@ export async function logIn(_: FormState, form: FormData): Promise<FormState> {
   const memberId = String(form.get("member") ?? "");
   if (!UUID.test(memberId)) return { error: "Choose your name first." };
   const pin = String(form.get("pin") ?? "");
-  if (pin === STARTER) {
+  if (pin === STARTER && !hasFixedPin(memberId)) {
     const wrong = await checkStarterPin(memberId);
     return wrong ? { error: wrong } : { choosePin: true };
   }
@@ -35,6 +35,7 @@ export async function chooseFirstPin(_: FormState, form: FormData): Promise<Form
   if (!isSupabaseConfigured) return NOT_READY;
   const memberId = String(form.get("member") ?? "");
   if (!UUID.test(memberId)) return { error: "Choose your name first." };
+  if (hasFixedPin(memberId)) return { error: FIXED_PIN };
   const pin = String(form.get("newPin") ?? "");
   const invalid = ownPinProblem(pin);
   if (invalid) return { error: invalid };

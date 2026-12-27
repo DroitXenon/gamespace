@@ -1,7 +1,7 @@
 // Sets a member's PIN when they forgot it, or have none yet: npm run set-pin -- "Name"
 import { createInterface } from "node:readline/promises";
 import { createClient } from "@supabase/supabase-js";
-import { pinPassword, pinProblem } from "../src/lib/pin.ts";
+import { FIXED_PIN, hasFixedPin, pinPassword, pinProblem } from "../src/lib/pin.ts";
 
 function fail(message) {
   console.error(message);
@@ -19,6 +19,7 @@ const { data: profiles, error } = await admin.from("profiles").select("id, displ
 if (error) fail(error.message);
 const member = profiles.find((p) => p.display_name.toLowerCase() === name.toLowerCase());
 if (!member) fail(`No member is called ${name}.`);
+if (hasFixedPin(member.id)) fail(FIXED_PIN);
 
 const prompt = createInterface({ input: process.stdin, output: process.stdout });
 const pin = (await prompt.question(`New 6-digit PIN for ${member.display_name}: `)).trim();

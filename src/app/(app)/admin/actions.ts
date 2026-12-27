@@ -7,7 +7,7 @@ import { requireAdmin } from "@/lib/auth";
 import type { FormState } from "@/lib/form-state";
 import { clearGuesses, inviteGuesses, pinGuesses } from "@/lib/guesses";
 import { deleteAccount, memberPassword, setAvatar } from "@/lib/members";
-import { pinProblem } from "@/lib/pin";
+import { FIXED_PIN, hasFixedPin, pinProblem } from "@/lib/pin";
 import { saveGameOpen, saveInviteCode, saveSignups } from "@/lib/settings";
 import { NAME_TAKEN, parseName } from "@/lib/signup";
 import { createAdminClient } from "@/lib/supabase/server";
@@ -61,6 +61,7 @@ export async function renameMember(id: string, _: FormState, form: FormData): Pr
 export async function resetPin(id: string, _: FormState, form: FormData): Promise<FormState> {
   const admin = await requireAdmin();
   if (id === admin.id) return USE_OWN_PAGE;
+  if (hasFixedPin(id)) return { error: FIXED_PIN };
   const pin = String(form.get("newPin") ?? "");
   const invalid = pinProblem(pin);
   if (invalid) return { error: invalid };

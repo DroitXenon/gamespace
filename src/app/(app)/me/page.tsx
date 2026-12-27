@@ -2,6 +2,7 @@ import { Page } from "@/components/motion";
 import type { Metadata } from "next";
 import { ActionForm, Field, PinField } from "@/components/form";
 import { requireMember } from "@/lib/auth";
+import { FIXED_PIN, hasFixedPin } from "@/lib/pin";
 import { changeName, changePin } from "./actions";
 import { DeleteProfile } from "./delete-profile";
 import { PictureForm } from "./picture-form";
@@ -33,10 +34,14 @@ export default async function MePage() {
       </section>
       <section className="flex flex-col gap-5">
         <h2 className="text-2xl font-bold">PIN</h2>
-        <ActionForm action={changePin} submit="Change PIN" pendingLabel="Changing...">
-          <PinField name="currentPin" label="Current PIN" autoComplete="current-password" />
-          <PinField name="newPin" label="New PIN" hint="6 digits." />
-        </ActionForm>
+        {hasFixedPin(member.id) ? (
+          <p className="text-muted">{FIXED_PIN}</p>
+        ) : (
+          <ActionForm action={changePin} submit="Change PIN" pendingLabel="Changing...">
+            <PinField name="currentPin" label="Current PIN" autoComplete="current-password" />
+            <PinField name="newPin" label="New PIN" hint="6 digits." />
+          </ActionForm>
+        )}
       </section>
       <section className="flex flex-col gap-5">
         <h2 className="text-2xl font-bold">Delete profile</h2>

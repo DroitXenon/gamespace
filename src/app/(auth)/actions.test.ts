@@ -101,3 +101,17 @@ it("logs in as before with a PIN of their own", async () => {
   await expect(logIn(null, form({ pin: "730164" }))).rejects.toThrow("redirect /");
   expect(fake.loggedIn).toBe(true);
 });
+
+it("logs the test account in with 000000, and never changes its PIN", async () => {
+  const member = "fe59afd4-0716-4b47-9973-3711264009df";
+  const password = memberPassword(member, "000000");
+  fake.password = password;
+  const changed = await chooseFirstPin(
+    null,
+    form({ member, newPin: "482915", repeatPin: "482915" }),
+  );
+  expect(changed?.error).toMatch(/test account/);
+  expect(fake).toMatchObject({ password, loggedIn: false });
+  await expect(logIn(null, form({ member, pin: "000000" }))).rejects.toThrow("redirect /");
+  expect(fake.loggedIn).toBe(true);
+});
