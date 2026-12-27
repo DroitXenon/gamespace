@@ -7,8 +7,9 @@ import { useEffect } from "react";
 export function AlertOpener() {
   const router = useRouter();
   useEffect(() => {
+    // Missing in some in-app browsers. The build drops a plain `if (!worker)`, so ask with `in`.
+    if (!("serviceWorker" in navigator)) return;
     const worker = navigator.serviceWorker;
-    if (!worker) return;
     const open = ({ data }: MessageEvent) => {
       if (data?.open !== "/notifications") return;
       router.push(data.open);
