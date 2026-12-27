@@ -35,57 +35,17 @@ function SwitchArt(props: React.SVGProps<SVGSVGElement>) {
 function PartyArt(props: React.SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 100 100" aria-hidden {...props}>
-      <defs>
-        <clipPath id="party-cone">
-          <path d="M28 35L65 72 11 95a5 5 0 01-6-6z" />
-        </clipPath>
-      </defs>
-      <g clipPath="url(#party-cone)">
-        <rect width="100" height="100" fill="#f2c94f" />
-        <g stroke="#d8344a" strokeWidth="8">
-          <path d="M14 48l38 38" />
-          <path d="M4 64l32 32" />
-        </g>
-      </g>
-      <ellipse cx="46.5" cy="53.5" rx="26" ry="9" transform="rotate(45 46.5 53.5)" fill="#8c2946" />
-      <g fill="none" strokeWidth="5.5" strokeLinecap="round">
-        <path d="M43 45c-6-10 6-14 1-24-2-5-6-7-9-8" stroke="#4aa8ff" />
-        <path d="M50 50c4-14 14-8 18-20 2-7 0-12-2-16" stroke="#f0525f" />
-        <path d="M56 57c10 6 14-6 24-1 5 2 7 6 8 9" stroke="#3fcf83" />
-      </g>
-      <g>
-        <circle cx="52" cy="10" r="4.5" fill="#f2c94f" />
-        <circle cx="91" cy="45" r="4.5" fill="#4aa8ff" />
-        <circle cx="74" cy="78" r="4" fill="#f0525f" />
-        <circle cx="19" cy="22" r="4" fill="#3fcf83" />
-        <rect
-          x="78"
-          y="27"
-          width="9"
-          height="9"
-          rx="1.5"
-          transform="rotate(20 82 31)"
-          fill="#fff4e4"
-        />
-        <rect
-          x="82"
-          y="8"
-          width="9"
-          height="9"
-          rx="1.5"
-          transform="rotate(40 86 12)"
-          fill="#a77bff"
-        />
-        <rect
-          x="88"
-          y="80"
-          width="8"
-          height="8"
-          rx="1.5"
-          transform="rotate(25 92 84)"
-          fill="#f2c94f"
-        />
-      </g>
+      <path d="M27 31L69 73 12 96a6 6 0 01-8-8z" fill="#f2c94f" />
+      <ellipse cx="48" cy="52" rx="29.5" ry="10" transform="rotate(45 48 52)" fill="#d8344a" />
+      <path
+        d="M53 47c3-14 17-9 21-24"
+        fill="none"
+        stroke="#fff4e4"
+        strokeWidth="7"
+        strokeLinecap="round"
+      />
+      <circle cx="49" cy="14" r="7" fill="#4aa8ff" />
+      <circle cx="87" cy="50" r="7" fill="#3fcf83" />
     </svg>
   );
 }
