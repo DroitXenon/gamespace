@@ -3,6 +3,7 @@
 import { useOptimistic, useState, useTransition } from "react";
 import { ANSWERS, type Answer } from "@/lib/nights";
 import { reply } from "./actions";
+import { SPRING, still } from "./pop";
 
 const chosen: Record<Answer, string> = {
   yes: "aria-pressed:bg-smash aria-pressed:text-on-art",
@@ -32,7 +33,11 @@ export function ReplyButtons({ nightId, mine }: { nightId: string; mine: Answer 
             key={key}
             type="button"
             aria-pressed={shown === key}
-            onClick={() => choose(key)}
+            onClick={(event) => {
+              if (shown !== key && !still())
+                event.currentTarget.animate([{ transform: "scale(0.88)" }, {}], SPRING);
+              choose(key);
+            }}
             className={`min-h-12 rounded-xl bg-rule font-semibold transition-colors ${chosen[key]}`}
           >
             {label}

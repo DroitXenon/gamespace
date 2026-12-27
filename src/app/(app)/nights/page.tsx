@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Avatar } from "@/components/avatar";
 import { BackLink } from "@/components/back-link";
 import { NavLink, Page } from "@/components/motion";
 import { DateTile } from "@/components/night-parts";
@@ -9,11 +8,11 @@ import { isAdmin, requireMember } from "@/lib/auth";
 import { calendarPath } from "@/lib/calendar-key";
 import { googleCalendarLink, mapLinks } from "@/lib/night-links";
 import { listNights } from "@/lib/night-store";
-import { ANSWERS, answerOf, whenOf, type Night } from "@/lib/nights";
+import { answerOf, whenOf, type Night } from "@/lib/nights";
+import { GuestReplies } from "./guest-replies";
 import { NightLinks } from "./night-links";
 import { orderBadge } from "./order-badge";
 import { GameTile } from "./game-tile";
-import { ReactButton } from "./react-button";
 import { ReplyButtons } from "./reply-buttons";
 
 export const metadata: Metadata = { title: "Game nights" };
@@ -109,42 +108,7 @@ function NightCard(props: { night: Night; memberId: string; isAdmin: boolean }) 
         </p>
       )}
       <ReplyButtons nightId={night.id} mine={answerOf(night, memberId)} />
-      <ReactButton nightId={night.id} mine={night.emoji[memberId] ?? null} />
-      <div className="flex flex-col gap-4">
-        {ANSWERS.map(
-          ({ key, label }) =>
-            night.answers[key].length > 0 && (
-              <section key={key}>
-                <h3 className="font-semibold">
-                  {label} <span className="text-muted">{night.answers[key].length}</span>
-                </h3>
-                <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-2">
-                  {night.answers[key].map(({ id, name, avatarUrl }) => (
-                    <li key={id} className="flex min-w-0 items-center gap-2">
-                      <span className="relative shrink-0">
-                        <Avatar name={name} url={avatarUrl} className="size-8 text-sm" />
-                        {night.emoji[id] && (
-                          <span className="absolute -top-1.5 -right-2 text-base leading-none">
-                            {night.emoji[id]}
-                          </span>
-                        )}
-                      </span>
-                      <span className="min-w-0 truncate">{name}</span>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ),
-        )}
-        {night.waiting.length > 0 && (
-          <p className="text-sm break-words text-muted">
-            No reply yet:{" "}
-            {night.waiting
-              .map(({ id, name }) => [name, night.emoji[id]].filter(Boolean).join(" "))
-              .join(", ")}
-          </p>
-        )}
-      </div>
+      <GuestReplies night={night} memberId={memberId} />
     </article>
   );
 }
