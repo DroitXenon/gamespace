@@ -42,7 +42,7 @@ function folded(line: string) {
   return lines.join("\r\n");
 }
 
-/** A calendar file with one event and a reminder. Adding it again replaces the earlier copy. */
+/** A calendar file with one event and one alert, an hour before. Adding it again replaces the earlier copy. */
 export function calendarFile(event: Event, games: string[], now: Date): string {
   const [start, end] = timesOf(event);
   return [
@@ -63,7 +63,7 @@ export function calendarFile(event: Event, games: string[], now: Date): string {
     "BEGIN:VALARM",
     "ACTION:DISPLAY",
     "DESCRIPTION:Game night",
-    "TRIGGER:-PT3H",
+    "TRIGGER:-PT1H",
     "END:VALARM",
     "END:VEVENT",
     "END:VCALENDAR",

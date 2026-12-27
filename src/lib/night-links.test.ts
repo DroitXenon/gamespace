@@ -21,9 +21,10 @@ it("writes the event with the right times, place and reminder", () => {
       "LOCATION:1 High St\\, London",
       "DESCRIPTION:Where: Justin's place\\nPlaying: Avalon\\, Smash Ultimate\\nBring snacks\\; and 饮料.\\nRing twice",
       "URL:https://game.droitxenon.com",
-      "TRIGGER:-PT3H",
+      "TRIGGER:-PT1H",
     ]),
   );
+  expect(lines.filter((line) => line === "BEGIN:VALARM")).toHaveLength(1);
   expect(lines.at(-2)).toBe("END:VCALENDAR");
 });
 
