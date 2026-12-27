@@ -3,9 +3,13 @@ import { Avatar } from "@/components/avatar";
 import { BackLink } from "@/components/back-link";
 import { NavLink, Page } from "@/components/motion";
 import { DateTile } from "@/components/night-parts";
+import { posterGrey } from "@/components/poster-art";
+import { findGame } from "@/games/registry";
 import { isAdmin, requireMember } from "@/lib/auth";
 import { listNights } from "@/lib/night-store";
 import { ANSWERS, answerOf, whenOf, type Night } from "@/lib/nights";
+import { orderBadge } from "./order-badge";
+import { GameTile } from "./game-tile";
 import { ReplyButtons } from "./reply-buttons";
 
 export const metadata: Metadata = { title: "Game nights" };
@@ -34,25 +38,26 @@ export default async function NightsPage() {
   );
 }
 
-/** The host's note, as the part of the invitation that gets people to come. */
-function Plan({ children }: { children: string }) {
+/** What is being played, in order, as small versions of the posters on the main page. */
+function Playing({ slugs }: { slugs: string[] }) {
+  const playing = slugs.map(findGame).filter((game) => game !== undefined);
+  if (playing.length === 0) return null;
   return (
-    <div className="rounded-xl bg-linear-to-br from-smash/25 to-smash/5 px-4 py-3.5 ring-1 ring-smash/30 ring-inset">
-      <p className="flex items-center gap-2 text-sm font-bold text-smash">
-        <svg
-          aria-hidden
-          viewBox="0 0 24 24"
-          className="size-4 fill-none stroke-current"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <path d="M5 4h14v11l-5 5H5zM14 20v-5h5M9 9h6" />
-        </svg>
-        The plan
-      </p>
-      <p className="mt-1.5 text-xl leading-snug font-bold text-balance break-words">{children}</p>
-    </div>
+    <ol
+      aria-label="What we're playing, in order"
+      className={`grid gap-2 ${playing.length === 1 ? "grid-cols-1" : playing.length === 3 ? "grid-cols-3" : "grid-cols-2"}`}
+    >
+      {playing.map((game, i) => (
+        <li key={game.slug} className={`relative min-w-0 rounded-xl ${posterGrey}`}>
+          <GameTile game={game} />
+          {playing.length > 1 && (
+            <span aria-hidden className={orderBadge}>
+              {i + 1}
+            </span>
+          )}
+        </li>
+      ))}
+    </ol>
   );
 }
 
@@ -84,7 +89,12 @@ function NightCard(props: { night: Night; memberId: string; isAdmin: boolean }) 
           </NavLink>
         )}
       </div>
-      {night.note && <Plan>{night.note}</Plan>}
+      <Playing slugs={night.games} />
+      {night.note && (
+        <p className="rounded-xl bg-smash/15 px-4 py-3 leading-snug font-semibold break-words">
+          {night.note}
+        </p>
+      )}
       <ReplyButtons nightId={night.id} mine={answerOf(night, memberId)} />
       <div className="flex flex-col gap-4">
         {ANSWERS.map(

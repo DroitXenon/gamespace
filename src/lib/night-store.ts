@@ -32,7 +32,7 @@ export async function listNights(all: boolean): Promise<Night[]> {
   const supabase = all ? createAdminClient() : await createUserClient();
   const { data: rows, error } = await supabase
     .from("game_nights")
-    .select("id, starts_at, time_zone, place, note")
+    .select("id, starts_at, time_zone, place, note, games")
     .gte("starts_at", new Date(Date.now() - NIGHT_LASTS).toISOString())
     .order("starts_at");
   if (error?.code === NO_TABLE) return [];
@@ -67,6 +67,7 @@ export async function listNights(all: boolean): Promise<Night[]> {
       zone: row.time_zone,
       place: row.place,
       note: row.note,
+      games: row.games,
       answers,
       waiting,
     };
@@ -99,6 +100,7 @@ export async function saveNight(
     time_zone: night.zone,
     place: night.place,
     note: night.note,
+    games: night.games,
   };
   const { data, error } = id
     ? await nights.update(row).eq("id", id).select("id")

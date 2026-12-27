@@ -57,7 +57,7 @@ describe("whenOf", () => {
 });
 
 describe("parseNight", () => {
-  const parse = (changes: Record<string, string> = {}) => {
+  const parse = (changes: Record<string, string> = {}, games: string[] = []) => {
     const form = new FormData();
     const fields = {
       date: "2027-01-03",
@@ -68,7 +68,8 @@ describe("parseNight", () => {
       ...changes,
     };
     Object.entries(fields).forEach(([key, value]) => form.set(key, value));
-    return parseNight(form, NOW);
+    games.forEach((slug) => form.append("game", slug));
+    return parseNight(form, NOW, ["smash", "avalon"]);
   };
   it("accepts a night and tidies it", () => {
     expect(parse().night).toEqual({
@@ -76,7 +77,14 @@ describe("parseNight", () => {
       zone: "Europe/London",
       place: "Justin's",
       note: null,
+      games: [],
     });
+  });
+  it("keeps the games in the order they were tapped, once each, and drops unknown ones", () => {
+    expect(parse({}, ["avalon", "chess", "smash", "avalon"]).night?.games).toEqual([
+      "avalon",
+      "smash",
+    ]);
   });
   it.each([
     [{ date: "" }, /date and a time/],

@@ -3,6 +3,7 @@
 import { ActionForm, Field } from "@/components/form";
 import type { FormState } from "@/lib/form-state";
 import type { Person } from "@/lib/nights";
+import { GameChooser, type GameChoice } from "./game-chooser";
 import { GuestPicker } from "./guest-picker";
 
 type Values = { date: string; time: string; zone: string; place: string; note: string | null };
@@ -14,9 +15,11 @@ export function NightForm(props: {
   /** Everyone who can be invited. The host always is, so leave them out. */
   people: Person[];
   invited?: string[];
+  games: GameChoice[];
+  playing?: string[];
   values?: Values;
 }) {
-  const { action, submit, people, invited = [], values } = props;
+  const { action, submit, people, invited = [], games, playing = [], values } = props;
   return (
     <ActionForm action={action} submit={submit} pendingLabel="Saving...">
       <input
@@ -41,6 +44,7 @@ export function NightForm(props: {
         maxLength={80}
         defaultValue={values?.place}
       />
+      <GameChooser games={games} playing={playing} />
       <Field
         name="note"
         label="Note (optional)"
@@ -48,7 +52,7 @@ export function NightForm(props: {
         autoComplete="off"
         maxLength={200}
         defaultValue={values?.note ?? ""}
-        hint="What you're playing, what to bring."
+        hint="What to bring, how to get there."
       />
       <GuestPicker people={people} invited={invited} />
     </ActionForm>

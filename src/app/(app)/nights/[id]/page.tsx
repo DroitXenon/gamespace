@@ -6,6 +6,7 @@ import { listNights, listPeople } from "@/lib/night-store";
 import { clockIn, guestsOf } from "@/lib/nights";
 import { changeNight } from "../admin-actions";
 import { CancelNight } from "../cancel-night";
+import { gameChoices } from "../game-tile";
 import { NightForm } from "../night-form";
 
 export const metadata: Metadata = { title: "Edit game night" };
@@ -22,6 +23,8 @@ export default async function EditNightPage({ params }: { params: Promise<{ id: 
       <NightForm
         action={changeNight.bind(null, id)}
         submit="Save"
+        games={gameChoices()}
+        playing={night.games}
         people={people}
         invited={guestsOf(night).map((guest) => guest.id)}
         values={{ date, time, zone: night.zone, place: night.place, note: night.note }}

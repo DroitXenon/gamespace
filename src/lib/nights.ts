@@ -14,6 +14,8 @@ export type NightDetails = {
   zone: string;
   place: string;
   note: string | null;
+  /** Slugs, in the order they will be played. */
+  games: string[];
 };
 export type Night = NightDetails & {
   id: string;
@@ -104,7 +106,12 @@ export function whenOf({ startsAt, zone }: Pick<Night, "startsAt" | "zone">, now
   };
 }
 
-export function parseNight(form: FormData, now: Date): { night?: NightDetails; error?: string } {
+/** `games` are the slugs there are. Any the form makes up are dropped. */
+export function parseNight(
+  form: FormData,
+  now: Date,
+  games: string[],
+): { night?: NightDetails; error?: string } {
   const text = (name: string) => String(form.get(name) ?? "").trim();
   const place = text("place");
   const note = text("note");
@@ -115,5 +122,10 @@ export function parseNight(form: FormData, now: Date): { night?: NightDetails; e
   if (at.getTime() > now.getTime() + 366 * DAY) return { error: "Choose a date within a year." };
   if (!place || place.length > 80) return { error: "Enter a place of up to 80 characters." };
   if (note.length > 200) return { error: "Keep the note under 200 characters." };
-  return { night: { startsAt: at.toISOString(), zone, place, note: note || null } };
+  const playing = [...new Set(form.getAll("game").map(String))].filter((slug) =>
+    games.includes(slug),
+  );
+  return {
+    night: { startsAt: at.toISOString(), zone, place, note: note || null, games: playing },
+  };
 }

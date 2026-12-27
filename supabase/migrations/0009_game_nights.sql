@@ -7,6 +7,8 @@ create table public.game_nights (
   time_zone text not null check (char_length(time_zone) between 1 and 60),
   place text not null check (char_length(place) between 1 and 80),
   note text check (char_length(note) between 1 and 200),
+  -- Slugs from src/games/registry.ts, in the order they will be played.
+  games text[] not null default '{}' check (cardinality(games) <= 20),
   created_at timestamptz not null default now()
 );
 create index game_nights_starts_at on public.game_nights (starts_at);
