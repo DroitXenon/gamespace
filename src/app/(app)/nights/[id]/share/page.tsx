@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AdminPage } from "@/components/admin-page";
-import { findPlayable } from "@/games/playable";
 import { requireAdmin } from "@/lib/auth";
 import { inviteMessage } from "@/lib/night-invite";
 import { listNights } from "@/lib/night-store";
@@ -16,13 +15,9 @@ export default async function ShareNightPage({ params }: { params: Promise<{ id:
   const night = (await listNights(true)).find((one) => one.id === id);
   if (!night) notFound();
   const { time } = whenOf(night, new Date());
-  const games = night.games.flatMap((slug) => findPlayable(slug)?.name ?? []);
   return (
     <AdminPage title="Share" back="/nights">
-      <ShareInvite
-        poster={`/nights/${night.id}/poster`}
-        message={inviteMessage(night, time, games)}
-      />
+      <ShareInvite poster={`/nights/${night.id}/poster`} message={inviteMessage(night, time)} />
     </AdminPage>
   );
 }

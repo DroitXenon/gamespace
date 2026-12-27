@@ -32,11 +32,9 @@ export function longDate({ startsAt, zone }: Pick<Night, "startsAt" | "zone">) {
 export function inviteMessage(
   night: Pick<Night, "id" | "startsAt" | "zone" | "place">,
   time: string,
-  games: string[],
 ) {
   return [
     `Time: ${longDate(night)}, ${time}`,
-    `Event: ${["Game night", games.join(", ")].filter(Boolean).join(" - ")}`,
     `Location: ${night.place}`,
     `Website: ${inviteLink(night.id)}`,
   ].join("\n");
