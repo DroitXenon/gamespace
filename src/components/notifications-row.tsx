@@ -38,9 +38,7 @@ export function NotificationsRow({ unread }: { unread: number }) {
       </span>
       <span className="min-w-0">
         <span className="block text-lg font-bold">Notifications</span>
-        <span className="block text-muted">
-          {unread > 0 ? "See what's new" : "Replies, logins and PIN changes"}
-        </span>
+        <span className="block text-muted">Notification Setting</span>
       </span>
       {unread > 0 && (
         <span className="ml-auto flex h-7 min-w-7 shrink-0 items-center justify-center rounded-full bg-smash px-2 text-sm font-bold text-on-art">
