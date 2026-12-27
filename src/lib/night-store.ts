@@ -32,7 +32,7 @@ export async function listNights(all: boolean): Promise<Night[]> {
   const supabase = all ? createAdminClient() : await createUserClient();
   const { data: rows, error } = await supabase
     .from("game_nights")
-    .select("id, starts_at, time_zone, place, note, games")
+    .select("id, starts_at, time_zone, place, address, note, games")
     .gte("starts_at", new Date(Date.now() - NIGHT_LASTS).toISOString())
     .order("starts_at");
   if (error?.code === NO_TABLE) return [];
@@ -42,7 +42,7 @@ export async function listNights(all: boolean): Promise<Night[]> {
   const [guests, members] = await Promise.all([
     supabase
       .from("game_night_guests")
-      .select("night_id, profile_id, answer")
+      .select("night_id, profile_id, answer, emoji")
       .in(
         "night_id",
         rows.map(({ id }) => id),
@@ -56,31 +56,62 @@ export async function listNights(all: boolean): Promise<Night[]> {
   return rows.map((row) => {
     const answers: Night["answers"] = { yes: [], maybe: [], no: [] };
     const waiting: Person[] = [];
-    for (const { night_id, profile_id, answer } of guests.data) {
+    const emojis: Night["emoji"] = {};
+    for (const { night_id, profile_id, answer, emoji } of guests.data) {
       const person = people.get(profile_id);
       if (night_id !== row.id || !person) continue;
       (answer ? answers[answer as Answer] : waiting).push(person);
+      if (emoji) emojis[profile_id] = emoji;
     }
     return {
       id: row.id,
       startsAt: row.starts_at,
       zone: row.time_zone,
       place: row.place,
+      address: row.address,
       note: row.note,
       games: row.games,
       answers,
       waiting,
+      emoji: emojis,
     };
   });
 }
 
-/** Row level security limits this to the member's own place on the list. Null clears the answer. */
-export async function saveReply(nightId: string, memberId: string, answer: Answer | null) {
+/**
+ * One night, if this member is invited to it. For links that open without a login, so it reads with
+ * the secret key: check the link's key first.
+ */
+export async function nightForGuest(id: string, memberId: string): Promise<NightDetails | null> {
+  const { data, error } = await createAdminClient()
+    .from("game_nights")
+    .select(
+      "starts_at, time_zone, place, address, note, games, game_night_guests!inner(profile_id)",
+    )
+    .eq("id", id)
+    .eq("game_night_guests.profile_id", memberId)
+    .maybeSingle();
+  if (error) throw new Error(`Could not load game night: ${error.message}`);
+  if (!data) return null;
+  return {
+    startsAt: data.starts_at,
+    zone: data.time_zone,
+    place: data.place,
+    address: data.address,
+    note: data.note,
+    games: data.games,
+  };
+}
+
+export type Reply = { answer: Answer | null } | { emoji: string | null };
+
+/** Row level security limits this to the member's own place on the list. Null clears that part. */
+export async function saveReply(nightId: string, memberId: string, reply: Reply) {
   const { data, error } = await (
     await createUserClient()
   )
     .from("game_night_guests")
-    .update({ answer, updated_at: new Date().toISOString() })
+    .update("answer" in reply ? { ...reply, updated_at: new Date().toISOString() } : reply)
     .eq("night_id", nightId)
     .eq("profile_id", memberId)
     .select("night_id");
@@ -99,6 +130,7 @@ export async function saveNight(
     starts_at: night.startsAt,
     time_zone: night.zone,
     place: night.place,
+    address: night.address,
     note: night.note,
     games: night.games,
   };
