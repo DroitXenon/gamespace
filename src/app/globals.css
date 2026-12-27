@@ -109,6 +109,8 @@ body {
 @theme {
   --color-avalon: #9fd0ff;
   --color-evil: #f7b267;
+  --color-quest-won: #5fd38d;
+  --color-quest-lost: #ff6b6b;
 }
 
 /*

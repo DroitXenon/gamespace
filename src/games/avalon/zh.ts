@@ -83,6 +83,10 @@ export const zh: Dictionary = {
     "{players} 人局中，莫德雷德和奥伯伦只能选一个。",
 
   // The table
+  "{size} players go on this quest.": "{size} 人出任务。",
+  "Fail cards: {n}": "失败牌：{n} 张",
+  "One Fail is enough to sink it.": "一张失败牌就会失败。",
+  "It takes two Fails to sink it.": "需要两张失败牌才会失败。",
   "The table": "圆桌",
   "No. {n} {name}": "{n}号 {name}",
   Host: "房主",

@@ -1,7 +1,18 @@
 "use client";
 
+import { useState } from "react";
 import { useChanged } from "@/components/motion";
-import { failsNeeded, MAX_REJECTIONS, ROLES, teamSizes, type Move, type Player, type Role } from "./engine";
+import {
+  failsNeeded,
+  MAX_REJECTIONS,
+  ROLES,
+  teamSizes,
+  type Move,
+  type Player,
+  type Proposal,
+  type QuestResult,
+  type Role,
+} from "./engine";
 import { t } from "./t";
 import type { View } from "./view";
 
@@ -68,56 +79,133 @@ function Stone(props: { settled: boolean; className: string; children: React.Rea
   );
 }
 
-/** The five quests: how many go, and a tick or a cross once decided. */
+const failsText = (view: View, { fails, team }: QuestResult) =>
+  t(
+    fails === 0
+      ? "No Fail cards from {names}."
+      : fails === 1
+        ? "1 Fail card from {names}."
+        : "{n} Fail cards from {names}.",
+    { n: fails, names: names(view, team) },
+  );
+
+/** Who led, and how everyone voted. */
+function Ballot({ view, proposal }: { view: View; proposal: Proposal }) {
+  const { leader, approvals } = proposal;
+  const against = view.players.map((p) => p.id).filter((id) => !approvals.includes(id));
+  return (
+    <>
+      <p>{t("Leader: {names}", { names: names(view, [leader]) })}</p>
+      <p>{t("Team: {names}", { names: names(view, proposal.team) })}</p>
+      <p className="text-muted">
+        {t("For: {names}", { names: names(view, approvals) || t("nobody") })}
+      </p>
+      <p className="text-muted">
+        {t("Against: {names}", { names: names(view, against) || t("nobody") })}
+      </p>
+    </>
+  );
+}
+
+function QuestDetail({ view, quest }: { view: View; quest: number }) {
+  const count = view.players.length;
+  const result = view.quests[quest];
+  const sent = view.proposals.find((p) => p.quest === quest && p.approved);
+  return (
+    <div role="region" aria-live="polite" className={`${panelClass} rise mt-2 break-words`}>
+      <p
+        className={`font-bold ${result ? (result.success ? "text-quest-won" : "text-quest-lost") : ""}`}
+      >
+        {result
+          ? t(result.success ? "Quest {n} succeeded" : "Quest {n} failed", { n: quest + 1 })
+          : t("Quest {n}", { n: quest + 1 })}
+      </p>
+      {result ? (
+        <p>{t("Fail cards: {n}", { n: result.fails })}</p>
+      ) : (
+        <p>
+          {t("{size} players go on this quest.", { size: teamSizes(count)[quest] })}
+          {failsNeeded(count, quest) === 2
+            ? t("It takes two Fails to sink it.")
+            : t("One Fail is enough to sink it.")}
+        </p>
+      )}
+      {sent && <Ballot view={view} proposal={sent} />}
+    </div>
+  );
+}
+
+/** The five quests: how many go, and a tick or a cross once decided. Tap one for its details. */
 export function QuestTrack({ view }: { view: View }) {
+  const [open, setOpen] = useState<number | null>(null);
   const count = view.players.length;
   const now = view.quests.length;
   return (
     <section aria-label={t("Quests")}>
-      <ol className="relative grid grid-cols-5 before:absolute before:inset-x-[10%] before:top-5 before:h-px before:bg-white/25">
+      <ol className="relative grid grid-cols-5 before:absolute before:inset-x-[10%] before:top-1/2 before:h-px before:bg-white/25">
         {teamSizes(count).map((size, i) => {
           const result = view.quests[i];
           const current = i === now && ["team", "vote", "quest"].includes(view.phase);
           const colour = result
             ? result.success
-              ? "border-avalon bg-avalon text-on-art"
-              : "border-evil bg-evil text-on-art"
+              ? "border-quest-won bg-quest-won text-on-art"
+              : "border-quest-lost bg-quest-lost text-on-art"
             : current
               ? "border-ink bg-ground"
               : "border-white/25 bg-ground text-muted";
           return (
-            <li key={i} aria-current={current ? "step" : undefined} className="grid place-items-center">
-              <span className="sr-only">{t("Quest {n}", { n: i + 1 })}: </span>
-              <Stone
-                settled={result !== undefined}
-                className={`${colour} ${current ? "beacon" : ""}`}
+            <li key={i} aria-current={current ? "step" : undefined}>
+              <button
+                type="button"
+                aria-expanded={open === i}
+                onClick={() => setOpen(open === i ? null : i)}
+                className="relative grid min-h-12 w-full place-items-center"
               >
-                {result ? (
-                  <>
-                    <svg
-                      viewBox="0 0 24 24"
-                      aria-hidden
-                      className="size-5 fill-none stroke-current"
-                      strokeWidth="4"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <path d={result.success ? "M5 13l4.5 4.5L19 7" : "M6 6l12 12M18 6L6 18"} />
-                    </svg>
-                    <span className="sr-only">{result.success ? t("Success") : t("Failed")}</span>
-                  </>
-                ) : (
-                  size
-                )}
-              </Stone>
+                <span className="sr-only">{t("Quest {n}", { n: i + 1 })}: </span>
+                <span
+                  className={`rounded-full ${open === i ? "outline-2 outline-offset-2 outline-ink" : ""}`}
+                >
+                  <Stone
+                    settled={result !== undefined}
+                    className={`${colour} ${current && open !== i ? "beacon" : ""}`}
+                  >
+                    {result ? (
+                      <>
+                        <svg
+                          viewBox="0 0 24 24"
+                          aria-hidden
+                          className="size-5 fill-none stroke-current"
+                          strokeWidth="4"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        >
+                          <path
+                            d={result.success ? "M5 13l4.5 4.5L19 7" : "M6 6l12 12M18 6L6 18"}
+                          />
+                        </svg>
+                        <span className="sr-only">
+                          {result.success ? t("Success") : t("Failed")}
+                        </span>
+                      </>
+                    ) : (
+                      size
+                    )}
+                  </Stone>
+                </span>
+              </button>
             </li>
           );
         })}
       </ol>
-      <p className="mt-2 text-center text-sm text-muted">
-        {t("Rejected teams in a row: {n} of {max}.", { n: view.rejections, max: MAX_REJECTIONS })}
-        {now === 3 && failsNeeded(count, 3) === 2 && t(" Quest 4 needs two Fails to fail.")}
-      </p>
+      {/* The details take the place of this line, so the table moves as little as possible. */}
+      {open !== null ? (
+        <QuestDetail key={open} view={view} quest={open} />
+      ) : (
+        <p className="mt-2 text-center text-sm text-muted">
+          {t("Rejected teams in a row: {n} of {max}.", { n: view.rejections, max: MAX_REJECTIONS })}
+          {now === 3 && failsNeeded(count, 3) === 2 && t(" Quest 4 needs two Fails to fail.")}
+        </p>
+      )}
     </section>
   );
 }
@@ -142,20 +230,11 @@ function LastQuest({ view }: { view: View }) {
   // Once the next team has been voted on, that vote is the news instead.
   if (!last || view.proposals.at(-1)?.quest !== view.quests.length - 1) return null;
   return (
-    <div className={`border-l-4 pl-4 ${last.success ? "border-avalon" : "border-evil"}`}>
-      <h2 className={`display text-2xl ${last.success ? "text-avalon" : "text-evil"}`}>
+    <div className={`border-l-4 pl-4 ${last.success ? "border-quest-won" : "border-quest-lost"}`}>
+      <h2 className={`display text-2xl ${last.success ? "text-quest-won" : "text-quest-lost"}`}>
         {t(last.success ? "Quest {n} succeeded" : "Quest {n} failed", { n: view.quests.length })}
       </h2>
-      <p className="mt-1.5">
-        {t(
-          last.fails === 0
-            ? "No Fail cards from {names}."
-            : last.fails === 1
-              ? "1 Fail card from {names}."
-              : "{n} Fail cards from {names}.",
-          { n: last.fails, names: names(view, last.team) },
-        )}
-      </p>
+      <p className="mt-1.5">{failsText(view, last)}</p>
     </div>
   );
 }
@@ -184,20 +263,7 @@ export function History({ view }: { view: View }) {
               {t(", ")}
               {p.approved ? t("approved") : t("rejected")}
             </p>
-            <p>{t("Leader: {names}", { names: names(view, [p.leader]) })}</p>
-            <p>{t("Team: {names}", { names: names(view, p.team) })}</p>
-            <p className="text-muted">
-              {t("For: {names}", { names: names(view, p.approvals) || t("nobody") })}
-            </p>
-            <p className="text-muted">
-              {t("Against: {names}", {
-                names:
-                  names(
-                    view,
-                    view.players.map((one) => one.id).filter((id) => !p.approvals.includes(id)),
-                  ) || t("nobody"),
-              })}
-            </p>
+            <Ballot view={view} proposal={p} />
           </li>
         ))}
       </ol>
