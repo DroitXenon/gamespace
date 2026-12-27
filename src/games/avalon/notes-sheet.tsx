@@ -60,12 +60,16 @@ export function useNotes(game: string, me: string) {
 
 const chip = (on: boolean, colour: string) =>
   `min-h-11 rounded-full border px-4 font-semibold ${on ? colour : "border-line active:bg-surface"}`;
-const BLUE = "border-avalon bg-avalon text-on-art";
-const ORANGE = "border-evil bg-evil text-on-art";
+const GREEN = "border-quest-won bg-quest-won text-on-art";
+const RED = "border-quest-lost bg-quest-lost text-on-art";
 /** The colour round a player. Only here: neighbours can see the table. */
 const ring = (lean: Note["lean"]) =>
   `outline-3 outline-offset-2 transition-[outline-color] duration-300 ${
-    lean === "good" ? "outline-avalon" : lean === "evil" ? "outline-evil" : "outline-transparent"
+    lean === "good"
+      ? "outline-quest-won"
+      : lean === "evil"
+        ? "outline-quest-lost"
+        : "outline-transparent"
   }`;
 /** As many roles as fit on the corner of a number. */
 const SHOWN_ROLES = 2;
@@ -141,7 +145,7 @@ export function NotesSheet(props: {
                   type="button"
                   aria-pressed={note.lean === lean}
                   onClick={() => change({ lean: note.lean === lean ? null : lean })}
-                  className={chip(note.lean === lean, lean === "good" ? BLUE : ORANGE)}
+                  className={chip(note.lean === lean, lean === "good" ? GREEN : RED)}
                 >
                   {lean === "good" ? t("Good (note)") : t("Evil (note)")}
                 </button>
@@ -162,7 +166,7 @@ export function NotesSheet(props: {
                           roles: on ? note.roles.filter((r) => r !== role) : [...note.roles, role],
                         })
                       }
-                      className={chip(on, ROLES[role].evil ? ORANGE : BLUE)}
+                      className={chip(on, ROLES[role].evil ? RED : GREEN)}
                     >
                       {t(ROLES[role].name)}
                     </button>
