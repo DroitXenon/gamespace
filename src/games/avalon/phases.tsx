@@ -9,57 +9,16 @@ import {
   headingClass,
   LatestNews,
   nameOf,
-  names,
-  panelClass,
   quietButtonClass,
   rowsClass,
   Waiting,
   type PhaseProps,
 } from "./parts";
+import { GameButtons } from "./role-panel";
 import { SeatList } from "./seat-list";
 import { t } from "./t";
-import { OPTION_HINTS, ROLE_HINTS } from "./text";
+import { OPTION_HINTS } from "./text";
 import type { View } from "./view";
-
-/**
- * Hidden until tapped. It looks the same for every role, so a glance across the
- * table gives nothing away.
- */
-export function RoleCard({ view, onShow }: { view: View; onShow?: () => void }) {
-  const [open, setOpen] = useState(false);
-  const { role, knows } = view.me;
-  if (!role) return null;
-  return (
-    <section className={panelClass}>
-      <button
-        aria-expanded={open}
-        onClick={() => {
-          setOpen(!open);
-          onShow?.();
-        }}
-        className={`${quietButtonClass} w-full`}
-      >
-        {open ? t("Hide my role") : t("Show my role")}
-      </button>
-      {open && (
-        <div className="rise pt-4">
-          <p className="display text-3xl">{t(ROLES[role].name)}</p>
-          <p className="mt-2 font-bold">
-            {ROLES[role].evil ? t("You are evil.") : t("You are good.")}
-          </p>
-          <p className="mt-1">{t(ROLE_HINTS[role])}</p>
-          {knows && (
-            <p className="mt-3 break-words">
-              {t(knows.as)}
-              {t(": ")}
-              <strong>{names(view, knows.players) || t("nobody")}</strong>
-            </p>
-          )}
-        </div>
-      )}
-    </section>
-  );
-}
 
 export function Lobby({ view, pending, send }: PhaseProps) {
   const { me, players, host, options } = view;
@@ -199,7 +158,7 @@ export function Reveal({ view, pending, send }: PhaseProps) {
   return (
     <>
       <p className="text-lg">{t("Keep your screen to yourself.")}</p>
-      <RoleCard view={view} onShow={() => setSeen(true)} />
+      <GameButtons view={view} onSeen={() => setSeen(true)} />
       {view.me.seated && !ready && (
         <button
           disabled={pending || !seen}

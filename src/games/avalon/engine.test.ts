@@ -209,6 +209,13 @@ describe("viewFor", () => {
     const good = viewFor(act(questing, "d", { type: "card", success: true }), "a");
     expect(good).toEqual(viewFor(act(questing, "d", { type: "card", success: false }), "a"));
   });
+  it("lists the roles in play, but not in an order that says who has them", () => {
+    const one = started(["merlin", "servant", "percival", "assassin", "morgana"]);
+    const two = started(["merlin", "percival", "servant", "morgana", "assassin"]);
+    expect(viewFor(one, "a").inPlay).toEqual(viewFor(two, "a").inPlay);
+    expect(viewFor(one, "a").inPlay).toHaveLength(5);
+    expect(viewFor(lobby(5), "a").inPlay).toEqual([]);
+  });
   it("reveals the roles when the game ends", () => {
     const state = started(five);
     expect(viewFor(state, "a").roles).toBeNull();

@@ -7,7 +7,8 @@ import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { play, rematch } from "./actions";
 import type { Move } from "./engine";
 import { buttonClass, History, QuestTrack, quietButtonClass } from "./parts";
-import { Assassin, Lobby, PickTeam, Quest, Result, Reveal, RoleCard, Vote } from "./phases";
+import { Assassin, Lobby, PickTeam, Quest, Result, Reveal, Vote } from "./phases";
+import { GameButtons } from "./role-panel";
 import { BackToAvalon } from "./sub-page";
 import { t } from "./t";
 import type { Snapshot, View } from "./view";
@@ -186,7 +187,7 @@ export function Room({
         </button>
       )}
 
-      {underway && phase !== "reveal" && <RoleCard key={turn} view={view} />}
+      {underway && phase !== "reveal" && <GameButtons view={view} />}
       <History view={view} />
       {underway && me.id === view.host && (
         <AskFirst

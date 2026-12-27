@@ -1,4 +1,4 @@
-import { knowledge, optionalOnly, type Role, type State } from "./engine";
+import { knowledge, optionalOnly, ROLES, type Role, type State } from "./engine";
 
 /**
  * What one person may see. Every field is listed by hand, so a new secret in
@@ -13,6 +13,10 @@ export function viewFor(state: State, viewer: string) {
     host: state.host,
     players: state.players,
     options: optionalOnly(state.options),
+    /** Which roles were dealt, in a fixed order that says nothing about who has them. */
+    inPlay: (Object.keys(ROLES) as Role[]).flatMap((one) =>
+      Object.values(state.roles).filter((dealt) => dealt === one),
+    ),
     leader: Object.keys(state.roles).length === 0 ? null : state.players[state.leader].id,
     rejections: state.rejections,
     team: state.team,

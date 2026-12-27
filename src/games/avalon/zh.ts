@@ -95,6 +95,9 @@ export const zh: Dictionary = {
 
   // During a game
   "Your role": "你的身份",
+  Role: "身份",
+  "Roles in this game": "本局角色",
+  Close: "关闭",
   "Show my role": "查看我的身份",
   "Hide my role": "隐藏我的身份",
   "You are evil.": "你是坏人。",

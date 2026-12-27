@@ -1,7 +1,7 @@
 "use client";
 
 import { useChanged } from "@/components/motion";
-import { failsNeeded, MAX_REJECTIONS, teamSizes, type Move, type Player } from "./engine";
+import { failsNeeded, MAX_REJECTIONS, ROLES, teamSizes, type Move, type Player, type Role } from "./engine";
 import { t } from "./t";
 import type { View } from "./view";
 
@@ -28,6 +28,15 @@ export const nameOf = (players: Player[], id: string) =>
 
 export const names = (view: View, ids: string[]) =>
   t.list(ids.map((id) => (id === view.me.id ? t("you") : nameOf(view.players, id))));
+
+/** "Merlin, Percival, Loyal servant ×2" */
+export const roleList = (roles: Role[]) =>
+  t.list(
+    [...new Set(roles)].map((role) => {
+      const times = roles.filter((other) => other === role).length;
+      return t(ROLES[role].name) + (times > 1 ? ` ×${times}` : "");
+    }),
+  );
 
 export function Waiting({ view, on }: { view: View; on: string[] }) {
   const left = on.filter((id) => !view.acted.includes(id));
