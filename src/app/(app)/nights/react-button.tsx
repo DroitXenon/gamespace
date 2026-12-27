@@ -1,33 +1,22 @@
 "use client";
 
 import { useEffect, useOptimistic, useRef, useState, useTransition } from "react";
-import type { Reaction } from "@/lib/nights";
 import { findEmoji, QUICK_EMOJI } from "@/lib/reactions";
 import { react } from "./actions";
 
 const SPRING = { duration: 320, easing: "cubic-bezier(0.34, 1.56, 0.64, 1)" };
 const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** Everyone's emoji, counted, and a bar to choose your own, like reactions in Messages. */
-export function Reactions(props: { nightId: string; memberId: string; reactions: Reaction[] }) {
-  const { nightId, memberId, reactions } = props;
-  const [mine, show] = useOptimistic(
-    reactions.find(({ person }) => person.id === memberId)?.emoji ?? null,
-  );
+/** Chooses your one emoji, like reactions in Messages. It shows on your picture in the guest list. */
+export function ReactButton({ nightId, mine: saved }: { nightId: string; mine: string | null }) {
+  const [mine, show] = useOptimistic(saved);
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string>();
   const [, start] = useTransition();
   const bar = useRef<HTMLDivElement>(null);
   const opener = useRef<HTMLButtonElement>(null);
-  const own = useRef<HTMLButtonElement>(null);
+  const own = useRef<HTMLSpanElement>(null);
   const before = useRef(mine);
-
-  // Your own always counts last, so nothing changes place once it is saved.
-  const counted = new Map<string, string[]>();
-  for (const { person, emoji } of reactions)
-    if (emoji && person.id !== memberId)
-      counted.set(emoji, [...(counted.get(emoji) ?? []), person.name]);
-  if (mine) counted.set(mine, [...(counted.get(mine) ?? []), "you"]);
 
   function choose(emoji: string) {
     const next = mine === emoji ? null : emoji;
@@ -60,22 +49,8 @@ export function Reactions(props: { nightId: string; memberId: string; reactions:
 
   return (
     <div>
-      <div className="relative flex flex-wrap items-center gap-2">
+      <div className="relative">
         {open && <div aria-hidden onClick={() => setOpen(false)} className="fixed inset-0 z-4" />}
-        {[...counted].map(([emoji, names]) => (
-          <button
-            key={emoji}
-            ref={emoji === mine ? own : undefined}
-            type="button"
-            aria-pressed={emoji === mine}
-            aria-label={`${emoji} from ${names.join(", ")}`}
-            onClick={() => choose(emoji)}
-            className="flex min-h-11 items-center gap-1.5 rounded-full border border-transparent bg-rule px-3.5 aria-pressed:border-smash aria-pressed:bg-smash/20"
-          >
-            <span className="text-xl leading-none">{emoji}</span>
-            <span className="text-sm font-semibold">{names.length}</span>
-          </button>
-        ))}
         <button
           ref={opener}
           type="button"
@@ -83,17 +58,23 @@ export function Reactions(props: { nightId: string; memberId: string; reactions:
           onClick={() => setOpen(!open)}
           className="flex min-h-11 items-center gap-2 rounded-full border border-line px-3.5 text-sm font-semibold"
         >
-          <svg
-            aria-hidden
-            viewBox="0 0 24 24"
-            className="size-5 fill-none stroke-smash"
-            strokeWidth="2.25"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M20.5 10.5a9 9 0 11-7-7M8.5 14.5s1.25 2 3.5 2 3.5-2 3.5-2M9 9.5v.01M15 9.5v.01M19 2v6M16 5h6" />
-          </svg>
-          React
+          {mine ? (
+            <span ref={own} className="text-xl leading-none">
+              {mine}
+            </span>
+          ) : (
+            <svg
+              aria-hidden
+              viewBox="0 0 24 24"
+              className="size-5 fill-none stroke-smash"
+              strokeWidth="2.25"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M20.5 10.5a9 9 0 11-7-7M8.5 14.5s1.25 2 3.5 2 3.5-2 3.5-2M9 9.5v.01M15 9.5v.01M19 2v6M16 5h6" />
+            </svg>
+          )}
+          {mine ? "Your reaction" : "React"}
         </button>
         {open && (
           <div

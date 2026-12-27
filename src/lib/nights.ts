@@ -18,15 +18,13 @@ export type NightDetails = Place & {
   /** Slugs, in the order they will be played. */
   games: string[];
 };
-/** What a guest added beside their answer. */
-export type Reaction = { person: Person; emoji: string | null; message: string | null };
 export type Night = NightDetails & {
   id: string;
   answers: Record<Answer, Person[]>;
   /** Invited, but no answer yet. */
   waiting: Person[];
-  /** Only guests who left an emoji or a note. */
-  reactions: Reaction[];
+  /** Each guest's emoji, by their id. */
+  emoji: Record<string, string>;
 };
 
 const HOUR = 3_600_000;

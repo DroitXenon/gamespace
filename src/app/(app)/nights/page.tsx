@@ -13,8 +13,7 @@ import { ANSWERS, answerOf, whenOf, type Night } from "@/lib/nights";
 import { NightLinks } from "./night-links";
 import { orderBadge } from "./order-badge";
 import { GameTile } from "./game-tile";
-import { Notes } from "./notes";
-import { Reactions } from "./reactions";
+import { ReactButton } from "./react-button";
 import { ReplyButtons } from "./reply-buttons";
 
 export const metadata: Metadata = { title: "Game nights" };
@@ -69,7 +68,6 @@ function Playing({ slugs }: { slugs: string[] }) {
 function NightCard(props: { night: Night; memberId: string; isAdmin: boolean }) {
   const { night, memberId, isAdmin } = props;
   const when = whenOf(night, new Date());
-  const emojiOf = (id: string) => night.reactions.find(({ person }) => person.id === id)?.emoji;
   return (
     <article className="flex flex-col gap-4 rounded-2xl bg-surface p-4">
       <div className="flex items-start gap-3">
@@ -111,8 +109,7 @@ function NightCard(props: { night: Night; memberId: string; isAdmin: boolean }) 
         </p>
       )}
       <ReplyButtons nightId={night.id} mine={answerOf(night, memberId)} />
-      <Reactions nightId={night.id} memberId={memberId} reactions={night.reactions} />
-      <Notes nightId={night.id} memberId={memberId} reactions={night.reactions} />
+      <ReactButton nightId={night.id} mine={night.emoji[memberId] ?? null} />
       <div className="flex flex-col gap-4">
         {ANSWERS.map(
           ({ key, label }) =>
@@ -126,9 +123,9 @@ function NightCard(props: { night: Night; memberId: string; isAdmin: boolean }) 
                     <li key={id} className="flex min-w-0 items-center gap-2">
                       <span className="relative shrink-0">
                         <Avatar name={name} url={avatarUrl} className="size-8 text-sm" />
-                        {emojiOf(id) && (
+                        {night.emoji[id] && (
                           <span className="absolute -top-1.5 -right-2 text-base leading-none">
-                            {emojiOf(id)}
+                            {night.emoji[id]}
                           </span>
                         )}
                       </span>
@@ -143,7 +140,7 @@ function NightCard(props: { night: Night; memberId: string; isAdmin: boolean }) 
           <p className="text-sm break-words text-muted">
             No reply yet:{" "}
             {night.waiting
-              .map(({ id, name }) => [name, emojiOf(id)].filter(Boolean).join(" "))
+              .map(({ id, name }) => [name, night.emoji[id]].filter(Boolean).join(" "))
               .join(", ")}
           </p>
         )}

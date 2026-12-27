@@ -42,7 +42,7 @@ export async function listNights(all: boolean): Promise<Night[]> {
   const [guests, members] = await Promise.all([
     supabase
       .from("game_night_guests")
-      .select("night_id, profile_id, answer, emoji, message")
+      .select("night_id, profile_id, answer, emoji")
       .in(
         "night_id",
         rows.map(({ id }) => id),
@@ -56,12 +56,12 @@ export async function listNights(all: boolean): Promise<Night[]> {
   return rows.map((row) => {
     const answers: Night["answers"] = { yes: [], maybe: [], no: [] };
     const waiting: Person[] = [];
-    const reactions: Night["reactions"] = [];
-    for (const { night_id, profile_id, answer, emoji, message } of guests.data) {
+    const emojis: Night["emoji"] = {};
+    for (const { night_id, profile_id, answer, emoji } of guests.data) {
       const person = people.get(profile_id);
       if (night_id !== row.id || !person) continue;
       (answer ? answers[answer as Answer] : waiting).push(person);
-      if (emoji || message) reactions.push({ person, emoji, message });
+      if (emoji) emojis[profile_id] = emoji;
     }
     return {
       id: row.id,
@@ -73,7 +73,7 @@ export async function listNights(all: boolean): Promise<Night[]> {
       games: row.games,
       answers,
       waiting,
-      reactions,
+      emoji: emojis,
     };
   });
 }
@@ -103,8 +103,7 @@ export async function nightForGuest(id: string, memberId: string): Promise<Night
   };
 }
 
-export type Reply =
-  { answer: Answer | null } | { emoji: string | null } | { message: string | null };
+export type Reply = { answer: Answer | null } | { emoji: string | null };
 
 /** Row level security limits this to the member's own place on the list. Null clears that part. */
 export async function saveReply(nightId: string, memberId: string, reply: Reply) {
