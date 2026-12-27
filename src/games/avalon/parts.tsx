@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { useChanged } from "@/components/motion";
+import { Fold } from "@/components/fold";
+import { Late, useChanged } from "@/components/motion";
+import { Sheet } from "@/components/sheet";
 import {
   failsNeeded,
   MAX_REJECTIONS,
@@ -128,31 +130,33 @@ export function Ballot({ view, proposal }: { view: View; proposal: Proposal }) {
   );
 }
 
-function QuestDetail({ view, quest }: { view: View; quest: number }) {
+/** A small panel over the page, so the table stays where it is. */
+function QuestDetail(props: { view: View; quest: number; onClose: () => void }) {
+  const { view, quest, onClose } = props;
   const count = view.players.length;
   const result = view.quests[quest];
   const sent = view.proposals.find((p) => p.quest === quest && p.approved);
   return (
-    <div role="region" aria-live="polite" className={`${panelClass} rise mt-2 break-words`}>
-      <p
-        className={`font-bold ${result ? (result.success ? "text-quest-won" : "text-quest-lost") : ""}`}
-      >
-        {result
-          ? t(result.success ? "Quest {n} succeeded" : "Quest {n} failed", { n: quest + 1 })
-          : t("Quest {n}", { n: quest + 1 })}
-      </p>
-      {result ? (
-        <p>{t("Fail cards: {n}", { n: result.fails })}</p>
-      ) : (
-        <p>
-          {t("{size} players go on this quest.", { size: teamSizes(count)[quest] })}
-          {failsNeeded(count, quest) === 2
-            ? t("It takes two Fails to sink it.")
-            : t("One Fail is enough to sink it.")}
-        </p>
-      )}
-      {sent && <Ballot view={view} proposal={sent} />}
-    </div>
+    <Sheet title={t("Quest {n}", { n: quest + 1 })} done={t("Close")} onClose={onClose}>
+      <div className={`${panelClass} bg-surface! break-words`}>
+        {result ? (
+          <p className="flex items-baseline justify-between gap-3">
+            <strong className={`text-xl ${result.success ? "text-quest-won" : "text-quest-lost"}`}>
+              {result.success ? t("Success") : t("Failed")}
+            </strong>
+            <span>{t("Fail cards: {n}", { n: result.fails })}</span>
+          </p>
+        ) : (
+          <p>
+            {t("{size} players go on this quest.", { size: teamSizes(count)[quest] })}
+            {failsNeeded(count, quest) === 2
+              ? t("It takes two Fails to sink it.")
+              : t("One Fail is enough to sink it.")}
+          </p>
+        )}
+        {sent && <Ballot view={view} proposal={sent} />}
+      </div>
+    </Sheet>
   );
 }
 
@@ -178,55 +182,43 @@ export function QuestTrack({ view }: { view: View }) {
             <li key={i} aria-current={current ? "step" : undefined}>
               <button
                 type="button"
-                aria-expanded={open === i}
-                onClick={() => setOpen(open === i ? null : i)}
+                aria-haspopup="dialog"
+                onClick={() => setOpen(i)}
                 className="relative grid min-h-12 w-full place-items-center"
               >
                 <span className="sr-only">{t("Quest {n}", { n: i + 1 })}: </span>
-                <span
-                  className={`rounded-full ${open === i ? "outline-2 outline-offset-2 outline-ink" : ""}`}
+                <Stone
+                  settled={result !== undefined}
+                  className={`${colour} ${current ? "beacon" : ""}`}
                 >
-                  <Stone
-                    settled={result !== undefined}
-                    className={`${colour} ${current && open !== i ? "beacon" : ""}`}
-                  >
-                    {result ? (
-                      <>
-                        <svg
-                          viewBox="0 0 24 24"
-                          aria-hidden
-                          className="size-5 fill-none stroke-current"
-                          strokeWidth="4"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        >
-                          <path
-                            d={result.success ? "M5 13l4.5 4.5L19 7" : "M6 6l12 12M18 6L6 18"}
-                          />
-                        </svg>
-                        <span className="sr-only">
-                          {result.success ? t("Success") : t("Failed")}
-                        </span>
-                      </>
-                    ) : (
-                      size
-                    )}
-                  </Stone>
-                </span>
+                  {result ? (
+                    <>
+                      <svg
+                        viewBox="0 0 24 24"
+                        aria-hidden
+                        className="size-5 fill-none stroke-current"
+                        strokeWidth="4"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d={result.success ? "M5 13l4.5 4.5L19 7" : "M6 6l12 12M18 6L6 18"} />
+                      </svg>
+                      <span className="sr-only">{result.success ? t("Success") : t("Failed")}</span>
+                    </>
+                  ) : (
+                    size
+                  )}
+                </Stone>
               </button>
             </li>
           );
         })}
       </ol>
-      {/* The details take the place of this line, so the table moves as little as possible. */}
-      {open !== null ? (
-        <QuestDetail key={open} view={view} quest={open} />
-      ) : (
-        <p className="mt-2 text-center text-sm text-muted">
-          {t("Rejected teams in a row: {n} of {max}.", { n: view.rejections, max: MAX_REJECTIONS })}
-          {now === 3 && failsNeeded(count, 3) === 2 && t(" Quest 4 needs two Fails to fail.")}
-        </p>
-      )}
+      <p className="mt-2 text-center text-sm text-muted">
+        {t("Rejected teams in a row: {n} of {max}.", { n: view.rejections, max: MAX_REJECTIONS })}
+        {now === 3 && failsNeeded(count, 3) === 2 && t(" Quest 4 needs two Fails to fail.")}
+      </p>
+      {open !== null && <QuestDetail view={view} quest={open} onClose={() => setOpen(null)} />}
     </section>
   );
 }
@@ -246,25 +238,32 @@ export function LatestNews({ view }: { view: View }) {
   );
 }
 
-export function History({ view }: { view: View }) {
-  if (view.proposals.length === 0) return null;
+/** Every team so far and how everyone voted, the latest first. */
+export function History(props: { view: View; open: boolean; onToggle: () => void }) {
+  const { view, open, onToggle } = props;
+  const { proposals } = view;
+  if (proposals.length === 0) return null;
   return (
-    <details className="border-y border-white/10">
-      <summary className="min-h-14 cursor-pointer content-center font-bold">
-        {t("Every vote so far")}
-      </summary>
-      <ol className="flex flex-col gap-4 pb-4">
-        {view.proposals.map((p, i) => (
-          <li key={i} className="break-words">
-            <p className="font-semibold">
-              {t("Quest {n}", { n: p.quest + 1 })}
-              {t(", ")}
-              {p.approved ? t("approved") : t("rejected")}
-            </p>
-            <Ballot view={view} proposal={p} />
-          </li>
-        ))}
+    <Fold title={t("History")} aside={proposals.length} open={open} onToggle={onToggle}>
+      <ol className="flex flex-col divide-y divide-white/10">
+        {proposals
+          .map((p, i) => (
+            <Late as="li" key={i} className="py-4 break-words first:pt-0 last:pb-0">
+              <p className="flex items-center justify-between gap-3 font-semibold">
+                {t("Quest {n}", { n: p.quest + 1 })}
+                <span
+                  className={`rounded-full border px-3 py-0.5 text-sm ${
+                    p.approved ? "border-good text-good" : "border-evil text-evil"
+                  }`}
+                >
+                  {p.approved ? t("approved") : t("rejected")}
+                </span>
+              </p>
+              <Ballot view={view} proposal={p} />
+            </Late>
+          ))
+          .reverse()}
       </ol>
-    </details>
+    </Fold>
   );
 }

@@ -4,11 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import { posterGrey } from "@/components/poster-art";
 import { Sheet } from "@/components/sheet";
 import { AvalonArt } from "./art";
-import { ROLES } from "./engine";
+import { ROLES, type Role } from "./engine";
 import {
   Action,
   buttonClass,
-  headingClass,
   names,
   panelClass,
   quietButtonClass,
@@ -149,6 +148,20 @@ function MyRole({ view }: { view: View }) {
   );
 }
 
+/** One side's roles, a line each. */
+function Side({ title, roles, colour }: { title: string; roles: Role[]; colour: string }) {
+  return (
+    <div className={`${panelClass} bg-surface!`}>
+      <h4 className={`font-bold ${colour}`}>{title}</h4>
+      <ul className="mt-2 flex flex-col gap-1.5 text-lg font-semibold">
+        {[...new Set(roles)].map((role) => (
+          <li key={role}>{roleList(roles.filter((other) => other === role))}</li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 /** Opens the roles in this game, with your own behind another tap, or the rules. */
 export function GameButtons({ view, onNotes }: { view: View; onNotes: () => void }) {
   const [panel, setPanel] = useState<"roles" | "rules" | null>(null);
@@ -167,11 +180,13 @@ export function GameButtons({ view, onNotes }: { view: View; onNotes: () => void
       </button>
       {panel === "roles" && (
         <Sheet title={t("Role")} done={t("Close")} onClose={close}>
-          <div className="flex flex-col gap-6 pt-2">
+          <div className="flex flex-col gap-4 pt-1">
             <section>
-              <h3 className={headingClass}>{t("Roles in this game")}</h3>
-              <p className="mt-2 text-lg text-good">{roleList(side(false))}</p>
-              <p className="mt-1 text-lg text-evil">{roleList(side(true))}</p>
+              <h3 className="text-muted">{t("Roles in this game")}</h3>
+              <div className="mt-3 grid grid-cols-2 gap-3">
+                <Side title={t("Good")} roles={side(false)} colour="text-good" />
+                <Side title={t("Evil")} roles={side(true)} colour="text-evil" />
+              </div>
             </section>
             <MyRole view={view} />
           </div>
@@ -179,8 +194,8 @@ export function GameButtons({ view, onNotes }: { view: View; onNotes: () => void
       )}
       {panel === "rules" && (
         <Sheet title={t("How to play")} done={t("Close")} onClose={close}>
-          <div className="flex flex-col gap-10 pt-2">
-            <Rules />
+          <div className="flex flex-col gap-3 pt-1">
+            <Rules folded />
           </div>
         </Sheet>
       )}

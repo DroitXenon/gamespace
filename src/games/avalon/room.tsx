@@ -1,6 +1,7 @@
 "use client";
 
 import { AskFirst } from "@/components/ask-first";
+import { Fold } from "@/components/fold";
 import {
   NavLink,
   Page,
@@ -144,6 +145,8 @@ export function Room({
   );
 
   const { notes, change: changeNote } = useNotes(id, me.id);
+  /** Kept here, so both stay as they were while a quest's result is shown. */
+  const [unfolded, setUnfolded] = useState({ history: false, admin: false });
   /** Whose notes are open. */
   const [noting, setNoting] = useState<string | null>(null);
 
@@ -253,29 +256,41 @@ export function Room({
           onNotes={() => setNoting(view.players.find((p) => p.id !== me.id)?.id ?? me.id)}
         />
       )}
-      {phase !== "report" && <History view={view} />}
+      {phase !== "report" && (
+        <History
+          view={view}
+          open={unfolded.history}
+          onToggle={() => setUnfolded((was) => ({ ...was, history: !was.history }))}
+        />
+      )}
       {underway && me.id === view.host && (
-        <div className="flex flex-wrap gap-3">
-          <AskFirst
-            question={t("End the game for everyone and show all roles?")}
-            cancel={t("Cancel")}
-            disabled={pending}
-            onYes={() => send({ type: "end" })}
-            className={quietButtonClass}
-          >
-            {t("End the game early")}
-          </AskFirst>
-          {talk && talk.speaker !== me.id && (
-            <button
-              type="button"
+        <Fold
+          title={t("Admin")}
+          open={unfolded.admin}
+          onToggle={() => setUnfolded((was) => ({ ...was, admin: !was.admin }))}
+        >
+          <div className="flex flex-wrap gap-3">
+            <AskFirst
+              question={t("End the game for everyone and show all roles?")}
+              cancel={t("Cancel")}
               disabled={pending}
-              onClick={() => send({ type: "spoke", player: talk.speaker })}
+              onYes={() => send({ type: "end" })}
               className={quietButtonClass}
             >
-              {t("Skip no. {n}", { n: view.players.findIndex((p) => p.id === talk.speaker) + 1 })}
-            </button>
-          )}
-        </div>
+              {t("End the game early")}
+            </AskFirst>
+            {talk && talk.speaker !== me.id && (
+              <button
+                type="button"
+                disabled={pending}
+                onClick={() => send({ type: "spoke", player: talk.speaker })}
+                className={quietButtonClass}
+              >
+                {t("Skip no. {n}", { n: view.players.findIndex((p) => p.id === talk.speaker) + 1 })}
+              </button>
+            )}
+          </div>
+        </Fold>
       )}
       {noting && (
         <NotesSheet

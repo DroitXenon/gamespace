@@ -3,6 +3,7 @@
 @theme {
   --color-ground: #050506;
   --color-surface: #17171b;
+  --color-sheet: #0f0f12;
   --color-poster: #1c1c20;
   --color-poster-light: #36363d;
   --color-line: #74747f;
@@ -324,10 +325,12 @@ details[open] > :not(summary) {
   animation: turn-over 420ms var(--ease-out) backwards;
 }
 .sheet[open] {
-  animation: sheet 360ms var(--ease-out) backwards;
+  will-change: transform;
+  /* The short wait lets the phone draw the panel first, so its first steps are not skipped. */
+  animation: sheet 480ms cubic-bezier(0.32, 0.72, 0, 1) 40ms backwards;
 }
 .sheet[open]::backdrop {
-  animation: fade 250ms backwards;
+  animation: fade 320ms ease-out 40ms backwards;
 }
 
 /* Lists come in one after another with news. Bars fill on a page reached by a link. */

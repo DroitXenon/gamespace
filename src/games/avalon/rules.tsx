@@ -1,5 +1,7 @@
 "use client";
 
+import { createContext, use } from "react";
+import { Fold } from "@/components/fold";
 import {
   evilCount,
   MAX_PLAYERS,
@@ -16,7 +18,17 @@ import { ROLE_RULES } from "./text";
 
 const COUNTS = Array.from({ length: MAX_PLAYERS - MIN_PLAYERS + 1 }, (_, i) => MIN_PLAYERS + i);
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+const Folded = createContext(false);
+
+function Section(props: { title: string; startsOpen?: boolean; children: React.ReactNode }) {
+  const { title, startsOpen, children } = props;
+  if (use(Folded)) {
+    return (
+      <Fold title={title} startsOpen={startsOpen}>
+        <div className="flex flex-col gap-4">{children}</div>
+      </Fold>
+    );
+  }
   return (
     <section className="flex flex-col gap-4">
       <h2 className={headingClass}>{title}</h2>
@@ -45,17 +57,17 @@ function Roles({ evil }: { evil: boolean }) {
 const rolesOf = (count: number, evil: boolean) =>
   roleList(usualRoles(count).filter((role) => ROLES[role].evil === evil));
 
-/** The rules, on their own page and in a panel during a game. */
-export function Rules() {
+/** The rules: written out on their own page, folded up in the panel during a game. */
+export function Rules({ folded = false }: { folded?: boolean }) {
   return (
-    <>
+    <Folded value={folded}>
       <p className="text-lg">
         {t(
           "Everyone is secretly good or evil. Good tries to complete three of five quests. Evil hides among them and tries to make three fail. Lying is allowed.",
         )}
       </p>
 
-      <Section title={t("Each round")}>
+      <Section title={t("Each round")} startsOpen>
         <ol className="flex list-decimal flex-col gap-4 pl-7 marker:font-bold marker:text-avalon">
           <li>
             <strong>{t("Pick a team.")}</strong>
@@ -171,6 +183,6 @@ export function Rules() {
           )}
         </p>
       </Section>
-    </>
+    </Folded>
   );
 }

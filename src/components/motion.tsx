@@ -246,13 +246,28 @@ export function useGlide<T extends HTMLElement>() {
     const measure = () => new Map(partsOf(page).map((part) => [part, part.offsetTop]));
     let tops = measure();
     let width = window.innerWidth;
+    // A `Fold` carries what is below it along as it opens, so there is nothing to glide.
+    let folding = 0;
+    const isFold = (event: Event) => (event.target as Element).matches("[data-fold]");
+    const foldStarts = (event: Event) => {
+      if (isFold(event)) folding++;
+    };
+    const foldEnds = (event: Event) => {
+      if (!isFold(event)) return;
+      folding = Math.max(folding - 1, 0);
+      tops = measure();
+    };
+    page.addEventListener("transitionrun", foldStarts);
+    page.addEventListener("transitionend", foldEnds);
+    page.addEventListener("transitioncancel", foldEnds);
     // Runs before the change is painted, so the jump is never seen.
     const watch = new MutationObserver(() => {
       const before = tops;
       const turned = width !== window.innerWidth;
       tops = measure();
       width = window.innerWidth;
-      if (turned || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      if (turned || folding > 0 || window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+        return;
       for (const [part, top] of tops) {
         const by = (before.get(part) ?? top) - top;
         if (by === 0) continue;
@@ -266,6 +281,9 @@ export function useGlide<T extends HTMLElement>() {
     watch.observe(page, { childList: true, subtree: true, characterData: true });
     return () => {
       watch.disconnect();
+      page.removeEventListener("transitionrun", foldStarts);
+      page.removeEventListener("transitionend", foldEnds);
+      page.removeEventListener("transitioncancel", foldEnds);
       cancelAnimationFrame(frame);
       for (const part of glides.keys()) place(part, 0);
     };

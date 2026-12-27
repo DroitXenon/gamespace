@@ -112,7 +112,7 @@ export function NotesSheet(props: {
                 <span
                   key={roles.join()}
                   aria-hidden
-                  className="pop absolute -top-2 -right-2 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-ground bg-line px-0.5 text-xs leading-none text-ink"
+                  className="pop absolute -top-2 -right-2 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-sheet bg-line px-0.5 text-xs leading-none text-ink"
                 >
                   {roles.slice(0, SHOWN_ROLES).map((role) => t(ROLE_LETTERS[role]))}
                 </span>
@@ -120,7 +120,7 @@ export function NotesSheet(props: {
                 text.trim() !== "" && (
                   <span
                     aria-hidden
-                    className="absolute top-0 right-0 size-3 rounded-full border-2 border-ground bg-ink"
+                    className="absolute top-0 right-0 size-3 rounded-full border-2 border-sheet bg-ink"
                   />
                 )
               )}
