@@ -42,7 +42,7 @@ export function Sheet(props: {
     >
       <div className="gutter pb-[max(1.5rem,env(safe-area-inset-bottom))]">
         <div className="sticky top-0 z-10 flex items-center justify-between gap-3 bg-ground py-3">
-          <h2 ref={heading} tabIndex={-1} className="min-w-0 truncate text-2xl font-bold outline-none">{title}</h2>
+          <h2 ref={heading} tabIndex={-1} className="min-w-0 truncate text-2xl font-bold outline-none!">{title}</h2>
           <button
             type="button"
             onClick={close}
