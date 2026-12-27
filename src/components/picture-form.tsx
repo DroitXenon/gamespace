@@ -1,13 +1,20 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
-import { Avatar } from "@/components/avatar";
-import { useNews } from "@/components/motion";
-import { BAD_PICTURE, squarePicture } from "@/components/square-picture";
 import type { FormState } from "@/lib/form-state";
-import { removePicture, savePicture } from "./actions";
+import { Avatar } from "./avatar";
+import { useNews } from "./motion";
+import { BAD_PICTURE, squarePicture } from "./square-picture";
 
-export function PictureForm({ name, url }: { name: string; url: string | null }) {
+/** A member's picture, and a button to choose another. */
+export function PictureForm(props: {
+  name: string;
+  url: string | null;
+  save: (picture: Blob) => Promise<FormState>;
+  /** Leave it out where removing is offered elsewhere. */
+  remove?: () => Promise<FormState>;
+}) {
+  const { name, url, save, remove } = props;
   const [state, setState] = useState<FormState>(null);
   const [pending, start] = useTransition();
   const face = useNews<HTMLDivElement>(url, "pop");
@@ -22,7 +29,7 @@ export function PictureForm({ name, url }: { name: string; url: string | null })
         setState({ error: BAD_PICTURE });
         return;
       }
-      setState(await savePicture(picture));
+      setState(await save(picture));
     });
   }
 
@@ -53,11 +60,11 @@ export function PictureForm({ name, url }: { name: string; url: string | null })
           >
             {pending ? "Saving..." : url ? "Change picture" : "Add a picture"}
           </button>
-          {url && (
+          {url && remove && (
             <button
               type="button"
               disabled={pending}
-              onClick={() => start(async () => setState(await removePicture()))}
+              onClick={() => start(async () => setState(await remove()))}
               className="min-h-11 text-muted underline underline-offset-4 disabled:opacity-60"
             >
               Remove

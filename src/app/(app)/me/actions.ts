@@ -5,12 +5,11 @@ import { redirect } from "next/navigation";
 import { requireMember } from "@/lib/auth";
 import type { FormState } from "@/lib/form-state";
 import {
+  changePicture,
   deleteAccount,
-  dropPicture,
   setAvatar,
   setPin,
   signInWithPin,
-  uploadPicture,
   WRONG_PIN,
 } from "@/lib/members";
 import { notifyAdmin } from "@/lib/notification-store";
@@ -54,15 +53,11 @@ export async function changePin(_: FormState, form: FormData): Promise<FormState
 
 export async function savePicture(picture: Blob): Promise<FormState> {
   const member = await requireMember();
-  const failed = { error: "Could not save your picture. Try again." };
-  const path = await uploadPicture(member.id, picture);
-  if (!path) return failed;
-  if (await setAvatar(member.id, path)) {
-    revalidatePath("/", "layout");
-    return { saved: "Picture saved." };
+  if (!(await changePicture(member.id, picture))) {
+    return { error: "Could not save your picture. Try again." };
   }
-  await dropPicture(path);
-  return failed;
+  revalidatePath("/", "layout");
+  return { saved: "Picture saved." };
 }
 
 export async function removePicture(): Promise<FormState> {

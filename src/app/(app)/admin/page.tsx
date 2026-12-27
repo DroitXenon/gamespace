@@ -6,8 +6,9 @@ import { ActionForm, Field } from "@/components/form";
 import { games } from "@/games/registry";
 import { requireAdmin } from "@/lib/auth";
 import { listLoginChoices } from "@/lib/members";
+import { STARTER } from "@/lib/pin";
 import { inviteCode, isGameOpen, signupsOpen } from "@/lib/settings";
-import { setInviteCode, setSignups } from "./actions";
+import { addMember, setInviteCode, setSignups } from "./actions";
 
 export const metadata: Metadata = { title: "Admin" };
 
@@ -46,6 +47,17 @@ export default async function AdminHomePage() {
             </li>
           ))}
         </ul>
+        <div className="mt-6">
+          <ActionForm action={addMember} submit="Create account" pendingLabel="Creating...">
+            <Field
+              name="displayName"
+              label="New member's name"
+              autoComplete="off"
+              maxLength={30}
+              hint={`They log in with ${STARTER}, then choose their own PIN.`}
+            />
+          </ActionForm>
+        </div>
       </AdminSection>
       <AdminSection title="New accounts">
         <div className={`${adminRows} mb-6`}>

@@ -3,10 +3,17 @@ import { notFound } from "next/navigation";
 import { DangerButton } from "@/components/admin-controls";
 import { AdminLink, AdminPage, adminRows, AdminSection } from "@/components/admin-page";
 import { ActionForm, Field, PinField } from "@/components/form";
+import { PictureForm } from "@/components/picture-form";
 import { requireAdmin } from "@/lib/auth";
 import { listLoginChoices } from "@/lib/members";
 import { FIXED_PIN, hasFixedPin } from "@/lib/pin";
-import { deleteMember, removeMemberPicture, renameMember, resetPin } from "../../actions";
+import {
+  deleteMember,
+  removeMemberPicture,
+  renameMember,
+  resetPin,
+  saveMemberPicture,
+} from "../../actions";
 
 export const metadata: Metadata = { title: "Admin" };
 
@@ -26,6 +33,15 @@ export default async function AdminMemberPage({ params }: { params: Promise<{ id
   }
   return (
     <AdminPage title={member.name} back="/admin">
+      <AdminSection title="Picture">
+        <div className="mt-4">
+          <PictureForm
+            name={member.name}
+            url={member.avatarUrl}
+            save={saveMemberPicture.bind(null, id)}
+          />
+        </div>
+      </AdminSection>
       <AdminSection title="Name">
         <div className="mt-4">
           <ActionForm

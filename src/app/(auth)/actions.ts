@@ -5,13 +5,12 @@ import { redirect } from "next/navigation";
 import type { FormState } from "@/lib/form-state";
 import { clearGuesses, guessBlocked, inviteGuesses } from "@/lib/guesses";
 import {
+  changePicture,
   checkStarterPin,
-  dropPicture,
-  memberPassword,
-  setAvatar,
+  createMember,
+  NO_PICTURE,
   setPin,
   signInWithPin,
-  uploadPicture,
   WRONG_PIN,
 } from "@/lib/members";
 import { afterLogin, askedNight, withNight } from "@/lib/night-invite";
@@ -25,8 +24,6 @@ import { createAdminClient, createUserClient } from "@/lib/supabase/server";
 
 const NOT_READY = { error: "Accounts are not set up on this site yet." };
 const CLOSED = "New accounts are closed for now.";
-const FAILED = "Could not create the account. Try again in a moment.";
-const NO_PICTURE = "Could not save your picture. Try again, or go on without it.";
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 
 export async function logIn(_: FormState, form: FormData): Promise<FormState> {
@@ -86,7 +83,7 @@ export async function finishOnboarding(_: FormState, form: FormData): Promise<Fo
   redirect(afterLogin(night));
 }
 
-type Details = { memberId: string; name: string; pin: string; picture: unknown };
+type Details = Parameters<typeof createMember>[0];
 
 /** For a member the host added. Changes nothing for one who already has a PIN of their own. */
 async function replaceStarter({ memberId, name, pin, picture }: Details): Promise<string | null> {
@@ -100,44 +97,13 @@ async function replaceStarter({ memberId, name, pin, picture }: Details): Promis
     .update({ display_name: name })
     .eq("id", memberId);
   if (error) return error.code === "23505" ? NAME_TAKEN : "Could not save your name. Try again.";
-  if (picture) {
-    const path = await uploadPicture(memberId, picture);
-    if (!path) return NO_PICTURE;
-    if (!(await setAvatar(memberId, path))) {
-      await dropPicture(path);
-      return NO_PICTURE;
-    }
-  }
+  if (picture && !(await changePicture(memberId, picture))) return NO_PICTURE;
   // Last, because the starter PIN is what lets them try again if something above fails.
   return (await setPin(memberId, pin)) ? null : "Could not save your PIN. Try again.";
 }
 
-async function createAccount({ memberId, name, pin, picture }: Details): Promise<string | null> {
-  if (!(await signupsOpen())) return CLOSED;
-  // Supabase needs an email to log in with. Members never see this one, and nothing is sent to it.
-  const admin = createAdminClient();
-  const { error } = await admin.auth.admin.createUser({
-    id: memberId,
-    email: `${memberId}@members.gamespace.invalid`,
-    password: memberPassword(memberId, pin),
-    email_confirm: true,
-  });
-  if (error) {
-    console.error("Could not create user:", error.message);
-    return FAILED;
-  }
-  const avatar = picture ? await uploadPicture(memberId, picture) : null;
-  if (picture && !avatar) {
-    await admin.auth.admin.deleteUser(memberId);
-    return NO_PICTURE;
-  }
-  const { error: profileError } = await admin
-    .from("profiles")
-    .insert({ id: memberId, display_name: name, avatar });
-  if (!profileError) return null;
-  await admin.auth.admin.deleteUser(memberId);
-  if (avatar) await dropPicture(avatar);
-  return profileError.code === "23505" ? NAME_TAKEN : FAILED;
+async function createAccount(details: Details): Promise<string | null> {
+  return (await signupsOpen()) ? createMember(details) : CLOSED;
 }
 
 export async function logOut() {

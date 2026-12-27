@@ -1,16 +1,17 @@
 "use server";
 
+import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { findGame } from "@/games/registry";
 import { requireAdmin } from "@/lib/auth";
 import type { FormState } from "@/lib/form-state";
 import { clearGuesses, inviteGuesses, pinGuesses } from "@/lib/guesses";
-import { deleteAccount, memberPassword, setAvatar } from "@/lib/members";
+import { changePicture, createMember, deleteAccount, memberPassword, setAvatar } from "@/lib/members";
 import { markRead } from "@/lib/notification-store";
 import { parsePhone } from "@/lib/phone";
 import { forgetPhone, savePhone, sendAlert } from "@/lib/phone-store";
-import { FIXED_PIN, hasFixedPin, pinProblem } from "@/lib/pin";
+import { FIXED_PIN, hasFixedPin, pinProblem, STARTER } from "@/lib/pin";
 import { saveGameOpen, saveInviteCode, saveSignups } from "@/lib/settings";
 import { NAME_TAKEN, parseName } from "@/lib/signup";
 import { createAdminClient } from "@/lib/supabase/server";
@@ -46,6 +47,17 @@ export async function setInviteCode(_: FormState, form: FormData): Promise<FormS
   return reply;
 }
 
+/** They get the starter PIN, so logging in for the first time asks them for their own. */
+export async function addMember(_: FormState, form: FormData): Promise<FormState> {
+  await requireAdmin();
+  const { name, error: invalid } = parseName(form);
+  if (invalid) return { error: invalid };
+  const problem = await createMember({ memberId: randomUUID(), name, pin: STARTER });
+  if (problem) return { error: problem };
+  refresh();
+  return { saved: `${name} can now log in with ${STARTER}.` };
+}
+
 export async function renameMember(id: string, _: FormState, form: FormData): Promise<FormState> {
   await requireAdmin();
   const { name, error: invalid } = parseName(form);
@@ -75,6 +87,15 @@ export async function resetPin(id: string, _: FormState, form: FormData): Promis
   // They may be locked out from guessing the old one.
   await clearGuesses(pinGuesses.key(id));
   return { saved: "PIN set. Tell them the new one." };
+}
+
+export async function saveMemberPicture(id: string, picture: Blob): Promise<FormState> {
+  await requireAdmin();
+  if (!(await changePicture(id, picture))) {
+    return { error: "Could not save the picture. Try again." };
+  }
+  refresh();
+  return { saved: "Picture saved." };
 }
 
 export async function removeMemberPicture(id: string): Promise<FormState> {

@@ -3,9 +3,12 @@ import { randomUUID } from "node:crypto";
 import { AVATAR_BUCKET, AVATAR_MAX_BYTES, avatarUrl, isJpeg } from "./avatar";
 import { clearGuesses, guessBlocked, pinGuesses } from "./guesses";
 import { pinPassword, STARTER } from "./pin";
+import { NAME_TAKEN } from "./signup";
 import { createAdminClient, createCheckClient, createUserClient } from "./supabase/server";
 
 export const WRONG_PIN = "That PIN isn't right.";
+export const NO_PICTURE = "Could not save your picture. Try again, or go on without it.";
+const FAILED = "Could not create the account. Try again in a moment.";
 
 export type LoginChoice = { id: string; name: string; avatarUrl: string | null };
 
@@ -69,8 +72,42 @@ export async function setPin(memberId: string, pin: string): Promise<boolean> {
   return !error;
 }
 
+/** Makes an account and its profile, or neither. Returns what went wrong, or null. */
+export async function createMember(details: {
+  memberId: string;
+  name: string;
+  pin: string;
+  picture?: unknown;
+}): Promise<string | null> {
+  const { memberId, name, pin, picture } = details;
+  // Supabase needs an email to log in with. Members never see this one, and nothing is sent to it.
+  const admin = createAdminClient();
+  const { error } = await admin.auth.admin.createUser({
+    id: memberId,
+    email: `${memberId}@members.gamespace.invalid`,
+    password: memberPassword(memberId, pin),
+    email_confirm: true,
+  });
+  if (error) {
+    console.error("Could not create user:", error.message);
+    return FAILED;
+  }
+  const avatar = picture ? await uploadPicture(memberId, picture) : null;
+  if (picture && !avatar) {
+    await admin.auth.admin.deleteUser(memberId);
+    return NO_PICTURE;
+  }
+  const { error: profileError } = await admin
+    .from("profiles")
+    .insert({ id: memberId, display_name: name, avatar });
+  if (!profileError) return null;
+  await admin.auth.admin.deleteUser(memberId);
+  if (avatar) await dropPicture(avatar);
+  return profileError.code === "23505" ? NAME_TAKEN : FAILED;
+}
+
 /** Stores a picture without showing it yet. Returns its path, or null if it could not be stored. */
-export async function uploadPicture(memberId: string, picture: unknown): Promise<string | null> {
+async function uploadPicture(memberId: string, picture: unknown): Promise<string | null> {
   if (!(picture instanceof Blob) || picture.size > AVATAR_MAX_BYTES) return null;
   const bytes = new Uint8Array(await picture.arrayBuffer());
   if (!isJpeg(bytes)) return null;
@@ -83,7 +120,7 @@ export async function uploadPicture(memberId: string, picture: unknown): Promise
 }
 
 /** Deletes a stored picture that no profile ended up using. */
-export async function dropPicture(path: string) {
+async function dropPicture(path: string) {
   await createAdminClient().storage.from(AVATAR_BUCKET).remove([path]);
 }
 
@@ -100,6 +137,15 @@ export async function setAvatar(memberId: string, path: string | null): Promise<
   if (error) return false;
   if (old.avatar) await admin.storage.from(AVATAR_BUCKET).remove([old.avatar]);
   return true;
+}
+
+/** Stores a picture and shows it. Returns whether it worked; if not, the old one stays. */
+export async function changePicture(memberId: string, picture: unknown): Promise<boolean> {
+  const path = await uploadPicture(memberId, picture);
+  if (!path) return false;
+  if (await setAvatar(memberId, path)) return true;
+  await dropPicture(path);
+  return false;
 }
 
 /** Deletes the account. The database removes everything the member added along with it. */

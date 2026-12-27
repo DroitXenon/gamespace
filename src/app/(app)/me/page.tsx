@@ -1,11 +1,11 @@
 import { Page } from "@/components/motion";
 import type { Metadata } from "next";
 import { ActionForm, Field, PinField } from "@/components/form";
+import { PictureForm } from "@/components/picture-form";
 import { requireMember } from "@/lib/auth";
 import { hasFixedPin } from "@/lib/pin";
-import { changeName, changePin } from "./actions";
+import { changeName, changePin, removePicture, savePicture } from "./actions";
 import { DeleteProfile } from "./delete-profile";
-import { PictureForm } from "./picture-form";
 import { ProfileBack } from "./profile-back";
 
 export const metadata: Metadata = { title: "Your page" };
@@ -17,7 +17,12 @@ export default async function MePage() {
       <ProfileBack />
       <div className="flex flex-col items-start gap-6">
         <h1 className="display text-4xl">Your page</h1>
-        <PictureForm name={member.displayName} url={member.avatarUrl} />
+        <PictureForm
+          name={member.displayName}
+          url={member.avatarUrl}
+          save={savePicture}
+          remove={removePicture}
+        />
       </div>
       <section className="flex flex-col gap-5">
         <h2 className="text-2xl font-bold">Name</h2>
