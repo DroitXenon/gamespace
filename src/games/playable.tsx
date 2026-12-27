@@ -37,14 +37,8 @@ function PartyArt(props: React.SVGProps<SVGSVGElement>) {
     <svg viewBox="0 0 100 100" aria-hidden {...props}>
       <path d="M27 31L69 73 12 96a6 6 0 01-8-8z" fill="#f2c94f" />
       <ellipse cx="48" cy="52" rx="29.5" ry="10" transform="rotate(45 48 52)" fill="#d8344a" />
-      <path
-        d="M53 47c3-14 17-9 21-24"
-        fill="none"
-        stroke="#fff4e4"
-        strokeWidth="7"
-        strokeLinecap="round"
-      />
       <circle cx="49" cy="14" r="7" fill="#4aa8ff" />
+      <circle cx="75" cy="25" r="7" fill="#fff4e4" />
       <circle cx="87" cy="50" r="7" fill="#3fcf83" />
     </svg>
   );
