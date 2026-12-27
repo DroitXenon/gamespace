@@ -236,15 +236,21 @@ details[open] > :not(summary) {
   initial-value: 0deg;
 }
 .table-seats {
-  transition: --turn 900ms var(--ease-out);
+  /* Lets the seats measure the circle, so they move without the page being laid out again. */
+  container-type: size;
+  transition: --turn 1000ms cubic-bezier(0.5, 0, 0.15, 1);
 }
 .seat {
   --angle: calc(var(--at) + var(--turn));
   position: absolute;
-  left: calc(50% - sin(var(--angle)) * 50%);
-  top: calc(50% + cos(var(--angle)) * 50% - var(--half));
-  translate: -50% 0;
-  transition: --at 300ms;
+  top: 50%;
+  left: 50%;
+  translate: calc(-50% - sin(var(--angle)) * 50cqw) calc(cos(var(--angle)) * 50cqh - var(--half));
+  transition: --at 400ms var(--ease-out);
+}
+/* What a new step of the game brings in below the table. */
+.phase-in > * {
+  animation: rise 380ms var(--ease-out) 80ms backwards;
 }
 @keyframes ripple {
   from {
@@ -268,6 +274,15 @@ details[open] > :not(summary) {
 .flip-in {
   transform-origin: 50% 100%;
   animation: flip-in 450ms var(--ease-out) backwards;
+}
+@keyframes turn-over {
+  from {
+    opacity: 0;
+    transform: perspective(30rem) rotateY(90deg);
+  }
+}
+.turn-over {
+  animation: turn-over 420ms var(--ease-out) backwards;
 }
 .sheet[open] {
   animation: sheet 360ms var(--ease-out) backwards;

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { AskFirst } from "@/components/ask-first";
+import { Late } from "@/components/motion";
 import { Sheet } from "@/components/sheet";
 import { dealtRoles, MAX_PLAYERS, OPTIONAL_ROLES, ROLES, startProblem, teamSizes } from "./engine";
 import {
@@ -29,7 +30,7 @@ export function Guide({ view }: { view: View }) {
     case "lobby":
       if (!me.seated) return t("Join to take a seat.");
       return me.id === host
-        ? t("Your friends open Avalon and join. Deal once everyone is here.")
+        ? null
         : t("Waiting for {name} to start the game.", { name: nameOf(players, host) });
     case "reveal":
       return !me.seated || done ? others : t("Don't let anyone see your screen.");
@@ -58,6 +59,7 @@ export function Guide({ view }: { view: View }) {
       return me.role === "assassin"
         ? t("You are the Assassin. Tap who you think is Merlin.")
         : t("Good has won three quests. If the Assassin finds Merlin, evil still wins.");
+    case "report":
     case "done":
       return null;
   }
@@ -191,18 +193,20 @@ export function PickTeam({ view, pending, send, picked }: PhaseProps) {
   return (
     <>
       {talk && (talk.speaker === me.id || me.id === host) && (
-        <button
-          type="button"
-          disabled={pending}
-          onClick={() => send({ type: "spoke", player: talk.speaker })}
-          className={
-            talk.speaker === me.id && view.leader !== me.id ? buttonClass : quietButtonClass
-          }
-        >
-          {talk.speaker === me.id
-            ? t("Finish talking")
-            : t("Move on from {name}", { name: nameOf(players, talk.speaker) })}
-        </button>
+        <Late className="grid">
+          <button
+            type="button"
+            disabled={pending}
+            onClick={() => send({ type: "spoke", player: talk.speaker })}
+            className={
+              talk.speaker === me.id && view.leader !== me.id ? buttonClass : quietButtonClass
+            }
+          >
+            {talk.speaker === me.id
+              ? t("Finish talking")
+              : t("Move on from {name}", { name: nameOf(players, talk.speaker) })}
+          </button>
+        </Late>
       )}
       {view.leader === view.me.id && (
         <Action>
@@ -270,13 +274,15 @@ export function Quest({ view, pending, send }: PhaseProps) {
       </div>
       {barred && <p role="alert">{t("You are good, so you can only play Success.")}</p>}
       {success !== null && (
-        <button
-          disabled={pending || barred}
-          onClick={() => send({ type: "card", success })}
-          className={buttonClass}
-        >
-          {t("Play this card")}
-        </button>
+        <Late>
+          <button
+            disabled={pending || barred}
+            onClick={() => send({ type: "card", success })}
+            className={buttonClass}
+          >
+            {t("Play this card")}
+          </button>
+        </Late>
       )}
     </div>
   );

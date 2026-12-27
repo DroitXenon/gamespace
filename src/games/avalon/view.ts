@@ -27,7 +27,7 @@ export function viewFor(state: State, viewer: string) {
     next: state.next,
     /** Who has acted in this phase, never what they chose. */
     acted:
-      state.phase === "reveal"
+      state.phase === "reveal" || state.phase === "report"
         ? state.ready
         : state.phase === "vote"
           ? Object.keys(state.votes)

@@ -1,13 +1,14 @@
 "use client";
 
 import { AskFirst } from "@/components/ask-first";
-import { NavLink, Page, Together, useChanged, useTrip } from "@/components/motion";
+import { NavLink, Page, Together, useChanged, useNews, useTrip } from "@/components/motion";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState, useTransition } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
 import { play, rematch } from "./actions";
 import { teamSizes, type Move } from "./engine";
 import { buttonClass, History, QuestTrack, quietButtonClass } from "./parts";
 import { Assassin, Guide, Lobby, PickTeam, Quest, Result, Vote } from "./phases";
+import { Report } from "./report";
 import { GameButtons, Reveal } from "./role-panel";
 import { BackToAvalon } from "./sub-page";
 import { t } from "./t";
@@ -72,6 +73,10 @@ function title(view: View) {
       return t("Vote on the team");
     case "quest":
       return t("Quest {n}", { n: view.quests.length + 1 });
+    case "report":
+      return t(view.quests.at(-1)?.success ? "Quest {n} succeeded" : "Quest {n} failed", {
+        n: view.quests.length,
+      });
     case "assassin":
       return t("Find Merlin");
     case "done":
@@ -86,6 +91,7 @@ const PHASES = {
   team: PickTeam,
   vote: Vote,
   quest: Quest,
+  report: Report,
   assassin: Assassin,
   done: Result,
 };
@@ -113,6 +119,19 @@ export function Room({
   const [choice, setChoice] = useState<{ step: string; ids: string[] }>({ step, ids: [] });
   const picked = choice.step === step ? choice.ids : phase === "team" ? view.team : [];
   const underway = phase !== "lobby" && phase !== "done";
+  // The report of a quest is a page of its own.
+  const atTable = underway && phase !== "report";
+  const reporting = useRef(phase === "report");
+  // Before it is painted, so nobody sees the new page from its middle.
+  useLayoutEffect(() => {
+    if (reporting.current === (phase === "report")) return;
+    reporting.current = phase === "report";
+    window.scrollTo(0, 0);
+  }, [phase]);
+  // The parts of the game that change what the guide says.
+  const guide = useNews<HTMLParagraphElement>(
+    `${step}-${view.talk?.speaker === me.id}-${view.team.length > 0}`,
+  );
 
   function run<T extends object>(
     task: () => Promise<T | { error: string }>,
@@ -158,7 +177,11 @@ export function Room({
           {title(view)}
         </span>
       </h1>
-      <p className="-mt-3 text-lg empty:hidden">
+      {/* Always two lines high while teams are picked, so that the table stays where it is. */}
+      <p
+        ref={guide}
+        className={`-mt-3 text-lg empty:hidden ${atTable && phase !== "reveal" ? "min-h-[2lh]" : ""}`}
+      >
         <Guide view={view} />
       </p>
       {offline && (
@@ -166,15 +189,17 @@ export function Room({
           {t("Connection lost. Trying again.")}
         </p>
       )}
-      {phase !== "lobby" && phase !== "reveal" && view.leader && <QuestTrack view={view} />}
+      {phase !== "lobby" && phase !== "reveal" && phase !== "report" && view.leader && (
+        <QuestTrack view={view} />
+      )}
       {underway && !me.seated && <p className="text-muted">{t("You are watching this game.")}</p>}
 
-      {!(phase === "done" && !view.roles?.[view.host]) && (
-        <Table view={view} faces={faces} now={now} picked={picked} onPick={pick} />
+      {phase !== "report" && !(phase === "done" && !view.roles?.[view.host]) && (
+        <Table view={view} faces={faces} now={now} picked={picked} onPick={pick} arriving={moved} />
       )}
 
       {/* The key clears half-made choices whenever the game moves on. */}
-      <div key={step} className="contents">
+      <div key={step} className={`contents ${moved ? "phase-in" : ""}`}>
         <Together>
           <Phase view={view} pending={pending} send={send} picked={picked} />
         </Together>
@@ -203,8 +228,8 @@ export function Room({
         </button>
       )}
 
-      {underway && phase !== "reveal" && <GameButtons view={view} />}
-      <History view={view} />
+      {atTable && phase !== "reveal" && <GameButtons view={view} />}
+      {phase !== "report" && <History view={view} />}
       {underway && me.id === view.host && (
         <AskFirst
           question={t("End the game for everyone and show all roles?")}

@@ -88,6 +88,9 @@ export const zh: Dictionary = {
   "One Fail is enough to sink it.": "一张失败牌就会失败。",
   "It takes two Fails to sink it.": "需要两张失败牌才会失败。",
   "The table": "圆桌",
+  "Cards played": "打出的牌",
+  "Still to confirm": "未确认",
+  Confirm: "确认",
   Talking: "发言中",
   "You are talking": "你在发言",
   "{name} is talking": "{name} 发言中",
@@ -111,8 +114,6 @@ export const zh: Dictionary = {
   "Arrange the seats": "调整座位",
   "Waiting for the others.": "等待其他人。",
   "Join to take a seat.": "加入后即可入座。",
-  "Your friends open Avalon and join. Deal once everyone is here.":
-    "让朋友打开 Avalon 加入，人齐后分配身份。",
   "Don't let anyone see your screen.": "别让其他人看到你的屏幕。",
   "Reveal my role": "展示角色",
   "Everyone can see your team. Talk it over, then start the vote.":
@@ -159,9 +160,6 @@ export const zh: Dictionary = {
   rejected: "否决",
   "Quest {n} succeeded": "任务 {n} 成功",
   "Quest {n} failed": "任务 {n} 失败",
-  "No Fail cards from {names}.": "{names}：没有失败牌。",
-  "1 Fail card from {names}.": "{names}：共 1 张失败牌。",
-  "{n} Fail cards from {names}.": "{names}：共 {n} 张失败牌。",
   "Every vote so far": "历次投票",
   Going: "出任务",
   "Start the vote": "投票",

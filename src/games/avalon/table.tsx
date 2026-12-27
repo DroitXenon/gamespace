@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Avatar } from "@/components/avatar";
-import { useChanged } from "@/components/motion";
+import { Late, useChanged, useGlide } from "@/components/motion";
 import { MIN_PLAYERS, ROLES, teamSizes, type Role } from "./engine";
 import { nameOf } from "./parts";
 import { t } from "./t";
@@ -46,6 +46,8 @@ function middleOf(view: View, picked: string[]): { big: string; small: string } 
   const { phase, players, acted, team, quests } = view;
   const count = players.length;
   switch (phase) {
+    case "report":
+      return null;
     case "lobby":
       return { big: String(count), small: t("players here") };
     case "reveal":
@@ -119,7 +121,7 @@ function useTurn(home: number, step: string, twirl: boolean) {
   }
   return {
     "--turn": `${now.angle.toFixed(2)}deg`,
-    transitionDuration: now.twirl ? "1600ms" : "900ms",
+    transitionDuration: now.twirl ? "1700ms" : "1000ms",
   } as React.CSSProperties;
 }
 
@@ -133,9 +135,12 @@ export function Table(props: {
   now: number;
   picked: string[];
   onPick: (picked: string[]) => void;
+  /** The game was already on screen, so a table that comes back moves in. */
+  arriving: boolean;
 }) {
   const { view, faces, now, picked, onPick } = props;
   const { players, me, phase, turn, leader, team, acted, talk } = view;
+  const [late] = useState(props.arriving);
   // Whoever sits down after this was opened comes in with a movement.
   const [early] = useState(() => players.map((p) => p.id));
   const seats = phase === "lobby" ? Math.max(players.length, MIN_PLAYERS) : players.length;
@@ -151,17 +156,16 @@ export function Table(props: {
     `${phase}-${turn}-${seats}-${talk?.speaker}`,
     phase === "reveal",
   );
-  // A won or lost quest sends a ring of its colour out from the table.
-  const decided = view.quests.length;
-  const news = useChanged(decided);
   const crowned = useChanged(leader);
+  const spoke = useChanged(talk?.speaker);
+  const glide = useGlide<HTMLElement>();
   const ticked = useChanged(acted.length);
   const counted = useChanged(middleOf(view, picked)?.big);
   const pick = picking(view);
   const middle = middleOf(view, picked);
   const onTeam = pick || phase === "assassin" ? picked : team;
-  const face = seats > 8 ? "size-11 text-lg" : "size-14 text-xl";
-  const half = seats > 8 ? "1.375rem" : "1.75rem";
+  const face = seats > 8 ? "size-10 text-lg" : "size-14 text-xl";
+  const half = seats > 8 ? "1.25rem" : "1.75rem";
   const seatClass = "seat flex w-16 flex-col items-center select-none";
 
   function toggle(id: string) {
@@ -173,22 +177,14 @@ export function Table(props: {
 
   return (
     <section
+      ref={glide}
       aria-label={t("The table")}
-      className={`relative mx-auto w-full max-w-88 pt-8 pb-16 ${seats > 8 ? "px-5" : "px-8"}`}
+      className={`relative mx-auto w-full max-w-88 pt-8 pb-16 ${seats > 8 ? "px-5" : "px-8"} ${late ? "rise" : ""}`}
     >
       <div className="relative grid aspect-square place-items-center">
         <span aria-hidden className="absolute inset-0 rounded-full border-3 border-ink bg-ground" />
-        {news && (
-          <span
-            key={decided}
-            aria-hidden
-            className={`ripple absolute inset-0 rounded-full border-4 ${
-              view.quests[decided - 1]?.success ? "border-quest-won" : "border-quest-lost"
-            }`}
-          />
-        )}
         {talk ? (
-          <p className="relative max-w-36 text-center">
+          <p key={talk.speaker} className={`relative max-w-36 text-center ${spoke ? "rise" : ""}`}>
             <span className="block text-5xl font-bold tabular-nums">
               <Clock since={talk.since} now={now} />
             </span>
@@ -226,8 +222,11 @@ export function Table(props: {
                   className={`relative rounded-full bg-ground outline-3 transition-[outline-color,outline-offset] duration-300 ${talk?.speaker === id ? "beacon" : ""} ${
                     going ? "outline-offset-2 outline-avalon" : "outline-offset-0 outline-ground"
                   }`}
+                  style={{ transitionDelay: going && !pick ? `${team.indexOf(id) * 90}ms` : "0ms" }}
                 >
-                  <span className={`block ${dim ? "opacity-45" : ""}`}>
+                  <span
+                    className={`block transition-opacity duration-300 ${dim ? "opacity-45" : ""}`}
+                  >
                     <Avatar name={name} url={faces[id] ?? null} className={face} />
                   </span>
                   <span
@@ -260,14 +259,19 @@ export function Table(props: {
                 {/* Its own ground, so the table's rim never runs through a name. */}
                 <span className="mt-0.5 block max-w-full rounded-lg bg-ground px-1.5 text-center">
                   <span
-                    className={`block truncate text-sm leading-5 ${id === me.id ? "font-bold" : "font-semibold"}`}
+                    className={`block truncate text-sm ${seats > 8 ? "leading-4" : "leading-5"} ${id === me.id ? "font-bold" : "font-semibold"}`}
                   >
                     {id === me.id ? t("You") : name}
                   </span>
                   {note && (
-                    <span className={`block text-xs leading-4 font-semibold ${note.tone}`}>
+                    <Late
+                      key={note.text}
+                      as="span"
+                      className={`block text-xs leading-4 font-semibold ${note.tone}`}
+                      style={{ animationDelay: phase === "team" ? undefined : `${i * 60}ms` }}
+                    >
                       {note.text}
-                    </span>
+                    </Late>
                   )}
                 </span>
                 {going && !pick && <span className="sr-only">{t("Going")}</span>}

@@ -10,7 +10,6 @@ import {
   type Move,
   type Player,
   type Proposal,
-  type QuestResult,
   type Role,
 } from "./engine";
 import { t } from "./t";
@@ -79,18 +78,8 @@ function Stone(props: { settled: boolean; className: string; children: React.Rea
   );
 }
 
-const failsText = (view: View, { fails, team }: QuestResult) =>
-  t(
-    fails === 0
-      ? "No Fail cards from {names}."
-      : fails === 1
-        ? "1 Fail card from {names}."
-        : "{n} Fail cards from {names}.",
-    { n: fails, names: names(view, team) },
-  );
-
 /** Players as the numbers they have at the table; white is you, as it is there. */
-function Numbers({ view, ids }: { view: View; ids: string[] }) {
+export function Numbers({ view, ids }: { view: View; ids: string[] }) {
   if (ids.length === 0) return <span className="text-muted">{t("nobody")}</span>;
   return (
     <ul className="flex flex-wrap gap-1.5">
@@ -113,7 +102,7 @@ function Numbers({ view, ids }: { view: View; ids: string[] }) {
 }
 
 /** Who led, who was picked, and how everyone voted. */
-function Ballot({ view, proposal }: { view: View; proposal: Proposal }) {
+export function Ballot({ view, proposal }: { view: View; proposal: Proposal }) {
   const { leader, team, approvals } = proposal;
   const against = view.players.map((p) => p.id).filter((id) => !approvals.includes(id));
   const rows: [string, string[]][] = [
@@ -242,8 +231,8 @@ export function QuestTrack({ view }: { view: View }) {
   );
 }
 
-/** The seats show who voted which way. */
-function LastVote({ view }: { view: View }) {
+/** The team that was just rejected; the seats show who voted which way. */
+export function LatestNews({ view }: { view: View }) {
   const last = view.proposals.at(-1);
   if (!last || last.approved) return null;
   return (
@@ -254,29 +243,6 @@ function LastVote({ view }: { view: View }) {
         result: t("rejected"),
       })}
     </p>
-  );
-}
-
-function LastQuest({ view }: { view: View }) {
-  const last = view.quests.at(-1);
-  // Once the next team has been voted on, that vote is the news instead.
-  if (!last || view.proposals.at(-1)?.quest !== view.quests.length - 1) return null;
-  return (
-    <div className={`border-l-4 pl-4 ${last.success ? "border-quest-won" : "border-quest-lost"}`}>
-      <h2 className={`display text-2xl ${last.success ? "text-quest-won" : "text-quest-lost"}`}>
-        {t(last.success ? "Quest {n} succeeded" : "Quest {n} failed", { n: view.quests.length })}
-      </h2>
-      <p className="mt-1.5">{failsText(view, last)}</p>
-    </div>
-  );
-}
-
-export function LatestNews({ view }: { view: View }) {
-  return (
-    <>
-      <LastQuest view={view} />
-      <LastVote view={view} />
-    </>
   );
 }
 

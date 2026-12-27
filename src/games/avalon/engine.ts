@@ -42,7 +42,8 @@ const TEAM_SIZES: Record<number, number[]> = {
 };
 
 export type Player = { id: string; name: string };
-export type Phase = "lobby" | "reveal" | "team" | "vote" | "quest" | "assassin" | "done";
+/** In "report" everyone reads how the last quest went, until all have confirmed. */
+export type Phase = "lobby" | "reveal" | "team" | "vote" | "quest" | "report" | "assassin" | "done";
 export type Proposal = {
   quest: number;
   leader: string;
@@ -259,12 +260,16 @@ function resolveQuest(state: State): State {
   const success = fails < failsNeeded(state.players.length, state.quests.length);
   const quests = [...state.quests, { team: state.team, fails, success }];
   // The cards are dropped here: nobody may ever learn who played which.
-  const over = { quests, cards: {}, team: [] };
+  return enter(state, "report", { quests, cards: {}, team: [], ready: [] });
+}
+
+function afterReport(state: State): State {
+  const { quests } = state;
   if (quests.filter((q) => !q.success).length === 3) {
-    return finish(state, { winner: "evil", reason: "quests" }, over);
+    return finish(state, { winner: "evil", reason: "quests" });
   }
-  if (quests.filter((q) => q.success).length === 3) return enter(state, "assassin", over);
-  return enter(state, "team", { ...over, leader: nextLeader(state) });
+  if (quests.filter((q) => q.success).length === 3) return enter(state, "assassin");
+  return enter(state, "team", { leader: nextLeader(state) });
 }
 
 /** `now` is in milliseconds. The leader talks first in every new round. */
@@ -345,12 +350,11 @@ function play(state: State, actor: Player, move: OtherMove, random: Random): Sta
       check(phase !== "done", "This game is already over.");
       return finish(state, { winner: null, reason: "ended" });
     case "ready": {
-      inPhase("reveal");
+      check(phase === "reveal" || phase === "report", "The game has moved on.");
       if (state.ready.includes(actor.id)) return state;
-      const ready = [...state.ready, actor.id];
-      return ready.length === players.length
-        ? enter(state, "team", { ready })
-        : { ...state, ready };
+      const next = { ...state, ready: [...state.ready, actor.id] };
+      if (next.ready.length < players.length) return next;
+      return phase === "reveal" ? enter(next, "team") : afterReport(next);
     }
     case "team": {
       inPhase("team");

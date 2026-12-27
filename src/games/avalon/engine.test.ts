@@ -43,8 +43,8 @@ function propose(state: State, team?: string[]) {
   return act(shown, leader, { type: "call" });
 }
 
-/** Sends an approved team and has the first `fails` evil members play Fail. */
-function quest(state: State, team: string[], fails = 0) {
+/** Sends an approved team and has the first `fails` evil members play Fail. Ends on the report. */
+function report(state: State, team: string[], fails = 0) {
   let left = fails;
   return team.reduce((s, id) => {
     const fail = left > 0 && ROLES[s.roles[id]].evil;
@@ -52,6 +52,9 @@ function quest(state: State, team: string[], fails = 0) {
     return act(s, id, { type: "card", success: !fail });
   }, all(propose(state, team), { type: "vote", approve: true }));
 }
+/** The same, once everyone has read the report. */
+const quest = (state: State, team: string[], fails = 0) =>
+  all(report(state, team, fails), { type: "ready" });
 
 describe("lobby", () => {
   it("needs 5 to 10 players", () => {
@@ -187,6 +190,20 @@ describe("quests", () => {
     expect(() => act(state, "b", { type: "card", success: true })).toThrow(/not on this quest/);
     const played = act(state, "d", { type: "card", success: false });
     expect(() => act(played, "d", { type: "card", success: true })).toThrow(/already/);
+  });
+  it("shows how a quest went until everyone has confirmed", () => {
+    const shown = report(started(five), ["a", "d"], 1);
+    expect(shown).toMatchObject({ phase: "report", ready: [], leader: 0, cards: {} });
+    const four = ["a", "b", "c", "d"].reduce((s, id) => act(s, id, { type: "ready" }), shown);
+    expect(act(four, "a", { type: "ready" })).toBe(four);
+    expect(viewFor(four, "e")).toMatchObject({ phase: "report", acted: ["a", "b", "c", "d"] });
+    expect(act(four, "e", { type: "ready" })).toMatchObject({ phase: "team", leader: 1 });
+  });
+  it("shows the deciding quest before the game goes on", () => {
+    let state = quest(quest(started(five), ["a", "b"]), ["a", "b", "c"]);
+    state = report(state, ["a", "b"]);
+    expect(state.phase).toBe("report");
+    expect(all(state, { type: "ready" }).phase).toBe("assassin");
   });
   it("needs two fails on the fourth quest with seven players", () => {
     const base = started(["merlin", "servant", "servant", "servant", "assassin", "minion", "minion"]);

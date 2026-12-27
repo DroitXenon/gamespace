@@ -205,6 +205,36 @@ const MOVES = {
   pop: { transform: ["scale(0.8)", "scale(1.08)", "none"] },
 };
 
+/**
+ * For something that others above it push up and down: it glides to its new place instead of
+ * jumping there. Returns a ref for the element, which must sit directly in the page.
+ */
+export function useGlide<T extends HTMLElement>() {
+  const element = useRef<T>(null);
+  useEffect(() => {
+    const node = element.current;
+    if (!node?.parentElement) return;
+    let top = node.offsetTop;
+    let width = window.innerWidth;
+    // Runs before the change is painted, so the jump is never seen.
+    const watch = new MutationObserver(() => {
+      const moved = top - node.offsetTop;
+      const turned = width !== window.innerWidth;
+      top = node.offsetTop;
+      width = window.innerWidth;
+      if (moved === 0 || turned) return;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      node.animate(
+        { transform: [`translateY(${moved}px)`, "none"] },
+        { duration: 420, easing: "cubic-bezier(0.22, 1, 0.36, 1)", composite: "add" },
+      );
+    });
+    watch.observe(node.parentElement, { childList: true, subtree: true, characterData: true });
+    return () => watch.disconnect();
+  }, []);
+  return element;
+}
+
 /** Moves an element that stays in place each time `news` changes, but not when first shown. */
 export function useNews<T extends Element>(news: unknown, how: keyof typeof MOVES = "rise") {
   const element = useRef<T>(null);
