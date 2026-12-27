@@ -14,15 +14,24 @@ export const ROLES = {
 } as const;
 export type Role = keyof typeof ROLES;
 
-/** Merlin and the Assassin are always dealt; these are up to the host. */
-export const OPTIONAL_ROLES = ["percival", "morgana", "mordred", "oberon"] as const;
+/** Merlin, Percival, the Assassin and Morgana are always dealt; these are up to the host. */
+export const OPTIONAL_ROLES = ["mordred", "oberon"] as const;
 export type OptionalRole = (typeof OPTIONAL_ROLES)[number];
+/** Games saved before Percival and Morgana were always in may still list them as options. */
+export const optionalOnly = (roles: readonly string[]): OptionalRole[] =>
+  OPTIONAL_ROLES.filter((role) => roles.includes(role));
 
 export const MIN_PLAYERS = 5;
 export const MAX_PLAYERS = 10;
 export const MAX_REJECTIONS = 5;
 
 const EVIL_COUNT: Record<number, number> = { 5: 2, 6: 2, 7: 3, 8: 3, 9: 3, 10: 4 };
+/** The usual extra roles for each table size, for the rules page. */
+const USUAL_EXTRAS: Record<number, OptionalRole[]> = {
+  7: ["oberon"],
+  9: ["mordred"],
+  10: ["mordred", "oberon"],
+};
 const TEAM_SIZES: Record<number, number[]> = {
   5: [2, 3, 2, 3, 3],
   6: [2, 3, 4, 3, 4],
@@ -123,7 +132,7 @@ export function createGame(
     turn: 0,
     host,
     players,
-    options,
+    options: optionalOnly(options),
     roles: {},
     ready: [],
     leader: 0,
@@ -156,23 +165,26 @@ export function startProblem(players: number, options: OptionalRole[]): Message 
       values: { missing },
     };
   }
-  const spare = evilCount(players) - 1;
-  if (options.filter(isEvil).length > spare) {
-    return {
-      text: "With {players} players, pick at most {spare} of Morgana, Mordred and Oberon.",
-      values: { players, spare },
-    };
+  // The Assassin and Morgana take the first two evil seats.
+  const spare = evilCount(players) - 2;
+  if (optionalOnly(options).length > spare) {
+    return spare === 0
+      ? { text: "With {players} players, leave out Mordred and Oberon.", values: { players } }
+      : { text: "With {players} players, pick only one of Mordred and Oberon.", values: { players } };
   }
   return null;
 }
 
 function dealtRoles(players: number, options: OptionalRole[]): Role[] {
-  const evil: Role[] = ["assassin", ...options.filter(isEvil)];
-  const good: Role[] = ["merlin", ...options.filter((role) => !isEvil(role))];
+  const evil: Role[] = ["assassin", "morgana", ...optionalOnly(options)];
+  const good: Role[] = ["merlin", "percival"];
   while (evil.length < evilCount(players)) evil.push("minion");
   while (good.length < players - evil.length) good.push("servant");
   return [...good, ...evil];
 }
+
+/** The roles usually played at a table of this size. */
+export const usualRoles = (players: number) => dealtRoles(players, USUAL_EXTRAS[players] ?? []);
 
 /** The players this one recognises, and what they learn about them. */
 export function knowledge(state: State, id: string): { players: string[]; as: string } | null {
@@ -185,7 +197,7 @@ export function knowledge(state: State, id: string): { players: string[]; as: st
     case "percival":
       return {
         players: find((r) => r === "merlin" || r === "morgana"),
-        as: state.options.includes("morgana") ? "Merlin or Morgana" : "Merlin",
+        as: Object.values(state.roles).includes("morgana") ? "Merlin or Morgana" : "Merlin",
       };
     case "assassin":
     case "morgana":
@@ -275,7 +287,7 @@ export function applyMove(state: State, actor: Player, move: Move, random: Rando
     case "options":
       inPhase("lobby");
       check(isHost, "Only the host can do that.");
-      return { ...state, options: OPTIONAL_ROLES.filter((role) => move.options.includes(role)) };
+      return { ...state, options: optionalOnly(move.options) };
     case "start": {
       inPhase("lobby");
       check(isHost, "Only the host can do that.");
@@ -361,7 +373,7 @@ export function parseMove(input: unknown): Move | null {
       return typeof move.player === "string" ? { type: move.type, player: move.player } : null;
     case "options":
       return strings(move.options)
-        ? { type: "options", options: OPTIONAL_ROLES.filter((r) => (move.options as string[]).includes(r)) }
+        ? { type: "options", options: optionalOnly(move.options) }
         : null;
     case "seats":
       return strings(move.order) ? { type: "seats", order: move.order } : null;

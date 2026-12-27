@@ -16,8 +16,7 @@ export const zh: Dictionary = {
   Minion: "爪牙",
   "Sees who is evil, except Mordred. Must hint without being found out.":
     "知道谁是坏人（莫德雷德除外）。要给队友提示，又不能暴露自己。",
-  "Sees Merlin. If Morgana is in, sees both but not which is which.":
-    "能看到梅林。如果有莫甘娜，会同时看到两人，但分不清谁是谁。",
+  "Sees Merlin and Morgana, but not which is which.": "能看到梅林和莫甘娜，但分不清谁是谁。",
   "Knows nothing. Works it out from votes, quests and talk.":
     "没有任何信息，只能从投票、任务结果和发言中推理。",
   "Gets one guess at Merlin if good wins three quests.": "好人完成三次任务后，有一次机会刺杀梅林。",
@@ -26,8 +25,6 @@ export const zh: Dictionary = {
   "Doesn't know the other evil players, and they don't know him. Merlin sees him.":
     "和其他坏人互不认识，但梅林能看到他。",
   "Has no special power, but knows the other evil players.": "没有特殊能力，但认识其他坏人。",
-  "Good. Knows who Merlin is.": "好人。知道谁是梅林。",
-  "Evil. Looks like Merlin to Percival.": "坏人。在派西维尔眼中和梅林一样。",
   "Evil. Hidden from Merlin.": "坏人。梅林看不到他。",
   "Evil. He and the other evil players don't know each other.": "坏人。和其他坏人互不认识。",
   "You know who is evil. Guide the others without giving yourself away.":
@@ -75,7 +72,8 @@ export const zh: Dictionary = {
   "Remove {name}": "移除 {name}",
   Remove: "移除",
   "Special roles": "特殊角色",
-  "Merlin and the Assassin are always in.": "梅林和刺客每局必有。",
+  "Merlin, Percival, the Assassin and Morgana are always in.":
+    "梅林、派西维尔、刺客和莫甘娜必定在场。",
   In: "已加入",
   Out: "未加入",
   "Also in: {roles}": "另有：{roles}",
@@ -90,8 +88,10 @@ export const zh: Dictionary = {
   "Leave this game": "退出本局",
   "Needs 1 more player.": "还差 1 名玩家。",
   "Needs {missing} more players.": "还差 {missing} 名玩家。",
-  "With {players} players, pick at most {spare} of Morgana, Mordred and Oberon.":
-    "{players} 人局中，莫甘娜、莫德雷德和奥伯伦最多选 {spare} 个。",
+  "With {players} players, leave out Mordred and Oberon.":
+    "{players} 人局不能加入莫德雷德和奥伯伦。",
+  "With {players} players, pick only one of Mordred and Oberon.":
+    "{players} 人局中，莫德雷德和奥伯伦只能选一个。",
 
   // During a game
   "Your role": "你的身份",
@@ -278,9 +278,10 @@ export const zh: Dictionary = {
   " the Assassin names who they think is Merlin. If they are right, evil wins after all. If not, good wins.":
     "刺客指认他认为是梅林的人。猜对则坏人反败为胜，猜错则好人获胜。",
   Roles: "角色",
-  "Merlin and the Assassin are in every game. The host can add Percival, Morgana, Mordred and Oberon. Everyone else is a Loyal servant or a Minion. Evil players know each other, apart from Oberon.":
-    "每局必有梅林和刺客。房主可以加入派西维尔、莫甘娜、莫德雷德和奥伯伦。其余的人是忠臣或爪牙。除奥伯伦外，坏人互相认识。",
-  "Team sizes": "人数配置",
+  "Merlin, Percival, the Assassin and Morgana are in every game. The host can add Mordred and Oberon. Everyone else is a Loyal servant or a Minion. Evil players know each other, apart from Oberon.":
+    "每局必有梅林、派西维尔、刺客和莫甘娜。房主可以加入莫德雷德和奥伯伦。其余的人是忠臣或爪牙。除奥伯伦外，坏人互相认识。",
+  "Roles for each number of players": "各人数的身份配置",
+  "Team sizes": "任务人数",
   "How many are evil, and how many go on each quest.": "坏人的数量，以及每次任务的出战人数。",
   Players: "玩家",
   "With 7 or more players, quest 4 only fails if there are two Fails.":

@@ -3,10 +3,12 @@ import {
   applyMove,
   createGame,
   knowledge,
+  optionalOnly,
   parseMove,
   ROLES,
   startProblem,
   teamSizes,
+  usualRoles,
   type Move,
   type OptionalRole,
   type Role,
@@ -55,9 +57,11 @@ describe("lobby", () => {
     expect(() => lobby(11)).toThrow(/full/);
   });
   it("limits special evil roles to the evil seats", () => {
-    expect(startProblem(5, ["morgana", "mordred"])?.values).toEqual({ players: 5, spare: 1 });
-    expect(startProblem(7, ["morgana", "mordred"])).toBeNull();
-    expect(startProblem(10, ["percival", "morgana", "mordred", "oberon"])).toBeNull();
+    expect(startProblem(5, [])).toBeNull();
+    expect(startProblem(6, ["mordred"])?.text).toMatch(/leave out/);
+    expect(startProblem(7, ["mordred"])).toBeNull();
+    expect(startProblem(9, ["mordred", "oberon"])?.text).toMatch(/only one/);
+    expect(startProblem(10, ["mordred", "oberon"])).toBeNull();
   });
   it("is run by the host, who never changes", () => {
     expect(() => act(lobby(5), "b", { type: "start" })).toThrow(/host/);
@@ -80,7 +84,7 @@ describe("lobby", () => {
     expect(ids(act(lobby(4), "a", { type: "seats", order }))).toEqual(["c", "a", "b", "d"]);
   });
   it.each([[5, 2], [6, 2], [7, 3], [8, 3], [9, 3], [10, 4]])("deals %i players %i evil", (n, evil) => {
-    const { roles } = act(lobby(n, ["percival", "morgana"]), "a", { type: "start" });
+    const { roles } = act(lobby(n), "a", { type: "start" });
     const dealt = Object.values(roles);
     expect(dealt).toHaveLength(n);
     expect(dealt.filter((r) => ROLES[r].evil)).toHaveLength(evil);
@@ -90,9 +94,29 @@ describe("lobby", () => {
   });
 });
 
+it("deals Percival and Morgana once in a lobby saved when they were optional", () => {
+  const old = { ...lobby(5), options: ["percival", "morgana"] as unknown as OptionalRole[] };
+  expect(viewFor(old, "a").options).toEqual([]);
+  expect(Object.values(act(old, "a", { type: "start" }).roles).sort()).toEqual(
+    ["assassin", "merlin", "morgana", "percival", "servant"],
+  );
+});
+
+it("lists the usual roles for every table size, and each could be dealt", () => {
+  for (let n = 5; n <= 10; n++) {
+    const roles = usualRoles(n);
+    expect(roles).toHaveLength(n);
+    expect(startProblem(n, optionalOnly(roles))).toBeNull();
+  }
+  expect(usualRoles(7)).toEqual(
+    ["merlin", "percival", "servant", "servant", "assassin", "morgana", "oberon"],
+  );
+  expect(usualRoles(8).filter((role) => role === "minion")).toHaveLength(1);
+});
+
 describe("what each role knows", () => {
   const roles: Role[] = ["merlin", "percival", "servant", "assassin", "morgana", "mordred", "oberon", "servant", "servant", "servant"];
-  const state = started(roles, ["percival", "morgana", "mordred", "oberon"]);
+  const state = started(roles, ["mordred", "oberon"]);
   it.each([
     ["merlin", "a", ["d", "e", "g"]],
     ["percival", "b", ["a", "e"]],

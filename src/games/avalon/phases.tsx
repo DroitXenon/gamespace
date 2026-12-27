@@ -107,7 +107,7 @@ export function Lobby({ view, pending, send }: PhaseProps) {
 
       <section>
         <h2 className={headingClass}>{t("Special roles")}</h2>
-        <p className="mt-1 text-muted">{t("Merlin and the Assassin are always in.")}</p>
+        <p className="mt-1 text-muted">{t("Merlin, Percival, the Assassin and Morgana are always in.")}</p>
         {isHost ? (
           <div className="mt-3 flex flex-col gap-2">
             {OPTIONAL_ROLES.map((role) => {

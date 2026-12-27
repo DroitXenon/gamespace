@@ -1,4 +1,4 @@
-import { knowledge, type Role, type State } from "./engine";
+import { knowledge, optionalOnly, type Role, type State } from "./engine";
 
 /**
  * What one person may see. Every field is listed by hand, so a new secret in
@@ -12,7 +12,7 @@ export function viewFor(state: State, viewer: string) {
     turn: state.turn,
     host: state.host,
     players: state.players,
-    options: state.options,
+    options: optionalOnly(state.options),
     leader: Object.keys(state.roles).length === 0 ? null : state.players[state.leader].id,
     rejections: state.rejections,
     team: state.team,

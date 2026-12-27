@@ -5,6 +5,7 @@ import {
   MIN_PLAYERS,
   ROLES,
   teamSizes,
+  usualRoles,
   type Role,
 } from "./engine";
 import { headingClass, rowsClass } from "./parts";
@@ -37,6 +38,17 @@ function Roles({ evil }: { evil: boolean }) {
           </div>
         ))}
     </dl>
+  );
+}
+
+/** "Merlin, Percival, Loyal servant ×2" */
+function rolesOf(count: number, evil: boolean) {
+  const dealt = usualRoles(count).filter((role) => ROLES[role].evil === evil);
+  return t.list(
+    [...new Set(dealt)].map((role) => {
+      const times = dealt.filter((other) => other === role).length;
+      return t(ROLES[role].name) + (times > 1 ? ` ×${times}` : "");
+    }),
   );
 }
 
@@ -101,13 +113,25 @@ export async function RulesPage() {
       <Section title={t("Roles")}>
         <p>
           {t(
-            "Merlin and the Assassin are in every game. The host can add Percival, Morgana, Mordred and Oberon. Everyone else is a Loyal servant or a Minion. Evil players know each other, apart from Oberon.",
+            "Merlin, Percival, the Assassin and Morgana are in every game. The host can add Mordred and Oberon. Everyone else is a Loyal servant or a Minion. Evil players know each other, apart from Oberon.",
           )}
         </p>
         <h3 className="mt-2 text-muted">{t("Good")}</h3>
         <Roles evil={false} />
         <h3 className="mt-2 text-muted">{t("Evil")}</h3>
         <Roles evil />
+      </Section>
+
+      <Section title={t("Roles for each number of players")}>
+        <dl className={rowsClass}>
+          {COUNTS.map((count) => (
+            <div key={count} className="py-3">
+              <dt className="text-lg font-semibold">{t("{n} players", { n: count })}</dt>
+              <dd className="text-avalon">{rolesOf(count, false)}</dd>
+              <dd className="text-evil">{rolesOf(count, true)}</dd>
+            </div>
+          ))}
+        </dl>
       </Section>
 
       <Section title={t("Team sizes")}>

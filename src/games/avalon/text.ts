@@ -3,7 +3,7 @@ import type { OptionalRole, Role } from "./engine";
 /** What each role does, for the rules page. */
 export const ROLE_RULES: Record<Role, string> = {
   merlin: "Sees who is evil, except Mordred. Must hint without being found out.",
-  percival: "Sees Merlin. If Morgana is in, sees both but not which is which.",
+  percival: "Sees Merlin and Morgana, but not which is which.",
   servant: "Knows nothing. Works it out from votes, quests and talk.",
   assassin: "Gets one guess at Merlin if good wins three quests.",
   morgana: "Looks like Merlin to Percival.",
@@ -14,8 +14,6 @@ export const ROLE_RULES: Record<Role, string> = {
 
 /** For the host, when choosing which roles to add. */
 export const OPTION_HINTS: Record<OptionalRole, string> = {
-  percival: "Good. Knows who Merlin is.",
-  morgana: "Evil. Looks like Merlin to Percival.",
   mordred: "Evil. Hidden from Merlin.",
   oberon: "Evil. He and the other evil players don't know each other.",
 };
