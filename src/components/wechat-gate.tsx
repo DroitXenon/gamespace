@@ -5,33 +5,49 @@
  */
 export function WeChatGate() {
   return (
-    <main className="gutter mx-auto flex w-full max-w-md flex-1 flex-col gap-6 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(2rem,env(safe-area-inset-bottom))]">
-      {/* Points at WeChat's menu button. */}
+    <main className="gutter mx-auto flex w-full max-w-md flex-1 flex-col pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(2.5rem,env(safe-area-inset-bottom))]">
+      {/* One line from the title up to WeChat's menu button. */}
       <svg
         aria-hidden
-        viewBox="0 0 48 48"
-        className="size-16 self-end fill-none stroke-smash"
-        strokeWidth="4"
+        viewBox="0 0 320 250"
+        className="w-full fill-none"
+        strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"
       >
-        <path d="M6 42C8 24 20 12 40 8M28 4l13 4-7 12" />
+        <defs>
+          <linearGradient id="way-out" gradientUnits="userSpaceOnUse" x1="8" y1="246" x2="250" y2="40">
+            <stop stopColor="var(--color-smash)" stopOpacity="0" />
+            <stop offset="1" stopColor="var(--color-smash)" />
+          </linearGradient>
+        </defs>
+        <path d="M8 246C14 130 120 44 304 12" stroke="url(#way-out)" />
+        <path d="M290 5l14 7-9 13" className="stroke-smash" />
       </svg>
-      <h1 className="display text-3xl">Open in Safari or Chrome</h1>
-      <p className="text-lg text-muted">
-        Gamespace does not work inside WeChat. You will need to log in once in your browser.
-      </p>
-      <ol className="space-y-4 rounded-2xl bg-surface p-4 text-lg leading-snug">
-        <li className="flex gap-3">
-          <Step>1</Step>
-          <span>
-            Tap <b>...</b> at the top right.
-          </span>
+      <h1 className="display mt-8 text-4xl">
+        Open in
+        <br />
+        Browser
+      </h1>
+      <ol className="mt-8 divide-y divide-rule border-y border-rule text-lg leading-snug">
+        <li className="flex items-center gap-4 py-4">
+          <Icon>
+            <circle cx="5" cy="12" r="1.75" className="fill-current stroke-none" />
+            <circle cx="12" cy="12" r="2.5" className="fill-current stroke-none" />
+            <circle cx="19" cy="12" r="1.75" className="fill-current stroke-none" />
+          </Icon>
+          <span>Tap the menu at the top right</span>
         </li>
-        <li className="flex gap-3">
-          <Step>2</Step>
+        <li className="flex items-center gap-4 py-4">
+          <Icon>
+            <circle cx="12" cy="12" r="9" />
+            <path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18" />
+          </Icon>
           <span>
-            Choose <b>Open in Default Browser</b> <span lang="zh-Hans">(在默认浏览器打开)</span>.
+            Choose Open in Default Browser
+            <span lang="zh-Hans" className="mt-0.5 block text-base text-muted">
+              在默认浏览器打开
+            </span>
           </span>
         </li>
       </ol>
@@ -39,13 +55,16 @@ export function WeChatGate() {
   );
 }
 
-function Step({ children }: { children: React.ReactNode }) {
+function Icon({ children }: { children: React.ReactNode }) {
   return (
-    <span
+    <svg
       aria-hidden
-      className="flex size-7 shrink-0 items-center justify-center rounded-full border border-line text-sm font-bold"
+      viewBox="0 0 24 24"
+      className="size-6 shrink-0 fill-none stroke-current text-smash"
+      strokeWidth="1.5"
+      strokeLinecap="round"
     >
       {children}
-    </span>
+    </svg>
   );
 }
